@@ -29,6 +29,8 @@ head=f'''<!doctype html>
 for a,b in [('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">','<link rel="stylesheet" href="fonts.css">'),('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>','<script src="three.min.js"></script>')]:
     assert a in g, a
     g=g.replace(a,b,1)
-g=g.replace('<p id="boot" role="status">','<p><a href="parents.html" style="color:var(--amber)">For grown-ups: how it works and what the settings do</a></p>\n    <p id="boot" role="status">',1)
+import re
+g,n=re.subn(r'<p id="siteLink">.*?</p>','<p><a href="parents.html" style="color:var(--amber)">For grown-ups: how it works and what the settings do</a></p>',g,count=1)
+assert n==1
 open('docs/index.html','w',encoding='utf8').write(head+g+'\n</body></html>\n')
 print('built',len(head+g))
