@@ -1,0 +1,32 @@
+// Loads a page in headless Chrome over CDP, plays to the first quiz, reports JS errors, saves a screenshot.
+import {spawn} from 'node:child_process'; import fs from 'node:fs';
+const [url,shot,w='1200',h='630']=process.argv.slice(2);
+const chrome=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--remote-debugging-port=9333','--user-data-dir=/tmp/fsq-chrome-'+Date.now(),`--window-size=${w},${h}`,'--use-angle=metal','--enable-gpu','--autoplay-policy=no-user-gesture-required','about:blank'],{stdio:'ignore'});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+try{
+  let tabs; for(let i=0;i<40;i++){ await sleep(250); try{ tabs=await (await fetch('http://127.0.0.1:9333/json')).json(); if(tabs.length) break; }catch{} }
+  const ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r);
+  let id=0; const pend=new Map(), errs=[];
+  ws.onmessage=e=>{ const m=JSON.parse(e.data); if(m.id&&pend.has(m.id)){ pend.get(m.id)(m.result||m.error); pend.delete(m.id); }
+    if(m.method==='Runtime.exceptionThrown') errs.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);
+    if(m.method==='Runtime.consoleAPICalled'&&m.params.type==='error') errs.push('console: '+m.params.args.map(a=>a.value||a.description).join(' ')); };
+  const send=(method,params={})=>new Promise(r=>{ pend.set(++id,r); ws.send(JSON.stringify({id,method,params})); });
+  const ev=async x=>(await send('Runtime.evaluate',{expression:x,returnByValue:true,awaitPromise:true})).result?.value;
+  await send('Runtime.enable'); await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride',{width:+w,height:+h,deviceScaleFactor:1,mobile:false});
+  const t0=Date.now(); await send('Page.navigate',{url});
+  let ready=false; for(let i=0;i<120&&!ready;i++){ await sleep(250); ready=await ev("!!document.getElementById('go')&&!document.getElementById('go').disabled&&!!window.__game"); }
+  console.log('ready',ready,'in',Date.now()-t0,'ms');
+  console.log('start card:',await ev("document.querySelector('#start .label').textContent+' | '+document.getElementById('twoBtn').title+' | boot hidden='+document.getElementById('boot').hidden"));
+  await ev("document.getElementById('go').click()"); await sleep(2500);
+  console.log('loco:',await ev("document.getElementById('locoNm').textContent"),'| started',await ev('window.__game.G.started'));
+  const names=await ev("(()=>{const g=window.__game; const out=[]; for(let i=0;i<g.LOCOS.length;i++){ try{ g.ensureLoco(i); out.push(i);}catch(e){ out.push(i+':'+e.message);} } return out.join(',')})()");
+  console.log('locos built:',names);
+  const q=await ev("(()=>{const g=window.__game; let bad=0,txt=''; for(let i=0;i<1500;i++){ const q=g.makeQ(); const s=JSON.stringify(q); if(!q||!q.q) bad++; txt+=s; } return JSON.stringify({bad,oldBrand:/Big Boy(?! 4014)|Union Pacific/.test(txt),milo:(txt.match(/Milo/g)||[]).length,titan:(txt.match(/Titan/g)||[]).length}) })()");
+  console.log('questions:',q);
+  await ev("window.__game.openQuiz&&window.__game.openQuiz()"); await sleep(600);
+  console.log('quiz open:',await ev("document.body.classList.contains('quizzing')+' | '+document.getElementById('qText').textContent.slice(0,80)"));
+  if(shot){ await ev("location.reload()"); await sleep(4000); await ev("document.getElementById('go').click()"); await sleep(3500);
+    const r=await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(shot,Buffer.from(r.data,'base64')); console.log('shot',shot); }
+  console.log('errors:',errs.length,errs.slice(0,8));
+} finally { chrome.kill(); }
