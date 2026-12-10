@@ -5,7 +5,9 @@ g=open('game.html',encoding='utf8').read()
 for drop in ['<meta charset="utf-8">\n','<title>Full Steam Quest</title>\n','<meta name="claude:viewport-fit-sides" content="cover">\n']:
     assert drop in g, drop
     g=g.replace(drop,'',1)
-DESC='Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 6 to 10 with adjustable focus settings. No ads, no accounts.'
+import re as _re
+g,_n=_re.subn(r'<meta name="claude:search" content="[^"]*">\n','',g,count=1); assert _n==1
+DESC='Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 8 to 10 with real railroad signals and whistle codes, and adjustable focus settings. No ads, no accounts.'
 head=f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">

@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Full Steam Quest: a 3D train learning game for kids</title>
-<meta name="description" content="Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 6 to 10 with adjustable focus settings. No ads, no accounts.">
+<meta name="description" content="Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 8 to 10 with real railroad signals and whistle codes, and adjustable focus settings. No ads, no accounts.">
 <link rel="canonical" href="https://nicholaskmurphy.github.io/full-steam-quest/">
 <meta name="theme-color" content="#0d0f10">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Full Steam Quest">
-<meta property="og:description" content="Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 6 to 10 with adjustable focus settings. No ads, no accounts.">
+<meta property="og:description" content="Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 8 to 10 with real railroad signals and whistle codes, and adjustable focus settings. No ads, no accounts.">
 <meta property="og:url" content="https://nicholaskmurphy.github.io/full-steam-quest/">
 <meta property="og:image" content="https://nicholaskmurphy.github.io/full-steam-quest/og.png">
 <meta property="og:image:width" content="1200">
@@ -542,6 +542,39 @@ body.quizzing #locoBar,body.shopping #locoBar{display:none!important}
 .locoGrid .tpTile .tic{font-size:24px}
 .locoGrid .tpTile .tnm{font-size:14px}
 .locoPreviewBar{margin:0;padding:8px 10px;border-radius:9px;background:rgba(240,176,60,.12);border:1px solid rgba(240,176,60,.35);font-size:13px;line-height:1.3;color:var(--ink)}
+/* ---- real-railroad change set: fewer pad buttons fill the row, steam gauge, crossing whistle code, start level, graphics note ---- */
+@media (min-width:621px){ #pad.n4 #bRev,#pad.n4 #bView{grid-column:span 3} #pad.n3 #bHorn,#pad.n3 #bView{grid-column:span 3} #pad.n3 #bRev{grid-column:span 4} }
+#cabX{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:16px;align-items:flex-end;padding:7px 12px 8px;border-radius:12px;background:rgba(20,23,27,.9);border:1px solid #454b51}
+#cabX:not(.on){display:none} body.quizzing #cabX{visibility:hidden} body.shopping #cabX{display:none}
+@media (max-width:520px){#cabX{bottom:calc(176px + env(safe-area-inset-bottom,0px));gap:10px;flex-direction:column;align-items:stretch}}
+@media (max-height:520px) and (min-width:521px){#cabX{bottom:auto;top:calc(62px + env(safe-area-inset-top,0px));right:calc(214px + env(safe-area-inset-right,0px));gap:10px}}
+@media (min-width:2200px) and (min-height:1150px){#cabX{zoom:1.25}}
+#steamUnit .label,#wUnit .label{white-space:nowrap}
+#psiNum{color:#ffe7b0;font-variant-numeric:tabular-nums}
+#psiBar{width:86px;height:10px;border-radius:5px;background:#16181a;box-shadow:inset 0 1px 2px rgba(0,0,0,.7);overflow:hidden}
+#psiBar i{display:block;height:100%;width:80%;background:linear-gradient(90deg,#c9772a,#f0b03c);transition:width .3s linear}
+#psiBar.low i{background:var(--stop)} #psiBar.pop i{background:#f4f2ea}
+#wCode{display:flex;gap:5px;align-items:center;height:20px}
+#wCode i{display:block;height:9px;width:24px;border-radius:5px;background:rgba(236,232,223,.2)}
+#wCode i.s{width:9px}
+#wCode i.next{background:var(--amber)}
+#wCode i.on{background:var(--go);box-shadow:0 0 8px rgba(115,192,121,.8)}
+#cabSig{display:flex;gap:5px;align-items:center;height:20px}
+#cabSig i{display:block;width:13px;height:13px;border-radius:50%;background:#16181a;box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 0 0 1px rgba(236,232,223,.2)}
+#cabSig.G i.g{background:#27e06a;box-shadow:0 0 10px #27e06a} #cabSig.Y i.y{background:#ffc21a;box-shadow:0 0 10px #ffc21a} #cabSig.R i.r{background:#ff3a2c;box-shadow:0 0 10px #ff3a2c}
+#calm.report{border-top-color:var(--amber)}
+#calm.report strong{letter-spacing:.12em} #calm strong span{font:inherit} #calm strong span.off{opacity:.22}
+#calmFact{display:block;margin-top:8px;font-size:14px;line-height:1.35;color:var(--dim)}
+#calmFact:empty{display:none}
+#start .card{max-height:calc(100% - 16px);overflow-y:auto}
+#lvlRow{margin:0 0 14px}
+#lvlBtns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+#lvlBtns button{font:600 16px var(--display);letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;background:#22262a;border:2px solid var(--line);color:var(--ink);cursor:pointer}
+#lvlBtns button.on{border-color:var(--amber);color:var(--amber)}
+#lvlBtns button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#lvlRow small{font-size:13px;color:var(--dim)}
+#glNote{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;padding:18px 22px;text-align:center;max-width:min(420px,calc(100% - 32px));border-top:4px solid var(--amber)}
+#glNote p{margin:0 0 12px;font-size:17px;line-height:1.4}
 </style>
 
 <canvas id="c" aria-label="3D view of the freight train"></canvas>
@@ -626,6 +659,11 @@ body.quizzing #locoBar,body.shopping #locoBar{display:none!important}
   <div class="unit"><div class="label">Throttle</div><div id="notches"></div></div>
   <div class="unit"><div id="dirLamp" class="lamp">FWD</div><div id="brakeLamp" class="lamp">BRAKE</div></div>
 </div>
+<div id="cabX" class="panel">
+  <div class="unit" id="sigUnit" hidden><div class="label">Signal</div><div id="cabSig"><i class="g"></i><i class="y"></i><i class="r"></i></div></div>
+  <div class="unit" id="steamUnit" hidden><div class="label">Steam <span id="psiNum">240</span> psi</div><div id="psiBar"><i id="psiFill"></i></div></div>
+  <div class="unit" id="wUnit" hidden><div class="label">Crossing whistle</div><div id="wCode" aria-label="Long, long, short, long"><i></i><i></i><i class="s"></i><i></i></div></div>
+</div>
 <div id="toast" class="panel"></div>
 
 <div id="quiz" class="veil" hidden>
@@ -708,9 +746,10 @@ body.quizzing #locoBar,body.shopping #locoBar{display:none!important}
       <li>Answer the dock question to load your cargo.</li>
       <li>Deliver it to the other station.</li>
     </ol>
-    <p>Right answers and deliveries earn XP. Fill the bonus meter for a +50 XP prize, then spend it in the Train shop on paint, smoke, horns and more engines.</p>
-    <p>Click the picture or press V to change the view: chase, side, front, high, or inside the cab. Your progress saves by itself.</p>
+    <p>Run it like a real railroad: watch the signals, sound the horn long, long, short, long at road crossings, and brake early when the train is loaded.</p>
+    <p>Right answers and deliveries earn XP for paint, horns and more engines in the Train shop. Press V to change the view. Your progress saves by itself.</p>
     <p><a href="parents.html" style="color:var(--amber)">For grown-ups: how it works and what the settings do</a></p>
+    <div id="lvlRow" hidden><div class="label">Question level</div><div id="lvlBtns" role="group" aria-label="Question level"><button type="button" data-l="1" aria-pressed="false">Starter</button><button type="button" data-l="2" class="on" aria-pressed="true">Middle</button><button type="button" data-l="3" aria-pressed="false">Challenger</button></div><small>Pick where to begin. The game moves each subject up or down by itself as you play.</small></div>
     <p id="boot" role="status">Building the railroad…<i></i></p>
     <p id="err" hidden></p>
     <div class="startBtns"><button id="go" class="btn" type="button" disabled>Start engine</button><button id="newGame" class="ghost" type="button" hidden>New game</button><button id="twoBtn" class="ghost" type="button" aria-pressed="false" title="A kid and a grown-up take turns. The grown-up gets 8th grade questions.">Two players: off</button></div>
@@ -734,7 +773,8 @@ body.quizzing #locoBar,body.shopping #locoBar{display:none!important}
   </div>
 </div>
 
-<div id="calm" class="panel" role="status"><div class="label">Heads up, engineer</div><strong id="calmBig"></strong><span id="calmText"></span></div>
+<div id="calm" class="panel" role="status"><div class="label" id="calmLabel">Heads up, engineer</div><strong id="calmBig"></strong><span id="calmText"></span><em id="calmFact"></em></div>
+<div id="glNote" class="panel" role="alert" hidden><p id="glText"></p><button id="glReload" class="btn" type="button" hidden>Reload the game</button></div>
 
 <div id="flash"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -1171,14 +1211,9 @@ function bandH(x,z,lat,flat){ if(flat||Math.abs(lat-PASS_LAT)<3.6) return .03; c
   { const fl=[]; for(let i=0;i<fpos.length/3;i++){ e.set((rnd()-.5)*.08,rnd()*3,(rnd()-.5)*.08); q.setFromEuler(e); const x=fpos[i*3], y=fpos[i*3+1]+.6, z=fpos[i*3+2]; fl.push({x,y,z,m:new T.Matrix4().compose(new V3(x,y,z),q,new V3(1,1,1))}); }
     scatter(new T.CylinderGeometry(.05,.065,1.35,5),mWood.clone(),fl,{cast:false,cell:160,pad:2,plain:true}); }   // grouped by ground cell, so posts that are off screen or outside the shadow box are skipped
   const wg=new T.BufferGeometry(); wg.setAttribute('position',new T.Float32BufferAttribute(wires,3)); scene.add(new T.LineSegments(wg,new T.LineBasicMaterial({color:0x3a3632})));
-  // signals and whistle posts on the approach to each station
-  const sb=new Builder(), mAmber=new T.MeshBasicMaterial({color:0xffc233}), mOff=std({color:0x151515,roughness:.4,metalness:.3}), mSilver=std({color:0xb9bcbe,roughness:.45,metalness:.8});
-  for(const st of ST){ const base=at(st.s-230,3.7), k=kit(sb,base); k.cyl(mSilver,.09,5.8,'y',0,2.9,0,10); k.box(mFrame,.3,1.55,.6,0,5.5,0); k.box(mFrame,.5,.06,.9,-.1,6.32,0); k.box(mFrame,.7,.05,.7,0,4.6,0);
-    [5.98,5.5,5.02].forEach((y,i)=>{ k.cyl(i===1?mAmber:mOff,.115,.05,'x',-.17,y,0,14); k.box(mFrame,.28,.03,.3,-.26,y+.15,0); });
-    for(let i=0;i<9;i++) k.box(mSilver,.04,.03,.36,.16,.6+i*.45,0); k.cyl(mSilver,.02,4.4,'y',.16,2.6,.18,5); k.cyl(mSilver,.02,4.4,'y',.16,2.6,-.18,5);
-    k.box(mSilver,.9,1.5,.6,1.6,.78,.9); k.box(mFrame,1.0,.06,.7,1.6,1.56,.9);
-    const sp=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xffc233,blending:T.AdditiveBlending,depthWrite:false,transparent:true})); sp.position.copy(new V3(-.25,5.5,0).applyMatrix4(base)); sp.scale.set(1.5,1.5,1); scene.add(sp);
-    const wbase=at(st.s-440,3.3), wk2=kit(sb,wbase); wk2.cyl(mWood,.06,2.2,'y',0,1.1,0,6); addPlane(textTex('W',128,128,{bg:'#f1eee4',fg:'#111',border:6,size:.66}),.5,.5,wbase.clone().multiply(MX(-.07,1.95,0,0,-PI/2,0))); }
+  // a relay cabinet stands where each signal check is asked; the live three-light signals and the crossing whistle posts are built further down (see "lineside signals and whistle posts")
+  const sb=new Builder(), mSilver=std({color:0xb9bcbe,roughness:.45,metalness:.8});
+  for(const st of ST){ const base=at(st.s-230,3.7), k=kit(sb,base); k.box(mSilver,.9,1.5,.6,1.6,.78,.9); k.box(mFrame,1.0,.06,.7,1.6,1.56,.9); }
   sb.build(scene,true,false); }
 
 /* ---------- trees: 3D conifers, layered drooping boughs ---------- */
@@ -2670,15 +2705,15 @@ const mkSw1500Loco=()=>{ const grp=new T.Group(), b=new Builder(), k=kit(b), ht=
 const AX_D=[-8.05,-6.3,-4.55,4.55,6.3,8.05], AX_F=[-8.1,-6.6,-5.1,5.1,6.6,8.1];
 const LOCOS=[
  {grp:null,build:mkDiesel,kind:'diesel',hasWhistle:1,glass:'D',axles:AX_D,half:6.3,car0:18.75,stack:[-4.3,4.45,0],fp:[4.7,3.5,.95],tgt:[-5,3.2,0],flag:[9.55,1.6,1.4],drv:null},
- {grp:steam.eng,kind:'steam',bigSteam:1,glass:'S',chuff:1.36,axles:[-12.35,-11.25,-8,-6.25,-4.5,-2.75,1.1,2.85,4.6,6.35,8.3,9.85,14.75,16.15,18.75,20.45,22.15,23.85,25.55],half:8.1,car0:36.7,stack:[10.15,4.85,0],fp:[-11.5,3.6,1.3],tgt:[-7,3.5,0],flag:[13.25,1.73,1.38],drv:null,cam:42},
+ {grp:steam.eng,kind:'steam',psi:300,bigSteam:1,glass:'S',chuff:1.36,axles:[-12.35,-11.25,-8,-6.25,-4.5,-2.75,1.1,2.85,4.6,6.35,8.3,9.85,14.75,16.15,18.75,20.45,22.15,23.85,25.55],half:8.1,car0:36.7,stack:[10.15,4.85,0],fp:[-11.5,3.6,1.3],tgt:[-7,3.5,0],flag:[13.25,1.73,1.38],drv:null,cam:42},
  {grp:null,build:mkPumpCar,kind:'pump',axles:[-.75,.75],half:.75,car0:9.95,stack:null,fp:[-1.0,2.32,0],tgt:[-1.5,1.7,0],flag:[1.14,.6,.72],drv:null,cam:15,noCaboose:1},
  {grp:null,build:mkNsLoco,kind:'diesel',hasWhistle:1,glass:'F',axles:AX_F,half:6.6,car0:18.6,stack:[2.9,4.6,0],fp:[6.9,3.56,.6],tgt:[-5,3.2,0],flag:[7.15,4.0,1.3],drv:null},
  {grp:null,build:mkZomLoco,kind:'diesel',glass:'F',axles:AX_F,half:6.6,car0:18.6,stack:[4.4,5.4,.28],fp:[6.9,3.56,.6],tgt:[-4,3.2,0],flag:[7.15,4.0,1.3],drv:null},
  {grp:null,build:mkUniLoco,kind:'diesel',glass:'F',axles:AX_F,half:6.6,car0:18.6,stack:[2.9,4.6,0],fp:[6.9,3.56,.6],tgt:[-5,3.2,0],flag:[7.15,4.0,1.3],drv:null},
  {grp:null,build:mkArmyLoco,kind:'diesel',glass:'F',axles:AX_F,half:6.6,car0:18.6,stack:[2.9,4.6,0],fp:[6.9,3.56,.6],tgt:[-5,3.2,0],flag:[7.15,4.0,1.3],drv:null},
  {grp:null,build:mkRexLoco,kind:'diesel',glass:'F',axles:AX_F,half:6.6,car0:18.6,stack:[9.85,6.05,0],fp:[1.2,7.55,0],tgt:[-4,4,0],flag:[0,6.3,1.0],drv:[.95,7.15,0]},
- {grp:null,build:mkRocketLoco,kind:'steam',chuff:1.15,axles:[-4.6,-1.6,2.2,4.4],vmaxBase:13.4,vmaxStep:1.1,half:4.4,car0:14.75,stack:[5.85,6.9,0],fp:[.45,3.95,.5],tgt:[-2,2.6,0],flag:[5.0,3.2,.5],drv:[.7,3.7,0]},
- {grp:null,build:mkCabFwd,kind:'steam',glass:'F',chuff:1.28,axles:[-10.1,-8.8,-6.6,-5,-3.4,-1.8,1.9,3.5,5.1,6.7,9.6,14.2,17.5,20.8],half:7,car0:31.75,stack:[10.0,4.9,0],fp:[-9.6,3.6,1.2],tgt:[-7,3.4,0],tenderSpec:{off:17.55,half:3.3},flag:[10.9,4.0,.8],drv:null,cam:39},
+ {grp:null,build:mkRocketLoco,kind:'steam',psi:50,chuff:1.15,axles:[-4.6,-1.6,2.2,4.4],vmaxBase:13.4,vmaxStep:1.1,half:4.4,car0:14.75,stack:[5.85,6.9,0],fp:[.45,3.95,.5],tgt:[-2,2.6,0],flag:[5.0,3.2,.5],drv:[.7,3.7,0]},
+ {grp:null,build:mkCabFwd,kind:'steam',psi:250,glass:'F',chuff:1.28,axles:[-10.1,-8.8,-6.6,-5,-3.4,-1.8,1.9,3.5,5.1,6.7,9.6,14.2,17.5,20.8],half:7,car0:31.75,stack:[10.0,4.9,0],fp:[-9.6,3.6,1.2],tgt:[-7,3.4,0],tenderSpec:{off:17.55,half:3.3},flag:[10.9,4.0,.8],drv:null,cam:39},
  {grp:null,build:mkGeneralLoco,kind:'steam',glass:'F',chuff:1.4,axles:[-8.4,-7.2,-4,-1.7,2.3,3.2,4.6,5.5],half:4.8,car0:14.9,stack:[8.2,5.7,0],fp:[.7,3.6,.6],tgt:[-1,3,0],flag:[8.9,3.4,.5],drv:null},
  {grp:null,build:mkThumbLoco,kind:'steam',chuff:.85,axles:[-1.3,1.3],vmaxBase:8,vmaxStep:.8,half:1.3,car0:11.2,stack:[.5,5.95,0],fp:[-1.0,3.75,.55],tgt:[-1,2.4,0],flag:[2.0,1.3,.8],drv:[-.75,3.6,0],cam:18},
  {grp:null,build:mkSharkLoco,kind:'diesel',glass:'F',axles:AX_F,half:6.6,car0:18.6,stack:[2.9,4.6,0],fp:[6.9,3.56,.6],tgt:[-5,3.2,0],flag:[7.15,4.0,1.3],drv:null},
@@ -2688,7 +2723,7 @@ const LOCOS=[
  {grp:null,build:mkShayLoco,kind:'steam',glass:'F',chuff:.62,axles:[-4.75,-2.85,2.85,4.75],vmaxBase:12.6,vmaxStep:1.5,half:3.8,car0:15.2,stack:[5.6,5.3,-.24],fp:[-1.3,3.35,.8],tgt:[-2,2.8,0],flag:[5.8,1.55,1.25],drv:null,cam:24},
  {grp:null,build:mkShinkLoco,kind:'electric',glass:'F',axles:[-7.3,-4.7,3.5,6.1],vmaxBonus:9.5,half:5.5,car0:18.4,stack:null,fp:[5.0,3.2,.45],tgt:[-4,2.8,0],flag:[4.2,3.6,1.2],drv:null,cam:28,noCaboose:1},
  {grp:null,build:mkPlowLoco,kind:'diesel',glass:'F',axles:[-7.65,-6.2,-4.75,1.95,3.4,4.85],half:5.2,car0:18.6,stack:[-4.6,5.0,0],fp:[4.6,3.6,.6],tgt:[-3,3.1,0],flag:[5.5,4.1,1.3],drv:null,cam:28},
- {grp:null,build:mkDaylightLoco,kind:'steam',glass:'F',chuff:1.45,axles:[-8.2,-6.9,-3.7,-1.95,-.2,1.55,4.0,5.4,13.0,16.5,20.0],vmaxBonus:4.5,half:6.8,car0:30.6,stack:[8.1,4.55,0],fp:[-7.2,3.5,1.0],tgt:[-6,3.3,0],tenderSpec:{off:16.4,half:3.5},flag:[9.2,1.8,1.35],drv:null,cam:39},
+ {grp:null,build:mkDaylightLoco,kind:'steam',psi:300,glass:'F',chuff:1.45,axles:[-8.2,-6.9,-3.7,-1.95,-.2,1.55,4.0,5.4,13.0,16.5,20.0],vmaxBonus:4.5,half:6.8,car0:30.6,stack:[8.1,4.55,0],fp:[-7.2,3.5,1.0],tgt:[-6,3.3,0],tenderSpec:{off:16.4,half:3.5},flag:[9.2,1.8,1.35],drv:null,cam:39},
  {grp:null,build:mkSw1500Loco,kind:'diesel',hasWhistle:1,glass:'F',axles:[-5.15,-2.85,2.85,5.15],vmaxBase:20.5,vmaxStep:2.8,half:4.0,car0:15.8,stack:[1.4,4.2,0],fp:[-3.9,3.5,.7],tgt:[-2,2.8,0],flag:[6.3,1.55,1.3],drv:null,cam:24}
 ];
 // 21: MONSTER TRUCK TRAIN — Mega Crusher 4x4 (lifted neon-lime monster truck on gigantic knobby rail tires!)
@@ -3024,6 +3059,33 @@ const CROSSINGS=[
 }
 
 /* ---------- living wildlife & valley scenery (deer, bison, soaring eagles, hot-air balloons, lake sailboat) ---------- */
+/* ---------- lineside signals and whistle posts ----------
+   A three-light signal stands before every station: green on top, yellow in the middle, red at the bottom, as on North American colour-light signals.
+   It stays dark until a train comes near (real signals are often "approach lit"). It shows red until the signal check is answered, then green (clear) or,
+   when the next platform is the one to stop at, yellow (approach: be ready to stop). It drops back to red behind the train.
+   A white post with a black W stands before each road crossing: that is where a real engineer starts the long, long, short, long whistle. */
+const SIGNALS=[], SIG_COL={R:0xff2a1c,Y:0xffc21a,G:0x27e06a}, SIG_Y={G:6.5,Y:5.6,R:4.7};
+let curSig=null;
+{ const mSigBk=std({color:0x0b0c0d,roughness:.8,metalness:.1}), mLensOff=std({color:0x1b1d1e,roughness:.35,metalness:.2}), mPostW=std({color:0xf1efe6,roughness:.7,metalness:0});
+  const sigGeo=new T.CircleGeometry(.27,20), SZ=4.4;   /* between the two tracks, on the engineer's (right-hand) side of the main line */
+  SIGS.forEach((trig,i)=>{ let off=70; for(const o of [70,55,85,100,40]){ const s2=((trig+o)%L+L)%L; if(!nearCross(s2,22)&&!inTunnelRange(s2,24)){ off=o; break; } }
+    const s=((trig+off)%L+L)%L, base=at(s,0), b=new Builder(), k=kit(b,base);
+    k.box(mConcPlain,.85,.4,.85,0,.2,SZ); k.cyl(mSteel,.11,7,'y',0,3.7,SZ,10); k.box(mSteel,.5,.06,.9,.15,3.95,SZ);
+    k.box(mSigBk,.14,2.9,1.2,-.14,5.6,SZ);
+    for(const y of [6.5,5.6,4.7]){ k.cyl(mLensOff,.29,.1,'x',-.23,y,SZ,18); k.box(mSigBk,.42,.05,.66,-.42,y+.34,SZ); }
+    for(const zs of [-.2,.2]) k.box(mSteel,.04,3.6,.04,.2,2.15,SZ+zs); for(let y=.6;y<3.9;y+=.45) k.box(mSteel,.03,.03,.4,.2,y,SZ);
+    b.build(scene,true,true);
+    const grp=new T.Group(); grp.applyMatrix4(base); scene.add(grp);
+    const lens=new T.Mesh(sigGeo,new T.MeshBasicMaterial({color:SIG_COL.R,toneMapped:false})); lens.rotation.y=-PI/2; lens.position.set(-.3,SIG_Y.R,SZ); lens.visible=false; grp.add(lens);
+    const sp=glow(grp,-.46,SIG_Y.R,SZ,3.4,SIG_COL.R); sp.renderOrder=2; sp.visible=false;
+    SIGNALS.push({s,trig,i,lens,sp,state:'',cleared:false}); });
+  const wTex=textTex('W',64,64,{bg:'#f1efe6',fg:'#111',border:3,size:.78});
+  for(const cr of CROSSINGS){ cr.w0=-205; for(const st of ST){ const d=wrap(st.s-cr.s); if(d>-240&&d<-60) cr.w0=d+38; }   /* where a platform sits close before the crossing, the whistle post stands just past the platform */
+    const base=at(cr.s+cr.w0+15,0), b=new Builder(), k=kit(b,base); k.box(mPostW,.14,1.5,.14,0,.75,3.5); k.box(mPostW,.06,.62,.62,-.02,1.75,3.5); b.build(scene,true,true);
+    addPlane(wTex,.56,.56,base.clone().multiply(MX(-.06,1.75,3.5,0,-PI/2,0))); } }
+function sigSet(sg,st){ if(st===sg.state) return; sg.state=st; const on=!!st; sg.lens.visible=on; sg.sp.visible=on; if(on){ sg.lens.material.color.setHex(SIG_COL[st]); sg.sp.material.color.setHex(SIG_COL[st]); sg.lens.position.y=SIG_Y[st]; sg.sp.position.y=SIG_Y[st]; } }
+/* called when a signal check is over: the light changes and a short line says what the colour means */
+function sigCleared(){ const sg=curSig; curSig=null; if(!sg) return ''; sg.cleared=true; return sg.i===G.target?'Yellow signal: get ready to stop at '+ST[G.target].name+'.':'Green signal: the track ahead is clear.'; }
 const WILDLIFE={deer:[],bison:[],eagles:[],balloons:[],boat:null};
 { const mDeer=new T.MeshLambertMaterial({color:col(0x9b6b43)}), mDeerW=new T.MeshLambertMaterial({color:col(0xefeae0)}), mAnt=new T.MeshLambertMaterial({color:col(0xd8cbb0)});
   const mBis=new T.MeshLambertMaterial({color:col(0x4a3122)}), mBisH=new T.MeshLambertMaterial({color:col(0x2c1b12)});
@@ -3367,10 +3429,10 @@ const SHOP=[
  {key:'driver',tab:'Driver',note:'Rides on the open engines (The Rocket, Tom Thumb, and T. rex Express).',items:[['Engineer','Striped cap, overalls and a red neckerchief',0],['Steam fireman','Flat cap, goggles and soot. Made for the Titan.',60],['Conductor','Navy coat, gold buttons and a moustache. Made for the Northern Star.',60],['Zombie driver','Green skin and a wild eye. Made for the Zombie Freight.',80],['Sparkle knight','Shining helmet with a rainbow plume. Made for the Unicorn Express.',80],['Army sergeant','Steel helmet and olive uniform. Made for the Army Transport.',80],['Dino explorer','Safari hat, binoculars and a tooth necklace. Made for the T. rex Express.',80],['Top hat engineer','Tall hat, side whiskers and a bow tie, from 1829. Made for the Rocket.',60]]}
 ];
 const P={xp:0,own:{},sel:{}};
-const H={readFirst:true,autoRead:false,fewer:false,bigText:false,calm:false,breaks:true,nudge:true,repairs:false,twoP:false,thanks:false,focusGoal:true,tapContinue:true,three:false,keepStreak:true,autoLong:false,pauseClock:false,coolMac:false};
+const H={readFirst:true,autoRead:false,fewer:false,bigText:false,calm:false,breaks:true,nudge:true,repairs:false,twoP:false,thanks:false,focusGoal:true,tapContinue:true,three:false,keepStreak:true,autoLong:false,pauseClock:false,coolMac:false,arcade:false};
 function resetP(){ P.xp=0; P.total=0; P.streak=0; P.meter=0; P.turn=0; P.fixed=[]; P.adapt={}; P.srs=[]; P.qn=0;   /* adapt: level per subject; srs: review queue; qn: how many questions he has answered */ SHOP.forEach(c=>{ P.own[c.key]=[0]; P.sel[c.key]=0; }); P.own.loco=[0,1]; P.sel.loco=1; }   // every game starts on the Titan steam engine, already owned
 resetP();
-function loadP(o){ resetP(); if(!o||typeof o!=='object') return; const bbNew=!o.bb, bbPaid=bbNew&&o.own&&Array.isArray(o.own.loco)&&o.own.loco.includes(1); P.xp=Math.max(0,o.xp|0); P.total=Math.max(P.xp,o.total|0); P.streak=Math.max(0,o.streak|0); P.meter=clamp(o.meter|0,0,4); P.turn=o.turn===1?1:0; if(Array.isArray(o.fixed)) P.fixed=[...new Set(o.fixed.filter(k=>typeof k==='string'))].slice(0,12); P.adapt=cleanAdapt(o.adapt); P.srs=cleanSrs(o.srs); P.qn=Math.max(0,o.qn|0);   /* a save from before these existed simply starts at level 1 with an empty review list */ if(o.help&&typeof o.help==='object') for(const k in H) if(typeof o.help[k]==='boolean') H[k]=o.help[k]; if(!o.rp) H.repairs=false; /* breakdowns are off unless turned back on in Helpers */
+function loadP(o){ resetP(); if(!o||typeof o!=='object') return; const bbNew=!o.bb, bbPaid=bbNew&&o.own&&Array.isArray(o.own.loco)&&o.own.loco.includes(1); P.xp=Math.max(0,o.xp|0); P.total=Math.max(P.xp,o.total|0); P.streak=Math.max(0,o.streak|0); P.meter=clamp(o.meter|0,0,4); P.turn=o.turn===1?1:0; if(Array.isArray(o.fixed)) P.fixed=[...new Set(o.fixed.filter(k=>typeof k==='string'))].slice(0,12); P.adapt=cleanAdapt(o.adapt); P.srs=cleanSrs(o.srs); P.qn=Math.max(0,o.qn|0);   /* a save from before these existed simply starts at level 1 with an empty review list */ if(o.help&&typeof o.help==='object') for(const k in H) if(typeof o.help[k]==='boolean') H[k]=o.help[k]; if(!o.help||typeof o.help.arcade!=='boolean') H.arcade=true;   /* a game saved before the real-railroad change keeps its turbo, dinosaur and volcano until someone turns them off */ if(!o.rp) H.repairs=false; /* breakdowns are off unless turned back on in Helpers */
   if(o.ownB||o.ownS){ o={own:{body:o.ownB,stripe:o.ownS,eng:[0,1,2].slice(0,(o.eng|0)+1)},sel:{body:o.body,stripe:o.stripe,eng:o.eng}}; }
   SHOP.forEach(c=>{ const ow=o.own&&o.own[c.key]; if(Array.isArray(ow)) ow.forEach(i=>{ if(c.items[i]&&!P.own[c.key].includes(i)) P.own[c.key].push(i); });
     const se=o.sel&&o.sel[c.key]; if(P.own[c.key].includes(se)) P.sel[c.key]=se; });
@@ -3459,7 +3521,7 @@ function applyLook(){ shDirty=true; PUFF.stale=true;
   for(let i=0;i<LOCOS.length;i++){ const o=LOCOS[i]; if(!o.grp) continue; const on=i===li; o.grp.visible=on; if(o.tender) o.tender.grp.visible=on; }
   steam.tender.visible=li===1;
   syncUnits();
-  if(DRV.parent!==loco) loco.add(DRV); if(LC.drv) DRV.position.set(LC.drv[0],LC.drv[1],LC.drv[2]); drivers.forEach((g,i)=>{ g.visible=i===P.sel.driver; }); viewFlags();
+  if(DRV.parent!==loco) loco.add(DRV); if(LC.drv) DRV.position.set(LC.drv[0],LC.drv[1],LC.drv[2]); drivers.forEach((g,i)=>{ g.visible=i===P.sel.driver; }); viewFlags(); if(typeof syncPad==='function') syncPad();
   if(LC.grp.userData.whistle) LC.grp.userData.whistle.visible=!!LC.hasWhistle&&(P.sel.horn===2||P.sel.horn===8);
   const isShink=li===17, nc=nCars();
   cars.forEach((c,i)=>{ c.visible=i<nc; c.userData.shinkCoach.visible=isShink;
@@ -7079,7 +7141,7 @@ function runGate(){ clearGate(); $('qThink').hidden=true; const box=$('qChoices'
   const slow=H.readFirst&&!(curQ&&curQ.who===1); gateOn=true; box.classList.add('locked'); if(slow) $('qNote').textContent=READ_NOTE;
   gate.push(setTimeout(()=>{ box.classList.remove('locked'); gateOn=false; if($('qNote').textContent===READ_NOTE) $('qNote').textContent=''; },slow?1200:600)); }
 const isLong=q=>!!(q.art&&q.art.indexOf('class="passage"')>=0)||q.q.length>90;
-function openQuiz(mode){ if(typeof mode==='string') qMode=mode; { const who=H.twoP?(P.turn===1?1:0):-1, w=$('qWho'); curQ=who===1?makeDadQ():makeQ(); curQ.who=who; w.hidden=who<0; if(who>=0){ w.textContent=WHO[who]+'’s turn'+(who===1?' · 8th grade':''); w.dataset.p=who; } } qLocked=false; wordSpans($('qText'),curQ.q); $('qText').classList.toggle('short',curQ.q.length<=26&&!/[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(curQ.q)); { const hb=$('qHintBtn'); hb.hidden=curQ.who===1; hb.disabled=false; hb.textContent='💡 Hint'; } $('qArt').innerHTML=curQ.art||''; const pas=document.querySelector('#qArt .passage'); if(pas) wordSpans(pas,pas.textContent); { const qa=$('qArt'); qa.classList.toggle('top',!!pas); if(pas) $('qText').before(qa); else $('qText').after(qa); }
+function openQuiz(mode){ if($('calm').classList.contains('report')) $('calm').classList.remove('show'); if(typeof mode==='string') qMode=mode; { const who=H.twoP?(P.turn===1?1:0):-1, w=$('qWho'); curQ=who===1?makeDadQ():makeQ(); curQ.who=who; w.hidden=who<0; if(who>=0){ w.textContent=WHO[who]+'’s turn'+(who===1?' · 8th grade':''); w.dataset.p=who; } } qLocked=false; wordSpans($('qText'),curQ.q); $('qText').classList.toggle('short',curQ.q.length<=26&&!/[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(curQ.q)); { const hb=$('qHintBtn'); hb.hidden=curQ.who===1; hb.disabled=false; hb.textContent='💡 Hint'; } $('qArt').innerHTML=curQ.art||''; const pas=document.querySelector('#qArt .passage'); if(pas) wordSpans(pas,pas.textContent); { const qa=$('qArt'); qa.classList.toggle('top',!!pas); if(pas) $('qText').before(qa); else $('qText').after(qa); }
   $('qNote').textContent=''; $('qWhy').textContent=''; $('qWhy').classList.remove('hint'); $('qNext').hidden=true; $('quiz').querySelector('.card').classList.remove('good','bad');
   $('qLabel').textContent=(curQ.isReview?'Review · ':'')+(qMode==='signal'?'Signal check · ':'')+curQ.subject+(curQ.bonus?' · Challenge +'+curQ.bonus+' XP':qMode==='signal'?'':' · '+ST[G.target].name);
   const box=$('qChoices'); box.textContent=''; const maxLen=Math.max(...curQ.choices.map(c=>c.length)); box.classList.toggle('stack',maxLen>20);
@@ -7099,7 +7161,7 @@ function answer(i){ if(gateOn||qLocked||!curQ||i>=curQ.choices.length) return; c
       $('qNote').textContent=q.miss<2?'Good try! Here is a clue:':'Almost there! Here is the next step:'; $('qWhy').textContent=hint; $('qWhy').classList.add('hint'); $('qNext').hidden=true; if(!muted&&(H.autoRead||q.readAloud)) fixSpeak((q.miss<2?'Good try! ':'Almost there! ')+hint); return; }
     P.streak=0; saveGame(); $('qHintBtn').hidden=true; $('qWhy').classList.remove('hint'); setTimeout(()=>{ btns[right].classList.add('right','reveal'); },450);
     $('qNote').textContent='Good effort! The answer is '+q.a+(/[.!?"”]$/.test(q.a)?'':'.')+(q.who!==1?' Now you know. Next time you will spot it.':''); $('qWhy').textContent=q.why||''; $('qNext').textContent=qMode==='signal'?'Keep driving':'Try a new question'; $('qNext').hidden=false; $('qNext').focus(); } }
-$('qNext').addEventListener('click',()=>{ if(qMode==='signal') resumeDrive(); else openQuiz(); });
+$('qNext').addEventListener('click',()=>{ if(qMode==='signal'){ resumeDrive(); const sm=sigCleared(); if(sm) toast(sm); } else openQuiz(); });
 let bumpA=null;
 function countUp(el,to,from){ from=from||0; const t0=performance.now(); const tick=now=>{ const u=Math.min(1,(now-t0)/600); el.textContent='+'+Math.round(from+(to-from)*u)+' XP'; if(u<1) requestAnimationFrame(tick); }; if(calm) el.textContent='+'+to+' XP'; else requestAnimationFrame(tick); }
 let winDone=null, winT=0;
@@ -7132,7 +7194,7 @@ function showWin(){ const before=P.meter, cq=curQ||{}; if(!(cq.miss&&H.keepStrea
     for(let k=0;k<5;k++) setTimeout(()=>firework(innerWidth*(.12+Math.random()*.76),innerHeight*(.12+Math.random()*.4)),k*230); coins(14,cr.left+cr.width/2,cr.top+cr.height*.42,$('xpNum'),bump); if(!calm) previewT=.8; },1100);
   P.meter=jackpot?0:now; const promo=addXP(gain+(jackpot?50:0));
   if(jackpot) [...$('bonusPips').children].forEach(el=>el.classList.add('on'));
-  const done=()=>{ if(w.hidden) return; clearTimeout(winT); winDone=null; w.hidden=true; wn.hidden=true; card.classList.remove('winning'); applyLook(); if(qMode==='signal'){ resumeDrive(); toast(promo?'Promoted to '+promo+'!':'Green signal. Keep rolling!'); } else { closeQuiz(); startLoad(); if(promo) toast('Promoted to '+promo+'!'); } };
+  const done=()=>{ if(w.hidden) return; clearTimeout(winT); winDone=null; w.hidden=true; wn.hidden=true; card.classList.remove('winning'); applyLook(); if(qMode==='signal'){ resumeDrive(); const sm=sigCleared(); toast(promo?'Promoted to '+promo+'!':sm||'Green signal. Keep rolling!'); } else { closeQuiz(); startLoad(); if(promo) toast('Promoted to '+promo+'!'); } };
   /* With an explanation to read and the "Tap to keep rolling" helper on, the card waits for his tap (the button appears after a moment so a double tap cannot skip it). Otherwise it closes by itself, a little later than it used to when there is something to read. */
   if(why&&!muted&&(H.autoRead||cq.readAloud)) setTimeout(()=>{ if(!w.hidden) fixSpeak(why); },650);
   clearTimeout(winT); winDone=done;
@@ -7141,8 +7203,15 @@ function showWin(){ const before=P.meter, cq=curQ||{}; if(!(cq.miss&&H.keepStrea
 $('winNext').addEventListener('click',()=>{ if(winDone) winDone(); });
 
 /* ---------- focus helpers ---------- */
-const HELP=[['twoP','Two players','A kid and a grown-up take turns. The grown-up gets 8th grade questions.'],['focusGoal','Traditional core subjects','Focus on Math, Reading, Science, History & Geography, and Logic. Off: also mixes in Bible verses.'],['tapContinue','Tap to keep rolling','After a right answer the explanation stays up until the player taps Keep rolling. Off: it closes by itself.'],['keepStreak','Keep the streak on a retry','A wrong first tap does not reset the streak if the player then works it out.'],['readFirst','Read first pause','A short pause before answers unlock to encourage careful reading.'],['fewer','Fewer choices','Three answers to pick from on every card instead of four.'],['bigText','Bigger text','Larger question and answer text.'],['calm','Calm mode','No flashes, confetti or horn toots after answers.'],['pauseClock','Pause the clock on questions','Play time does not run down while a question is open.'],['breaks','Movement breaks','A short stretch every 10 minutes, for bonus XP.'],['nudge','Gentle reminders','A nudge if the train sits still for a while.'],['repairs','Engine repairs','Off by default. When on, the engine breaks down now and then and the player rebuilds a real steam-engine part.'],['coolMac','Cool & quiet mode (30 FPS)','Holds 30 frames a second to save battery and keep fans quiet. Off: smooth 60 FPS while driving, 30 FPS when parked.']];
-function applyHelp(){ document.body.classList.toggle('big',H.bigText); document.body.classList.toggle('calm',H.calm); calm=calmOS||H.calm; const tb=$('twoBtn'); tb.textContent=H.twoP?'Two players: on':'Two players: off'; tb.setAttribute('aria-pressed',String(H.twoP)); if(typeof PERF!=='undefined'){ PERF.auto=!H.coolMac; const want=H.coolMac?30:60; if(PERF.hz!==want){ PERF.hz=want; setBudget(); } } }
+const HELP=[['twoP','Two players','A kid and a grown-up take turns. The grown-up gets 8th grade questions.'],['focusGoal','Traditional core subjects','Focus on Math, Reading, Science, History & Geography, and Logic. Off: also mixes in Bible verses.'],['tapContinue','Tap to keep rolling','After a right answer the explanation stays up until the player taps Keep rolling. Off: it closes by itself.'],['keepStreak','Keep the streak on a retry','A wrong first tap does not reset the streak if the player then works it out.'],['readFirst','Read first pause','A short pause before answers unlock to encourage careful reading.'],['fewer','Fewer choices','Three answers to pick from on every card instead of four.'],['bigText','Bigger text','Larger question and answer text.'],['calm','Calm mode','No flashes, confetti or horn toots after answers.'],['pauseClock','Pause the clock on questions','Play time does not run down while a question is open.'],['breaks','Movement breaks','A short stretch every 10 minutes, for bonus XP.'],['nudge','Gentle reminders','A nudge if the train sits still for a while.'],['repairs','Engine repairs','Off by default. When on, the engine breaks down now and then and the player rebuilds a real steam-engine part.'],['coolMac','Cool & quiet mode (30 FPS)','Holds 30 frames a second to save battery and keep fans quiet. Off: smooth 60 FPS while driving, 30 FPS when parked.'],['arcade','Arcade extras','Turbo boost, rolling coal on diesels, sky fireworks, the dinosaur, the smoking volcano and the lake whale. Off: a more real railroad.']];
+function applyHelp(){ document.body.classList.toggle('big',H.bigText); document.body.classList.toggle('calm',H.calm); calm=calmOS||H.calm; const tb=$('twoBtn'); tb.textContent=H.twoP?'Two players: on':'Two players: off'; tb.setAttribute('aria-pressed',String(H.twoP)); if(typeof PERF!=='undefined'){ PERF.auto=!H.coolMac; const want=H.coolMac?30:60; if(PERF.hz!==want){ PERF.hz=want; setBudget(); } } syncPad(); }
+/* Which small buttons the control pad shows. Stoke fire is the fireman's job on any steam engine. Roll coal (diesels) and Turbo are arcade extras. The dinosaur and whale follow the same switch. */
+function syncCabX(){ $('cabX').classList.toggle('on',G.started&&!($('sigUnit').hidden&&$('steamUnit').hidden&&$('wUnit').hidden)); }
+function syncPad(){ const bc=$('bCoal'), bt=$('bTurbo'), pad=$('pad'); if(!bc||!bt||typeof LC==='undefined'||!LC) return; const steamK=LC.kind==='steam';
+  bt.hidden=!H.arcade; bc.hidden=!(LC.stack&&(steamK||H.arcade)); { const lab=bc.querySelector('span'), t=steamK?'Stoke fire':'Roll coal'; if(lab&&lab.textContent!==t) lab.textContent=t; }
+  const small=5-(bt.hidden?1:0)-(bc.hidden?1:0); pad.classList.toggle('n4',small===4); pad.classList.toggle('n3',small===3);
+  $('steamUnit').hidden=!steamK; syncCabX(); if(bc.hidden) input.coal=false; if(bt.hidden) input.turbo=false;
+  if(typeof KID_FX!=='undefined'){ if(KID_FX.bronto&&KID_FX.bronto.g.visible!==H.arcade){ KID_FX.bronto.g.visible=H.arcade; shDirty=true; } if(!H.arcade&&KID_FX.whale){ KID_FX.whale.g.visible=false; KID_FX.whaleT=-1; } } }
 $('twoBtn').addEventListener('click',()=>{ H.twoP=!H.twoP; applyHelp(); if(G.started) saveGame(); });
 function renderHelp(){ const root=$('helpList'); root.textContent=''; for(const h of HELP){ const b=document.createElement('button'); b.type='button'; b.className='tog'; b.id='help-'+h[0]; b.setAttribute('role','switch'); b.setAttribute('aria-checked',String(H[h[0]]));
     const sw=document.createElement('i'), tx=document.createElement('span'), nm=document.createElement('strong'), ds=document.createElement('em'); nm.textContent=h[1]; ds.textContent=h[2]; tx.append(nm,ds); b.append(sw,tx);
@@ -7271,10 +7340,17 @@ function afterDelivery(){ if(H.breaks&&(G.playT||0)>600) setTimeout(()=>showBrea
 let toastT=0;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3200); }
 function startLoad(){ const pool=ST[G.target].cargo, first=pick(pool), pc=CARGO.findIndex(c=>c[0]==='coach'), li2=CARGO.findIndex(c=>c[0]==='logs'), ai=CARGO.findIndex(c=>c[0]==='tanks'), army=P.sel.loco===6, ui=CARGO.findIndex(c=>c[0]==='rainbows'), uni=P.sel.loco===5, di=CARGO.findIndex(c=>c[0]==='dinoeggs'), rex=P.sel.loco===7, shay=P.sel.loco===16, shink=P.sel.loco===17, pass=shink||Math.random()<.22; for(let i=0;i<5;i++){ G.cont[i]=ri(0,mCont.length-1); G.cargo[i]=army?(i===0?ai:ai+ri(0,2)):uni?(i===0?ui:ui+ri(0,3)):rex?(i===0?di:di+ri(0,2)):shay?li2:pass?pc:i===0||Math.random()<.45?first:pick(pool); } applyLook(); G.anim={type:'load',t:0}; }
-function arrive(){ G.busy=true; if(G.phase==='deliver'){ G.anim={type:'unload',t:0}; } else setTimeout(()=>openQuiz('load'),500); }
-function animDone(type){ if(type==='load'){ G.loaded=true; G.phase='deliver'; { const from=G.target; G.target=(G.target+hopsFor(G.deliveries))%ST.length; G.trip=0; const names=[...new Set(G.cargo.slice(0,nCars()).map(i=>CARGO[i][1]))], d=((ST[G.target].s-ST[from].s)%L+L)%L;
+/* Real-railroad facts shown one at a time under the run report. */
+const RAIL_FACTS=['A loaded freight train going 55 mph can need a mile or more to stop.','The crossing whistle is two long blasts, one short and one long. Engineers start it at the whistle post.','Green means clear. Yellow means be ready to stop at the next signal. Red means stop.','Many signals stay dark until a train comes near. That saves power and bulbs.','A train’s brakes work with air. One air line runs the whole length of the train.','On a steam engine the engineer sits on the right side of the cab and the fireman on the left.','The fireman keeps the fire hot and keeps enough water in the boiler. The water must always cover the top of the firebox.','Safety valves open by themselves and let steam out if the boiler pressure gets too high.','The biggest steam engines ran at 300 pounds of boiler pressure on every square inch.','Working hard, a giant steam engine could burn about 11 tons of coal and boil 12,000 gallons of water in one hour.','Engines drop sand on the rails to help the wheels grip on a steep hill.','A steam engine carries its coal and water behind it in a car called the tender.'];
+let factI=Math.floor(Math.random()*RAIL_FACTS.length);
+function runReport(){ const r=G.run||{cross:0,whis:0,perfect:0,over:false}, stop=!r.over, all=r.cross>0&&r.whis>=r.cross, stars=1+(stop?1:0)+(r.cross===0||all?1:0), bonus=(stop?5:0)+(all?5:0);
+  const parts=[stop?'Stopped on the mark.':'Rolled past the platform. Brake a little earlier next time.']; if(r.cross>0) parts.push('Whistled at '+r.whis+' of '+r.cross+(r.cross===1?' crossing.':' crossings.')); if(bonus) parts.push('+'+bonus+' XP');
+  if(bonus) addXP(bonus); factI=(factI+1)%RAIL_FACTS.length; calmNote('★★★',parts.join(' '),{label:'Run report',fact:'Real railroads: '+RAIL_FACTS[factI],ms:7000,report:true});
+  { const el=$('calmBig'); el.textContent=''; el.setAttribute('aria-label',stars+' of 3 stars'); for(let i=0;i<3;i++){ const sp=document.createElement('span'); sp.textContent='★'; if(i>=stars) sp.className='off'; el.append(sp); } } G.run=null; }
+function arrive(){ G.busy=true; if(G.phase==='deliver'){ G.anim={type:'unload',t:0}; runReport(); } else setTimeout(()=>openQuiz('load'),500); }
+function animDone(type){ if(type==='load'){ G.loaded=true; G.phase='deliver'; G.run={cross:0,whis:0,perfect:0,over:false}; if(!G.tipHeavy){ G.tipHeavy=true; setTimeout(()=>{ if(!G.busy&&!LIM.locked) calmNote('Heavy train','A loaded train takes longer to stop than an empty one. Start braking earlier.',{label:'Engineer tip',ms:7000,report:true}); },3600); } { const from=G.target; G.target=(G.target+hopsFor(G.deliveries))%ST.length; G.trip=0; const names=[...new Set(G.cargo.slice(0,nCars()).map(i=>CARGO[i][1]))], d=((ST[G.target].s-ST[from].s)%L+L)%L;
       toast('Loaded '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0])+'. Deliver to '+ST[G.target].name+', '+(d>=1000?(d/1000).toFixed(1)+' km':Math.round(d/10)*10+' m')+' away.'); } G.busy=false; saveGame(); }
-  else { G.loaded=false; G.deliveries++; G.phase='pickup'; ding(); addXP(30); toast('Delivery complete! +30 XP'); confetti(innerWidth/2,innerHeight*.4,110); launchFireworks(7); KID_FX.volcErupt=5; afterDelivery(); } }
+  else { G.loaded=false; G.deliveries++; G.phase='pickup'; ding(); addXP(30); toast('Delivery complete! +30 XP'); confetti(innerWidth/2,innerHeight*.4,110); if(H.arcade){ launchFireworks(7); KID_FX.volcErupt=5; } afterDelivery(); } }
 function updateCargo(dt){ const a=G.anim, baseY=1.25, n=nCars(); if(a) a.t+=dt; let done=true;
   let activeCar=-1, activeY=7.8;
   cars.forEach((c,i)=>{ const bx=c.userData.cargo, tp=c.userData.types[G.cargo[i]], heap=tp&&tp.userData.heap, pour=tp&&tp.userData.pour; if(i>=n){ bx.visible=false; return; }
@@ -7318,7 +7394,7 @@ addEventListener('keydown',e=>{ if(!$('quiz').hidden){ const n='1234'.indexOf(e.
   if(pickOpen){ if(e.code==='Escape'||e.code==='KeyL') closeTrainPick(); return; }
   if(shopOpen){ if(e.code==='Escape') closeShop(); return; }
   if(!G.started) return; const m=keymap[e.code]; if(m){ input[m]=true; e.preventDefault(); } else if(e.repeat) return;
-  else if(e.code==='KeyR') toggleDir(); else if(e.code==='KeyV'||e.code==='KeyC') nextView(); else if(e.code==='KeyM') $('mute').click(); else if(e.code==='KeyT') setSky(SKY.mode+1); else if(e.code==='KeyF'){ launchFireworks(5); toast('Sky fireworks!'); } else if(e.code==='BracketLeft') cycleLoco(-1); else if(e.code==='BracketRight') cycleLoco(1); else if(e.code==='KeyL') openTrainPick(); });
+  else if(e.code==='KeyR') toggleDir(); else if(e.code==='KeyV'||e.code==='KeyC') nextView(); else if(e.code==='KeyM') $('mute').click(); else if(e.code==='KeyT') setSky(SKY.mode+1); else if(e.code==='KeyF'){ if(H.arcade){ launchFireworks(5); toast('Sky fireworks!'); } } else if(e.code==='BracketLeft') cycleLoco(-1); else if(e.code==='BracketRight') cycleLoco(1); else if(e.code==='KeyL') openTrainPick(); });
 addEventListener('keyup',e=>{ const m=keymap[e.code]; if(m) input[m]=false; });
 addEventListener('blur',()=>{ input.power=input.brake=input.horn=input.coal=input.turbo=false; });
 function hold(id,key){ const b=$(id); const on=e=>{ e.preventDefault(); input[key]=true; b.classList.add('down'); }, off=()=>{ input[key]=false; b.classList.remove('down'); b.blur(); };
@@ -7339,11 +7415,14 @@ $('tpClose').addEventListener('click',closeTrainPick);
 $('tpToShop').addEventListener('click',()=>{ closeTrainPick(); openShop(); });
 $('trainPick').addEventListener('click',e=>{ if(e.target===$('trainPick')) closeTrainPick(); });
 $('skyBtn').addEventListener('click',()=>{ setSky(SKY.mode+1); $('skyBtn').blur(); });
-function begin(){ $('start').hidden=true; for(const id of ['order','tally','cab','pad','minimap','locoBar']) $(id).hidden=false; initAudio(); G.started=true; updateLocoBar();
+let freshGame=false, startLvl=2;
+$('lvlBtns').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; startLvl=clamp(+b.dataset.l||2,1,3); for(const x of $('lvlBtns').children){ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); } });
+function begin(){ if(freshGame){ freshGame=false; for(const s of TIERED) P.adapt[s]={lvl:startLvl,hist:[]}; }
+  $('start').hidden=true; for(const id of ['order','tally','cab','pad','minimap','locoBar']) $(id).hidden=false; initAudio(); G.started=true; syncCabX(); updateLocoBar();
   toast(matchMedia('(pointer:coarse)').matches?'Hold POWER to go. Brake to a stop at the platform.':'Hold the up arrow for power. Brake to a stop at the platform.'); }
 $('go').addEventListener('click',begin);
 let eraseArmed=false;
-$('newGame').addEventListener('click',()=>{ if(!eraseArmed){ eraseArmed=true; $('newGame').textContent='Tap again to erase your save'; return; } newGame(); begin(); });
+$('newGame').addEventListener('click',()=>{ if(!eraseArmed){ eraseArmed=true; $('newGame').textContent='Tap again to erase your save'; $('lvlRow').hidden=false; return; } newGame(); freshGame=true; begin(); });
 
 /* ---------- HUD ---------- */
 { const n=$('notches'); for(let i=1;i<=8;i++){ const el=document.createElement('i'); el.style.setProperty('--n',i); n.append(el); } }
@@ -7355,7 +7434,7 @@ function updateHUD(){ const sp=Math.abs(G.v), mph=Math.round(sp*2.23694); if(mph
   if(G.dir!==hud.d){ hud.d=G.dir; $('dirLamp').textContent=G.dir>0?'FWD':'REV'; $('dirLamp').classList.toggle('rev',G.dir<0); }
   const st=ST[G.target], r=wrap(G.s-st.s), fwd=((st.s-G.s)%L+L)%L, inZ=Math.abs(r)<=32; let txt,dist;
   if(G.anim){ txt=G.anim.type==='load'?'Loading cargo':'Unloading at '+st.name; dist='Hold tight while the crane works.'; }
-  else if(G.busy){ txt=qMode==='signal'?'Signal check: answer to keep rolling':'Answer the dock question to load cargo'; dist=qMode==='signal'?'One quick question':st.name; }
+  else if(G.busy){ txt=qMode==='signal'?'Red signal: answer to get the light':'Answer the dock question to load cargo'; dist=qMode==='signal'?'One quick question':st.name; }
   else { txt=(G.phase==='pickup'?'Pick up cargo at ':'Deliver cargo to ')+st.name; dist=inZ?'At the platform':'Next platform in '+(fwd>=1000?(fwd/1000).toFixed(1)+' km':Math.round(fwd/10)*10+' m'); }
   setTxt('txt','orderText',txt); setTxt('dist','orderDist',dist);
   { const stp=G.anim?'load':G.busy?'answer':inZ?'stop':'drive'; if(stp!==hud.stp){ hud.stp=stp; $('nowSteps').dataset.s=stp; }
@@ -7365,8 +7444,8 @@ function updateHUD(){ const sp=Math.abs(G.v), mph=Math.round(sp*2.23694); if(mph
   if(show!==hud.ap){ hud.ap=show; $('approach').hidden=!show; }
   if(show){ let cls='',cue,dTxt;
     if(inZ){ cls='stop'; cue=sp>.05?'Stop here':'Stopped'; dTxt='Platform'; }
-    else if(r>0){ cls='brake'; cue=sp>.4&&G.v>0?'Too far! Brake':'Press Reverse and back up'; dTxt=Math.round(r-32)+' m past'; }
-    else { const d0=-r-32, need=G.v>0?sp*sp/(2*2.2):0; cls=need>d0-12?'brake':(need>d0*.45||d0<150)&&sp>4?'slow':''; cue=cls==='brake'?'Brake now':cls==='slow'?'Ease off and slow down':'Station ahead'; dTxt=Math.max(0,Math.round(d0/5)*5)+' m'; }
+    else if(r>0){ cls='brake'; cue=sp>.4&&G.v>0?'Too far! Brake':'Press Reverse and back up'; dTxt=Math.round(r-32)+' m past'; if(G.run&&r>35&&G.v>0) G.run.over=true; }
+    else { const d0=-r-32, need=G.v>0?sp*.6+sp*sp/(2*(G.loaded?1.75:2.2)):0; cls=need>d0-12?'brake':(need>d0*.45||d0<150)&&sp>4?'slow':''; cue=cls==='brake'?'Brake now':cls==='slow'?'Ease off and slow down':'Station ahead'; dTxt=Math.max(0,Math.round(d0/5)*5)+' m'; }
     if(cls!==hud.apCls){ hud.apCls=cls; $('approach').className='panel '+cls; }
     setTxt('apName','apName',(G.phase==='pickup'?'Pick up at ':'Deliver to ')+st.name); setTxt('apDist','apDist',dTxt); setTxt('apCue','apCue',cue);
     { const al=clamp((482+r)/514*100,0,100).toFixed(1)+'%'; if(al!==hud.apL){ hud.apL=al; $('apTrain').style.left=al; } } } }
@@ -7374,7 +7453,7 @@ function updateHUD(){ const sp=Math.abs(G.v), mph=Math.round(sp*2.23694); if(mph
 /* Cab gauges. The dial faces (rings, ticks, numbers, labels) never change, so they are painted once onto a spare canvas and stamped on each time; only the needles and the two readouts are drawn afresh.
    Nothing is redrawn or sent to the graphics card when the readings have not changed. */
 function drawGauges(){ const g=LC.grp&&LC.grp.userData.gauge; if(!g) return; const isS=LC.kind==='steam', c=g.ctx;
-  const D=[[92,'MPH',Math.abs(G.v)*2.23694,LC.kind==='electric'?110:80],[256,'BRAKE PSI',90-G.brake*64,100],isS?[420,'BOILER PSI',300-G.power*14+Math.sin(G.time*.7)*2,350]:[420,'LOAD %',G.power*100*Math.max(.25,1-Math.abs(G.v)/40),100]];
+  const D=[[92,'MPH',Math.abs(G.v)*2.23694,LC.kind==='electric'?110:80],[256,'BRAKE PSI',90-G.brake*64,100],isS?[420,'BOILER PSI',Math.round((.55+.45*(G.psi===undefined?.8:G.psi))*300),350]:[420,'LOAD %',G.power*100*Math.max(.25,1-Math.abs(G.v)/40),100]];
   const t1=isS?Math.round(G.power*100)+'%':'N'+Math.round(G.power*8), t2=G.dir>0?'FWD':'REV', key=D[0][2]+'|'+D[1][2]+'|'+D[2][2]+'|'+t1+'|'+t2; if(key===g.key) return; g.key=key;
   if(!g.face){ const fc=document.createElement('canvas'); fc.width=512; fc.height=192; const f=fc.getContext('2d'); f.fillStyle='#0c0d0e'; f.fillRect(0,0,512,192); f.lineCap='round';
     for(const d of D){ const x=d[0], max=d[3]; f.fillStyle='#1a1c1e'; f.beginPath(); f.arc(x,92,80,0,7); f.fill(); f.strokeStyle='#9aa0a6'; f.lineWidth=3; f.stroke(); f.fillStyle='#e9e6dc'; f.textAlign='center'; f.font='bold 15px Arial';
@@ -7417,6 +7496,7 @@ function updateMiniMap(dt){ MM.t+=dt; if(MM.t<.1) return; MM.t=0; const sc=MM.sc
 }
 const SANDP={c:0xd8b86a,o:3.2,sz:.35,life:.35,rise:.12};
 let ditchT=0, whistleT=0, sandT=0, sandSaid=false, hornWas=false, echoCD=0;
+const WHIS={cr:null,seq:[],hold:0,done:false,k:-1,vis:false,nOff:false};
 
 /* ---------- simulation ---------- */
 const SMOKE=[
@@ -7431,7 +7511,7 @@ const SMOKE=[
 const STEAMK={c:0xe6e6e2,o:1.5,sz:.85,life:.75,rise:.5}, STEAM0={c:0x8f8f8c,o:3.4,sz:2.5,life:2.3,rise:1.5}, COAL={c:0x030303,o:4,sz:2.6,life:1.8,rise:1.6}, SNOWP={c:0xf2f7ff,o:3.6,sz:1.9,life:1.15,rise:.75}, SPARK={c:0xffc240,o:5.5,sz:.22,life:.22,rise:.15};
 const TURBOK={c:0x38bdf8,o:5.2,sz:.95,life:.45,rise:.8,pal:[0x38bdf8,0x7dd3fc,0xfef08a,0xff8c1a]}, FWORK={c:0xffd84a,o:6.5,sz:.72,life:.95,rise:.25};
 const approach=(v,t,d)=>v<t?Math.min(t,v+d):Math.max(t,v-d);
-const tmp=new V3(),tmp2=new V3(); let saveT=0, gaugeT=0, puffT=0, coalT=0, beatT=0, sparkT=0, turboT=0, volcT=0;
+const tmp=new V3(),tmp2=new V3(); let saveT=0, gaugeT=0, puffT=0, coalT=0, beatT=0, sparkT=0, turboT=0, volcT=0, psiT=0;
 G.turbo=0; G.turboCharge=1;
 const carSlack=[0,0,0,0,0,0];
 function emitW(wx,wy,wz,k,vx,vy,vz,dark,hex){ const p=smoke[smokeI++%smoke.length]; p.x=wx; p.y=wy; p.z=wz; p.life=0; p.max=(1.2+dark*1.3)*k.life; p.v.set(vx,vy,vz); p.on=true; p.dark=dark; p.k=k; const c=PUFF.col.setHex(hex!==undefined?hex:k.pal?k.pal[smokeI%k.pal.length]:k.c); p.r=c.r; p.g=c.g; p.b=c.b; }
@@ -7460,21 +7540,22 @@ function step(dt){
   G.time+=dt; G.cheer=Math.max(0,(G.cheer||0)-dt);
   switchTick(); if(shopWant){ if(G.busy||G.menu||LIM.locked||!G.started) shopWant=false; else if(Math.abs(G.v)<=.3) openShop(); }
   const locked=G.busy||!G.started||shopOpen||shopWant||!!G.menu||LIM.locked, wantB=locked||input.brake, wantP=!wantB&&input.power, v0=G.v, isSteam=!!LC.bigSteam, isPump=LC.kind==='pump';
-  G.power=approach(G.power,wantP?1:0,dt*(wantP?.5:1.1)); G.brake=approach(G.brake,wantB?1:0,dt*2.4);
+  G.power=approach(G.power,wantP?1:0,dt*(wantP?.5:1.1)); G.brake=approach(G.brake,wantB?1:0,dt*(wantB?1.6:2.2));   /* air brakes take a moment to set and to let go */
+  const steamK=LC.kind==='steam', brakeMax=G.loaded?1.95:2.5, steamF=steamK?.75+.31*(G.psi===undefined?.8:G.psi):1;   /* a loaded train has more weight to stop; a steam engine pulls with whatever pressure the fireman has kept up */
   const nearStop=Math.abs(wrap(G.s-ST[G.target].s))<88;
-  const wantTurbo=!wantB&&!locked&&!isPump&&!nearStop&&G.dir>0&&input.turbo&&(G.turbo>0?G.turboCharge>.01:G.turboCharge>.22);
+  const wantTurbo=H.arcade&&!wantB&&!locked&&!isPump&&!nearStop&&G.dir>0&&input.turbo&&(G.turbo>0?G.turboCharge>.01:G.turboCharge>.22);
   if(wantTurbo){ if(G.turbo<=0) playTurboWhoosh(); G.turbo=1; G.turboCharge=Math.max(0,G.turboCharge-dt/3.6); G.power=Math.max(G.power,.88); }
   else { G.turbo=approach(G.turbo,0,dt*4); G.turboCharge=Math.min(1,G.turboCharge+dt/5.5); }
   { const tf=$('turboFill'), tb=$('bTurbo'); if(tf) tf.style.width=Math.round(G.turboCharge*100)+'%'; if(tb) tb.classList.toggle('hot',G.turbo>.1); }
   const sp=Math.abs(G.v), vmax=(G.dir>0?(isPump?11:LC.vmaxBase!==undefined?LC.vmaxBase+P.sel.eng*(LC.vmaxStep||1):[27.5,29.9,32.3,35.8,40.3][P.sel.eng]+(isSteam?2:0)+(LC.vmaxBonus||0)):(isPump?5:7))+(G.turbo>.1?10.8:0);
-  G.v+=G.dir*G.power*(G.loaded?1.0:1.25)*(isPump?1.1:(1+P.sel.eng*.22)*(1+(nUnits()-1)*.3))*(G.turbo>.1?2.15:1)*Math.max(0,1-sp/vmax)*dt;
+  G.v+=G.dir*G.power*(G.loaded?1.0:1.25)*(isPump?1.1:(1+P.sel.eng*.22)*(1+(nUnits()-1)*.3))*(G.turbo>.1?2.15:1)*steamF*Math.max(0,1-sp/vmax)*dt;
   if(G.turbo>.1&&LC.stack){ turboT-=dt; if(turboT<=0){ turboT=.028; emit(LC.stack[0],LC.stack[1],LC.stack[2],TURBOK,-G.dir*4+(Math.random()-.5)*1.6,4.5+Math.random()*2,(Math.random()-.5)*1.4,.9); emit(-LC.half,1.6,(Math.random()-.5)*1.4,TURBOK,-G.dir*8,.8+(Math.random()-.5),0,.7); } }
   if(Math.abs(G.v)>.5) G.v-=9.8*Math.sin(loco.userData.pitch||0)*.3*dt;
-  const dec=(.03+.0005*sp*sp+G.brake*2.5)*dt; if(Math.abs(G.v)<=dec) G.v=0; else G.v-=Math.sign(G.v)*dec;
+  const dec=(.03+.0005*sp*sp+G.brake*brakeMax)*dt; if(Math.abs(G.v)<=dec) G.v=0; else G.v-=Math.sign(G.v)*dec;
   G.acc+=((G.v-v0)/Math.max(dt,.001)-G.acc)*Math.min(1,dt*3);
   const sPrev=G.s; G.s=((G.s+G.v*dt)%L+L)%L;
   if(!locked){ G.playT=(G.playT||0)+dt;
-    if(G.v>1&&G.time-lastQuizT>8) for(const sg of SIGS){ if(BRS.some(br=>br.on&&sg>br.a&&sg<br.b)) continue; const a=wrap(sPrev-sg), b=wrap(G.s-sg); if(a<0&&b>=0&&b<40){ signalQuiz(); break; } }
+    if(G.v>1) for(const S of SIGNALS){ const sg=S.trig; if(BRS.some(br=>br.on&&sg>br.a&&sg<br.b)) continue; const a=wrap(sPrev-sg), b=wrap(G.s-sg); if(a<0&&b>=0&&b<40){ if(G.time-lastQuizT>8){ curSig=S; signalQuiz(); } else S.cleared=true; break; } }
     if(H.repairs&&!G.busy&&G.v>5){ G.wear=(G.wear||0)+G.v*dt; if(G.wear>(G.nextBreak||1500)&&G.deliveries>=1&&G.time-lastQuizT>10&&Math.abs(wrap(G.s-ST[G.target].s))>220){ G.wear=0; G.nextBreak=2600+Math.random()*2200; breakdown(); } }
     if(input.power||input.brake||Math.abs(G.v)>.3||Math.abs(wrap(G.s-ST[G.target].s))<=32) G.idle=0; else { G.idle=(G.idle||0)+dt; if(H.nudge&&G.idle>12){ G.idle=0; toast('Hold Power to drive to '+ST[G.target].name+'.'); const b=$('bPower'); b.classList.add('nudge'); setTimeout(()=>b.classList.remove('nudge'),5000); } } }
   if(!locked){ const r=wrap(G.s-ST[G.target].s); if(Math.abs(r)<=32&&Math.abs(G.v)<.02&&!input.power) arrive(); }
@@ -7513,7 +7594,18 @@ function step(dt){
   /* Smoke leaves the stack on a steady 30-a-second beat whatever the frame rate, so the plume is just as thick at 60 frames a second as it was at 30. At 30 the beat is simply the frame, as before. */
   let beats=1, bdt=dt; if(PERF.hz!==30){ beatT+=dt; beats=0; bdt=1/30; while(beatT>=1/30-1e-6&&beats<3){ beatT-=1/30; beats++; } if(beatT>.1) beatT=0; }
   for(let b=0;b<beats;b++){ smokeT-=bdt; if(smokeT<=0&&LC.stack){ smokeT=lerp(.09,.018,G.power)*(isSteam?.8:1); emit(LC.stack[0],LC.stack[1],LC.stack[2],sk,(Math.random()-.5)*.6+.4,(2.2+G.power*5+Math.random())*sk.rise*big,(Math.random()-.5)*.6+.3,isSteam?Math.max(.35,G.power):G.power); } }
-  { const on=input.coal&&!locked&&!!LC.stack; G.coal=approach(G.coal||0,on?1:0,dt*(on?3:1.2));
+  { const on=input.coal&&!locked&&!!LC.stack&&(steamK||H.arcade); G.coal=approach(G.coal||0,on?1:0,dt*(on?3:1.2));
+    if(steamK){ if(G.psi===undefined){ G.psi=.8; G.fire=.6; }
+      if(on&&!G.stoking){ burst('bandpass',700,.22,.16); burst('lowpass',260,.3,.2,.16); } G.stoking=on;
+      /* The fire burns down, faster when the engine is working hard (the exhaust blast pulls air through it), and a working fire makes far more steam than a resting one.
+         Pulling uses steam. So pressure sags on a long pull unless coal goes on now and then, and it holds steady while the engine waits. */
+      G.fire=clamp(G.fire+(on?.6:-(.008+.017*G.power))*dt,0,1);
+      let p=G.psi+(G.fire*(.02+.05*G.power)-.024*G.power-.008)*dt;
+      if(p>=1){ p=.9; G.fire*=.7; G.popT=1.5; burst('highpass',2600,1.3,.1); if(!G.popSaid&&!locked){ G.popSaid=true; toast('Safety valve! The boiler is full, so the extra steam blows off. No more coal for now.'); } }
+      G.psi=clamp(p,0,1);
+      if(G.popT>0){ G.popT-=dt; whistleT-=dt; if(whistleT<=0){ whistleT=.05; emit(isSteam?-3.2:(LC.stack[0]-3),isSteam?4.75:(LC.stack[1]-.5),0,STEAMK,(Math.random()-.5)*.4,7+Math.random()*2,(Math.random()-.5)*.4,.75); } }
+      if(G.psi<.28&&G.power>.5&&!locked&&(G.lowN||0)<3&&G.time-(G.lowSaid||-99)>45){ G.lowSaid=G.time; G.lowN=(G.lowN||0)+1; toast('Steam is running low. Hold Stoke fire to shovel in coal.'); const b=$('bCoal'); b.classList.add('nudge'); setTimeout(()=>b.classList.remove('nudge'),5000); }
+      psiT-=dt; if(psiT<=0){ psiT=.3; const psi=Math.round((.55+.45*G.psi)*(LC.psi||200)/5)*5, w=Math.round(G.psi*100); if(psi!==hud.psi){ hud.psi=psi; $('psiNum').textContent=psi; } if(w!==hud.psiW){ hud.psiW=w; $('psiFill').style.width=w+'%'; } const cls=G.popT>0?'pop':G.psi<.28?'low':''; if(cls!==hud.psiC){ hud.psiC=cls; $('psiBar').className=cls; } } }
     if(G.coal>.05&&LC.stack){ coalT-=dt; while(coalT<=0){ coalT+=.05; emit(LC.stack[0]+(isSteam?(Math.random()<.5?-.4:.4):0),LC.stack[1],LC.stack[2],COAL,(Math.random()-.5)*1.4+.5,(6+Math.random()*5)*G.coal,(Math.random()-.5)*1.4+.3,1); } } }
   // Pressurized white steam whistle plume when blowing horn on ANY steam engine
   if(LC.kind==='steam'&&(hornNow||previewT>0)){ whistleT-=dt; if(whistleT<=0){ whistleT=.04; const wx=isSteam?-5.0:(LC.stack?LC.stack[0]-2.2:0), wy=isSteam?4.7:(LC.stack?LC.stack[1]-.4:4.2); emit(wx,wy,.35,STEAMK,(Math.random()-.5)*.5,5.8+Math.random()*2,(Math.random()-.5)*.5,.75); } }
@@ -7575,9 +7667,22 @@ function step(dt){
     if(ai.greetT>0){ ai.greetT-=dt;
       if(hornNow&&!ai.greeted&&dAI<220&&!locked){ ai.greeted=true; ai.greetT=0; addXP(5); ding(); toast('Friendly wave from Full Steam Express 77! +5 XP'); if(!calm) starBurst(innerWidth/2,innerHeight*.38,18); } }
   }
+  // 3b. Signals: dark until the train is near, red until cleared, then green or yellow, red again behind the train
+  { const main=!BR.on&&!MT.on&&G.started; let ahead=''; for(const S of SIGNALS){ const d=wrap(G.s-S.s); if(d>4&&S.cleared&&curSig!==S) S.cleared=false; else if(!S.cleared&&d<0&&curSig!==S&&!G.busy&&wrap(G.s-S.trig)>=0) S.cleared=true;   /* already past the point where the check is asked (the start of a game, or backing up): the signal simply clears */ const st=!main?'':d<0&&d>-560?(S.cleared?(S.i===G.target?'Y':'G'):'R'):d>=0&&d<150?'R':''; sigSet(S,st); if(st&&d<0&&d>-330) ahead=st; }
+    if(ahead!==hud.sig){ hud.sig=ahead; $('sigUnit').hidden=!ahead; $('cabSig').className=ahead; syncCabX(); } }
+  // 4a. The crossing whistle: long, long, short, long, started at the whistle post. Each blast is timed when the horn is let go.
+  { const WH=WHIS; let near=null; if(!BR.on&&!MT.on&&G.v>.5) for(const cr of CROSSINGS){ const d=wrap(G.s-cr.s); if(d>cr.w0&&d<14){ near=cr; break; } }
+    if(near!==WH.cr){ WH.cr=near; WH.seq.length=0; WH.hold=0; WH.done=false; WH.k=-1; }
+    if(hornNow) WH.hold+=dt; else if(WH.hold>0){ if(WH.hold>=.07){ WH.seq.push(WH.hold>=.5?'L':'S'); if(WH.seq.length>4) WH.seq.shift(); } WH.hold=0; }
+    if(near){ let k=0; for(let n=Math.min(3,WH.seq.length);n>0;n--){ if(WH.seq.slice(-n).join('')==='LLSL'.slice(0,n)){ k=n; break; } }
+      if(WH.seq.join('')==='LLSL') k=4; const longNow=WH.hold>=.5; if(k===3&&longNow) k=4;
+      if(k===4&&!WH.done&&!locked){ WH.done=true; if(G.run) G.run.perfect++; addXP(10); ding(); toast('Perfect crossing whistle: long, long, short, long! +10 XP'); if(!calm) starBurst(innerWidth/2,innerHeight*.36,22); }
+      const show=WH.done?4:k, key=show+(WH.hold>0?'h':'')+(longNow?'L':''); if(key!==WH.k){ WH.k=key; const els=$('wCode').children; for(let i=0;i<4;i++){ els[i].className=(i===2?'s ':'')+(i<show?'on':i===show?(WH.hold>0&&(i===2||longNow)?'on':'next'):''); } } }
+    const showW=!!near&&!locked, nud=showW&&!near.bonusDone&&!WH.done; if(showW!==WH.vis){ WH.vis=showW; $('wUnit').hidden=!showW; syncCabX(); } if(nud!==WH.nOff){ WH.nOff=nud; $('bHorn').classList.toggle('nudge',nud); } }
   // 4. Grade Crossings (gates, flashing red lights, waving railfans, Whistle Bonus!)
   for(const cr of CROSSINGS){
     const dMe=(!BR.on&&!MT.on)?wrap(G.s-cr.s):999; // negative = approaching, positive = past
+    if(dMe!==999){ if(cr.prevD<0&&dMe>=0&&dMe<30&&G.v>0&&G.run){ G.run.cross++; if(cr.bonusDone||hornNow) G.run.whis++; } cr.prevD=dMe; }
     const dAi=wrap(AI_TRAIN.s-cr.s);
     const nearMe=(dMe>-175&&dMe<115), nearAi=(dAi>-115&&dAi<175);
     cr.active=nearMe||nearAi;
@@ -7651,7 +7756,7 @@ function step(dt){
     if(KID_FX.cowHop>0){ KID_FX.cowHop=Math.max(0,KID_FX.cowHop-dt);
       for(let i=0;i<KID_FX.cows.length;i++){ const c=KID_FX.cows[i]; c.position.y=c.userData.baseY+Math.abs(Math.sin((1.6-KID_FX.cowHop)*9+i*.9))*1.15*(KID_FX.cowHop/1.6); } }
     // Giant Brontosaurus (s=975): wave & dino call + 5 XP!
-    if(KID_FX.bronto){ const br=KID_FX.bronto;
+    if(KID_FX.bronto&&H.arcade){ const br=KID_FX.bronto;
       if(Math.abs(wrap(G.s-br.s))>260) KID_FX.brontoBonus=false;
       if(blowK&&Math.abs(wrap(G.s-br.s))<190&&KID_FX.reactCD<=0){ KID_FX.reactCD=2.8; KID_FX.brontoWave=2.6; playDinoCall();
         if(!KID_FX.brontoBonus){ KID_FX.brontoBonus=true; addXP(5); ding(); toast('The Brontosaurus waved back! +5 XP'); } else toast('The Brontosaurus waved back!'); }
@@ -7667,7 +7772,7 @@ function step(dt){
       bp.g.rotation.set(0,-a-PI/2,-.26); bp.prop.rotation.x+=dt*38;
     }
     // Breaching Lake Whale!
-    if(KID_FX.whale){ const wh=KID_FX.whale;
+    if(KID_FX.whale&&H.arcade){ const wh=KID_FX.whale;
       if(blowK&&Math.hypot(loco.position.x-wh.x,loco.position.z-wh.z)<240&&KID_FX.whaleT<0){ KID_FX.whaleT=0; toast('Whale breach in the lake!'); }
       if(KID_FX.whaleT<0&&Math.sin(G.time*.18)>.994) KID_FX.whaleT=0;
       if(KID_FX.whaleT>=0){ KID_FX.whaleT+=dt; const u=KID_FX.whaleT/3.2;
@@ -7676,7 +7781,7 @@ function step(dt){
           if(Math.abs(u-.15)<.03||Math.abs(u-.85)<.03) emitW(wh.g.position.x,-1.5,wh.g.position.z,SNOWP,(Math.random()-.5)*4,5+Math.random()*3,(Math.random()-.5)*4,.6,0xe8f6ff); } }
     }
     // Erupting Volcano Peak!
-    if(KID_FX.volcPos){
+    if(KID_FX.volcPos&&H.arcade){
       if(KID_FX.volcErupt>0) KID_FX.volcErupt=Math.max(0,KID_FX.volcErupt-dt);
       volcT-=dt; if(volcT<=0){ volcT=KID_FX.volcErupt>0?.08:.42; const vp=KID_FX.volcPos;
         emitW(vp.x+(Math.random()-.5)*12,vp.y,vp.z+(Math.random()-.5)*12,KID_FX.volcErupt>0?FWORK:SMOKE[0],(Math.random()-.5)*8,KID_FX.volcErupt>0?24+Math.random()*14:12,(Math.random()-.5)*8,.9,KID_FX.volcErupt>0?0xff5a14:0x3a3634); }
@@ -7769,7 +7874,7 @@ function giftOpen(){ if(LIM.locked) return; LIM.gift=true; G.menu=true; $('helpe
 function giftClose(){ LIM.gift=false; G.menu=false; $('giftCancel').hidden=true; giftView(false); lockDefault(); $('lock').hidden=!LIM.locked; }
 function giftGive(n,why){ const up=addXP(n); giftClose(); ding(); confetti(innerWidth/2,innerHeight*.4,90); starBurst(innerWidth/2,innerHeight*.4,24); toast('A gift of '+n+' XP'+(why?' '+why:'')+'!'+(up?' New rank: '+up+'.':'')); if(why&&!muted) fixSpeak('A gift of '+n+' points '+why+'. Well done!'); }
 let calmT=0;
-function calmNote(big,text){ $('calmBig').textContent=big; $('calmText').textContent=text; $('calm').classList.add('show'); clearTimeout(calmT); calmT=setTimeout(()=>$('calm').classList.remove('show'),9000);
+function calmNote(big,text,o){ o=o||{}; $('calmLabel').textContent=o.label||'Heads up, engineer'; $('calmBig').removeAttribute('aria-label'); $('calmBig').textContent=big; $('calmText').textContent=text; $('calmFact').textContent=o.fact||''; $('calm').classList.toggle('report',!!o.report); $('calm').classList.add('show'); clearTimeout(calmT); calmT=setTimeout(()=>$('calm').classList.remove('show'),o.ms||9000); if(o.report){ ding(); return; }
   tone(523,0,.25,'sine',.06); tone(659,.22,.4,'sine',.06);
 }
 function limitTick(dt){ if(LIM.locked||!G.started) return; LIM.used+=dt; LIM.saveT+=dt;
@@ -7807,21 +7912,45 @@ function perfTick(raw){ if(document.hidden||raw>.4||raw<=0||G.time<3) return; PE
     else if(fps<24&&PERF.tier<2){ PERF.tier++; PERF.since=0; if(PERF.tier===1){ sun.shadow.mapSize.set(2048,2048); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } shDirty=true; renderer.shadowMap.needsUpdate=true; } else if(post&&renderer.capabilities.isWebGL2) post.goLite(); else dropPost(); } }
   else { if(fps>28.5&&PERF.since>8) PERF.tried=false; if(fps>29.2&&PERF.pr<PERF.max-.01&&PERF.since>PERF.retry){ PERF.pr=Math.min(PERF.max,PERF.pr*1.1); renderer.setPixelRatio(PERF.pr); PERF.since=0; PERF.tried=true; } } }
 let last=performance.now(), veilT=0;
+/* ---------- staying up ----------
+   Lost graphics: a laptop can take the graphics away for a moment (sleep, a switch between graphics chips, a busy graphics card). The game saves and stops drawing; when the graphics
+   come back it reloads itself and returns to the same spot. If they do not come back within a few seconds, a Reload button is offered.
+   Hidden tab: the controls let go, the sound engine sleeps, and the frame-rate keeper starts measuring afresh when the tab comes back, so a slow first frame is not counted.
+   An error inside a frame no longer stops the game: the frame is skipped, and only after many bad frames in a row is the player asked to reload. */
+let glLost=false, loopErr=0, glT=0;
+function glNote(msg,reload){ const n=$('glNote'); if(!msg){ n.hidden=true; return; } $('glText').textContent=msg; $('glReload').hidden=!reload; n.hidden=false; }
+$('glReload').addEventListener('click',()=>{ try{ saveGame(); limitSave(); }catch(_){} location.reload(); });
+const letGo=()=>{ input.power=input.brake=input.horn=input.coal=input.turbo=false; for(const b of document.querySelectorAll('.pbtn.down')) b.classList.remove('down'); };
+canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); glLost=true; letGo(); try{ saveGame(); limitSave(); }catch(_){} clearTimeout(glT); glT=setTimeout(()=>{ if(glLost) glNote('The picture has paused. Your game is saved.',true); },4000); });
+canvas.addEventListener('webglcontextrestored',()=>{ clearTimeout(glT);
+  /* The sky and its reflections were painted once into graphics memory at the start and went with the old graphics, so the clean way back is to load the page again: the game is already saved and
+     comes back at the same spot behind the Continue button. If the graphics were lost within moments of loading, or this has just happened twice, nothing is reloaded by itself; a button is offered. */
+  let n=0, t0=0; try{ const o=JSON.parse(sessionStorage.getItem('fsq-gl')||'{}'); n=o.n|0; t0=+o.t||0; }catch(_){}
+  if(Date.now()-t0>120000) n=0;
+  if(performance.now()<15000||n>=2){ glNote('The picture stopped. Your game is saved.',true); return; }
+  try{ sessionStorage.setItem('fsq-gl',JSON.stringify({n:n+1,t:Date.now()})); }catch(_){}
+  glNote('Restarting the picture…'); try{ saveGame(); limitSave(); }catch(_){} setTimeout(()=>location.reload(),350); });
+/* Some browsers leave the sound engine asleep after the tab comes back; the next press wakes it. */
+for(const ev of ['pointerdown','keydown']) addEventListener(ev,()=>{ if(A&&AC&&AC.state==='suspended'&&!A.parked&&!muted&&!LIM.locked&&!document.hidden){ try{ const p=AC.resume(); if(p&&p.catch) p.catch(()=>{}); }catch(_){} } },{passive:true});
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ letGo(); try{ saveGame(); }catch(_){} if(A&&!A.parked){ try{ const p=AC.suspend(); if(p&&p.catch) p.catch(()=>{}); }catch(_){} } }
+  else { last=performance.now(); PERF.acc=0; PERF.n=0; if(A&&!A.parked&&!muted&&!LIM.locked){ try{ const p=AC.resume(); if(p&&p.catch) p.catch(()=>{}); }catch(_){} } } });
+addEventListener('pagehide',()=>{ try{ saveGame(); }catch(_){} });
 const FRAME_MS=1000/30;   // at 30 a second, frames that arrive sooner are skipped; at 60 only frames that arrive much too soon are (a 120 Hz screen)
-function loop(now){ requestAnimationFrame(loop); const gap=now-last;
+function loop(now){ requestAnimationFrame(loop); if(glLost){ last=now; return; } const gap=now-last;
   const idle=!G.started||(Math.abs(G.v)<.08&&!input.power&&!G.anim&&!cam.free&&!shopOpen);
   const effHz=(PERF.hz===60&&!idle)?60:30;
   if(gap<(effHz===60?12:FRAME_MS-2)) return;
   const dt=Math.max(0,Math.min(.05,gap/1000)); if(!(H.pauseClock&&document.body.classList.contains('quizzing'))) limitTick(Math.min(1,gap/1000));
-  const veiled=document.body.classList.contains('quizzing')||LIM.locked||!!G.menu; if(!veiled&&!idle) perfTick(gap/1000); last=now; resize(); const w0=performance.now(); step(dt);
-  if(!veiled) draw(); else if((veilT+=gap)>=10*FRAME_MS-4){ veilT=0; draw(); }
+  const veiled=document.body.classList.contains('quizzing')||LIM.locked||!!G.menu; if(!veiled&&!idle) perfTick(gap/1000); last=now; const w0=performance.now();
+  try{ resize(); step(dt); if(!veiled) draw(); else if((veilT+=gap)>=10*FRAME_MS-4){ veilT=0; draw(); } if(loopErr){ loopErr=0; glNote(''); } }
+  catch(e){ if(++loopErr===1){ try{ console.error('frame skipped:',e&&e.stack||e); }catch(_){} } if(loopErr===150){ try{ saveGame(); }catch(_){} glNote('Something went wrong with the picture. Your game is saved.',true); } }
   PERF.work+=(performance.now()-w0-PERF.work)*.05; }
-window.__game={MT,PERF,renderer,BR,terrainH,LIM,get LIMIT_S(){return LIMIT_S},limitTick,audio:()=>A&&{state:AC.state,keys:Object.keys(A).length,clack:A.clackBuf.duration,joint:A.joint},G,ST,cam,input,L,P,LOCOS,caboose,cars,ensureLoco,addXP,setView,makeQ,QK,openQuiz,step,saveGame,applyLook,steam,answer,SKY,setSky,CROSSINGS,TUNNEL,AI_TRAIN,WILDLIFE,craneRig,launchFireworks,KID_FX,openTrainPick,closeTrainPick,cycleLoco};
+window.__game={SIGNALS,WHIS,H,syncPad,RAIL_FACTS,get glLost(){return glLost},get loopErr(){return loopErr},MT,PERF,renderer,BR,terrainH,LIM,get LIMIT_S(){return LIMIT_S},limitTick,audio:()=>A&&{state:AC.state,keys:Object.keys(A).length,clack:A.clackBuf.duration,joint:A.joint},G,ST,cam,input,L,P,LOCOS,caboose,cars,ensureLoco,addXP,setView,makeQ,QK,openQuiz,step,saveGame,applyLook,steam,answer,SKY,setSky,CROSSINGS,TUNNEL,AI_TRAIN,WILDLIFE,craneRig,launchFireworks,KID_FX,openTrainPick,closeTrainPick,cycleLoco};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot) hot.snapshot(()=>snapshot());
 applyHelp();
 function boot(data){ $('boot').hidden=true; $('go').disabled=false; const sv=(data&&data.v?data:null)||readSave(); applyLook();
-  if(sv&&applySave(sv)){ applyHelp(); $('go').textContent='Continue your run'; $('newGame').hidden=false; }
+  if(sv&&applySave(sv)){ applyHelp(); $('go').textContent='Continue your run'; $('newGame').hidden=false; } else { freshGame=true; $('lvlRow').hidden=false; applyHelp(); }
   requestAnimationFrame(loop); }
 if(hot&&hot.ready) hot.ready(boot); else boot((hot&&hot.data)||{});
 })();
