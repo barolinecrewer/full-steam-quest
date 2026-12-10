@@ -1,6 +1,22 @@
 # Full Steam Quest
 
-A 3D train learning game for kids aged 8 to 10. Drive to the platform, answer a question to load freight, deliver it, earn upgrades.
+A free, open-source 3D train learning game for kids aged 8 to 10. Drive to the platform, answer a question to load freight, deliver it, earn upgrades.
+
+**Play it:** https://fullsteamquest.com/ · **For grown-ups:** https://fullsteamquest.com/parents.html
+
+## Open source, no tracking
+
+The point of publishing the code is that a parent can see exactly what their kid is playing.
+
+- The whole game is one file, `game.html`. Every question a kid can be asked is in it as plain text, along with every rule and setting.
+- The game code makes no network requests: no `fetch`, no `XMLHttpRequest`, no `sendBeacon`, no sockets, no cookies. Search the file to check.
+- The site is built with analytics off (see "Anonymous play counts" below for the one optional switch and exactly what it would send). `node test-devices.mjs` fails if the built site sets a cookie or makes any request to another site.
+- No ads, no purchases, no accounts, no chat, and no links out of the game except the one to the grown-ups page.
+- Core subjects are on by default. One Helpers switch ("Traditional core subjects") can be turned off to also mix in Bible verses. Those are in the source too.
+
+Licensed under the [MIT License](LICENSE): free to read, copy, change and host yourself. The bundled `docs/three.min.js` is three.js r128 (MIT, © three.js authors) and the fonts in `docs/fonts/` are Barlow and Barlow Condensed (SIL Open Font License).
+
+## Working on it
 
 - `game.html` is the game source (also published as a Claude artifact).
 - `home.html` is the home page source.
@@ -11,7 +27,7 @@ A 3D train learning game for kids aged 8 to 10. Drive to the platform, answer a 
 
 ## Custom domain
 
-The default build targets the github.io address. To move to a custom domain, point its DNS at GitHub Pages first, then run `python3 build.py https://the-domain/` and push. That build writes `docs/CNAME` and puts the new address in every canonical link, the sitemap and the share tags. Building without an address removes `docs/CNAME` again. Saved games are per address, so progress made on the github.io address does not carry over.
+The default build targets https://fullsteamquest.com/ and writes `docs/CNAME`. To host a copy somewhere else, point that domain's DNS at GitHub Pages first, then run `python3 build.py https://the-domain/` and push. That build puts the new address in every canonical link, the sitemap and the share tags. Building for a github.io address removes `docs/CNAME`. Saved games are per address, so progress does not carry from one address to another.
 
 ## Anonymous play counts
 

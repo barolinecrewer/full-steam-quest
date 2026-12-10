@@ -1,7 +1,7 @@
 """Builds the site in docs/: index.html (home page, from home.html), play.html (the game, from game.html, the artifact body),
 404.html, robots.txt and sitemap.xml. Pass the site address to build for a custom domain: python3 build.py https://example.com/"""
 import sys
-BASE=sys.argv[1] if len(sys.argv)>1 else 'https://nicholaskmurphy.github.io/full-steam-quest/'
+BASE=sys.argv[1] if len(sys.argv)>1 else 'https://fullsteamquest.com/'
 assert BASE.startswith('https://') and BASE.endswith('/'), BASE
 
 # Anonymous play counts. This is the one switch: change 'provider' and rebuild.
@@ -12,7 +12,7 @@ assert BASE.startswith('https://') and BASE.endswith('/'), BASE
 # Do Not Track or Global Privacy Control load no analytics script at all.
 ANALYTICS={
     'provider':'none',
-    'plausible_domain':'nicholaskmurphy.github.io',          # the site name registered in Plausible
+    'plausible_domain':'fullsteamquest.com',                 # the site name registered in Plausible
     'plausible_src':'https://plausible.io/js/script.js',     # or the per-site script URL Plausible gives you
     'cloudflare_token':'',                                   # the token from the Cloudflare Web Analytics snippet
 }
@@ -39,7 +39,7 @@ for drop in ['<meta charset="utf-8">\n','<title>Full Steam Quest</title>\n','<me
     g=g.replace(drop,'',1)
 import re as _re
 g,_n=_re.subn(r'<meta name="claude:search" content="[^"]*">\n','',g,count=1); assert _n==1
-DESC='Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 8 to 10 with real railroad signals and whistle codes, and adjustable focus settings. No ads, no accounts.'
+DESC='Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 8 to 10 with real railroad signals and whistle codes, and adjustable focus settings. Open source, with no ads, no accounts and no tracking.'
 head=f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
