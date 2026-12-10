@@ -58,7 +58,7 @@ try{
     console.log(`\n${d.name} (${d.w}x${d.h}${d.touch?', touch':''})`);
     await send('Emulation.setDeviceMetricsOverride',{width:d.w,height:d.h,deviceScaleFactor:d.dpr,mobile:d.touch});
     await send('Emulation.setTouchEmulationEnabled',{enabled:d.touch,maxTouchPoints:d.touch?5:0});
-    await send('Page.navigate',{url:BASE}); await sleep(400); await ev('localStorage.clear()'); await send('Page.navigate',{url:BASE+'?'+tag});
+    await send('Page.navigate',{url:BASE+'parents.html'}); await sleep(400); await ev('localStorage.clear()'); await send('Page.navigate',{url:BASE+'play.html?'+tag});
     let ready=false; for(let i=0;i<120&&!ready;i++){ await sleep(250); try{ ready=await ev("!!document.getElementById('go')&&!document.getElementById('go').disabled&&!!window.__game"); }catch{} }
     check(ready,'game loads and the start button is ready'); if(!ready) continue;
     if(d.touch) check(await ev("matchMedia('(pointer:coarse)').matches"),'page sees a touch screen');
@@ -96,6 +96,11 @@ try{
     check(await ev("document.cookie===''"),'no cookies set');
     check(!offsite.length,'no requests leave the site'+(offsite.length?': '+offsite.slice(0,3).join(', '):''));
 
+    // home page
+    await send('Page.navigate',{url:BASE}); await sleep(900);
+    p=await layout(['.mark','h1','.hero .btn'],{need:['.mark','h1','.hero .btn'],targets:['.btn','header a','footer a','.more'],scrolls:true});
+    check(!p.length,'home page fits'+(p.length?': '+p.join('; '):''));
+    check(await ev("[...document.images].every(i=>i.complete&&i.naturalWidth>0)||new Promise(r=>setTimeout(()=>r([...document.images].filter(i=>i.loading!=='lazy').every(i=>i.naturalWidth>0)),1500))"),'home page images load'); await shot(tag+'-0-home');
     // grown-ups page
     await send('Page.navigate',{url:BASE+'parents.html'}); await sleep(900);
     p=await layout([],{targets:['.btn','main a'],scrolls:true});

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nicholaskmurphy.github.io/full-steam-quest/sitemap.xml

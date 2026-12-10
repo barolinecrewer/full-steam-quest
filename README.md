@@ -3,10 +3,15 @@
 A 3D train learning game for kids aged 8 to 10. Drive to the platform, answer a question to load freight, deliver it, earn upgrades.
 
 - `game.html` is the game source (also published as a Claude artifact).
-- `python3 build.py [base-url]` writes the standalone site to `docs/`.
-- `node test.mjs file://$PWD/docs/index.html` runs a headless Chrome smoke test.
+- `home.html` is the home page source.
+- `python3 build.py [base-url]` writes the site to `docs/`: `index.html` (home page), `play.html` (the game), `404.html`, `robots.txt` and `sitemap.xml`. Screenshots for the home page live in `docs/img/`.
+- `node test.mjs file://$PWD/docs/play.html` runs a headless Chrome smoke test.
 - `node test-devices.mjs [screenshot-dir]` serves `docs/` on a local port and checks it at Chromebook (1366x768), iPad landscape (1024x768), iPad portrait (768x1024) and iPhone portrait (390x844) sizes with touch input: 0 JS errors, nothing clipped or overlapping on the start, driving and quiz views, 44px touch targets, all 23 engines build, no cookies, and no requests leaving the site. Run both tests after every build.
-- `docs/parents.html` is hand-written. `build.py` only rewrites its privacy paragraph (`<p id="privacy">`).
+- `docs/parents.html` is hand-written. `build.py` only rewrites its privacy paragraph (`<p id="privacy">`) and canonical link.
+
+## Custom domain
+
+The default build targets the github.io address. To move to a custom domain, point its DNS at GitHub Pages first, then run `python3 build.py https://the-domain/` and push. That build writes `docs/CNAME` and puts the new address in every canonical link, the sitemap and the share tags. Building without an address removes `docs/CNAME` again. Saved games are per address, so progress made on the github.io address does not carry over.
 
 ## Anonymous play counts
 

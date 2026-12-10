@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Full Steam Quest: a free 3D train learning game for kids</title>
+<meta name="description" content="{{DESC}}">
+<link rel="canonical" href="{{BASE}}">
+<meta name="theme-color" content="#0d0f10">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Full Steam Quest">
+<meta property="og:title" content="Full Steam Quest">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:url" content="{{BASE}}">
+<meta property="og:image" content="{{BASE}}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%82%3C/text%3E%3C/svg%3E">
+<link rel="preload" as="image" href="img/hero.jpg">
+<link rel="stylesheet" href="fonts.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Full Steam Quest","url":"{{BASE}}","description":"{{DESC}}","genre":["Educational","Simulation"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","audience":{"@type":"PeopleAudience","suggestedMinAge":8,"suggestedMaxAge":10},"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"{{BASE}}og.png"}</script>
+{{ANALYTICS}}<style>
+:root{color-scheme:dark;--bg:#0d0f10;--panel:#16191b;--ink:#ece8df;--dim:#a9a498;--line:rgba(236,232,223,.14);--amber:#f0b03c;--go:#73c079;
+  --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--amber)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.eyebrow{font:600 13px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin:0 0 10px}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.6vw,46px);font-weight:700;margin-bottom:14px}
+h3{font-size:23px;font-weight:600;letter-spacing:.02em;margin-bottom:6px}
+p{margin:0 0 12px;max-width:62ch}
+.dim{color:var(--dim)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:14px 30px;border-radius:10px;background:var(--amber);color:#17130a;
+  font:700 22px var(--display);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;box-shadow:0 4px 0 #a8741a,0 12px 26px rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s,filter .12s}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a8741a,0 6px 14px rgba(0,0,0,.45)}
+.btn.ghost{background:rgba(13,15,16,.55);color:var(--ink);border:1px solid rgba(236,232,223,.45);box-shadow:none;font-size:18px}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+
+header{position:absolute;top:0;left:0;right:0;z-index:2;padding:calc(14px + env(safe-area-inset-top,0px)) 0 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mark{font:700 22px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px;min-height:44px}
+.mark i{width:26px;height:6px;background:var(--amber);display:block}
+header nav{display:flex;gap:6px}
+header nav a{font:600 15px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);text-decoration:none;padding:12px 12px;min-height:44px;display:flex;align-items:center}
+header nav a:hover{color:var(--amber)}
+
+.hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:flex-end;background:#0d0f10 url(img/hero.jpg) 0 45%/max(118vw,calc(min(92vh,820px)*1.78)) auto no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,15,16,.86) 0,rgba(13,15,16,.6) 30%,rgba(13,15,16,0) 58%),linear-gradient(180deg,rgba(13,15,16,.7) 0,rgba(13,15,16,0) 20%,rgba(13,15,16,0) 62%,rgba(13,15,16,.8) 88%,var(--bg) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-top:120px;padding-bottom:48px}
+.hero .eyebrow{text-shadow:0 1px 8px rgba(0,0,0,.9)}
+h1{font-size:clamp(44px,6.4vw,84px);font-weight:700;letter-spacing:.005em;max-width:9ch;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.lede{font-size:clamp(18px,2.2vw,22px);line-height:1.4;max-width:36ch;margin:16px 0 24px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.facts li{background:var(--panel);padding:16px 18px;color:var(--dim);font-size:15px;line-height:1.35}
+.facts b{display:block;font:600 21px var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink);margin-bottom:2px}
+section{padding:72px 0 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:26px;counter-reset:step}
+.step{counter-increment:step;border-top:3px solid var(--amber);padding-top:14px}
+.step h3::before{content:counter(step);display:inline-block;width:1.5em;color:var(--amber)}
+.step p{color:var(--dim);font-size:16px}
+.shots{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:30px;align-items:start}
+figure{margin:0}
+figure img{border-radius:12px;border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.5);width:100%}
+figcaption{font-size:14px;color:var(--dim);margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.subj{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.subj li{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:16px;color:var(--dim)}
+.subj b{font:600 19px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.rules{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.rules li{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--go);border-radius:8px;padding:12px 16px;font-size:16px;color:var(--dim)}
+.rules b{color:var(--ink);font-weight:600}
+.engines{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.engines figure img{aspect-ratio:16/10;object-fit:cover}
+.engines figcaption{font:600 17px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.engines figcaption span{display:block;font:400 14px var(--body);letter-spacing:0;text-transform:none;color:var(--dim)}
+.grown{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px 30px 26px;display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:center}
+.grown ul{margin:0;padding-left:1.1em;color:var(--dim);font-size:16px} .grown li{margin:6px 0}
+.last{text-align:center;padding:84px 0 72px}
+.last h2{font-size:clamp(34px,6vw,60px)} .last p{margin:12px auto 26px;color:var(--dim)}
+footer{border-top:1px solid var(--line);padding:26px 0 calc(34px + env(safe-area-inset-bottom,0px));color:var(--dim);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center}
+footer a{color:var(--ink);padding:12px 0;display:inline-block;margin-right:20px;min-width:44px}
+.more{display:inline-block;padding:11px 0}
+@media (max-width:1000px){
+  /* picture on top, words underneath it */
+  .hero{--hh:clamp(250px,46vw,430px);min-height:0;background:var(--bg)}
+  .hero::after{content:"";position:absolute;top:0;left:0;right:0;height:var(--hh);background:url(img/hero.jpg) 55% 70%/cover no-repeat}
+  .hero::before{z-index:1;background:linear-gradient(180deg,rgba(13,15,16,.6) 0,rgba(13,15,16,0) 70px,rgba(13,15,16,0) calc(var(--hh) - 110px),var(--bg) var(--hh))}
+  .hero .wrap{padding-top:calc(var(--hh) - 30px);padding-bottom:30px}
+  h1{max-width:none} .lede{max-width:44ch}
+}
+@media (max-width:860px){
+  .facts{grid-template-columns:1fr 1fr} .steps{grid-template-columns:1fr;gap:18px} .shots,.two,.grown{grid-template-columns:1fr;gap:26px}
+  .engines{grid-template-columns:1fr 1fr} section{padding-top:56px} .grown{padding:22px 20px}
+  .subj li{grid-template-columns:1fr;gap:2px}
+}
+@media (max-width:520px){
+  .wrap{padding:0 16px} .engines{grid-template-columns:1fr} .btn{width:100%} header nav a:first-child{display:none}
+  .mark{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head><body>
+<header><div class="wrap">
+  <a class="mark" href="./"><i></i>Full Steam Quest</a>
+  <nav aria-label="Site"><a href="#how">How it works</a><a href="parents.html">For grown-ups</a></nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <p class="eyebrow">Free 3D train game &middot; ages 8 to 10</p>
+  <h1>Drive the train. Earn the freight.</h1>
+  <p class="lede">Run a real-feeling steam or diesel train between five stations. Every load of freight takes one right answer in math, reading, science, history or reasoning.</p>
+  <div class="cta"><a class="btn" href="play.html">Play now</a><a class="btn ghost" href="parents.html">For grown-ups</a></div>
+</div></div>
+
+<div class="wrap" style="margin-top:8px">
+  <ul class="facts">
+    <li><b>Free, no ads</b>Nothing to buy, now or later.</li>
+    <li><b>No sign-up</b>No account, name, email or chat.</li>
+    <li><b>10-minute sessions</b>Play pauses until a grown-up unlocks more.</li>
+    <li><b>Runs in a browser</b>Chromebook, laptop, iPad or phone. Nothing to install.</li>
+  </ul>
+</div>
+
+<section id="how"><div class="wrap">
+  <p class="eyebrow">How it works</p>
+  <h2>One question, one load of freight</h2>
+  <div class="steps">
+    <div class="step"><h3>Drive to the platform</h3><p>Open the throttle, watch the signals, sound the crossing whistle and brake in time to stop at the station.</p></div>
+    <div class="step"><h3>Answer to load</h3><p>One question loads the freight. A wrong tap gets a hint and another try, never a buzzer.</p></div>
+    <div class="step"><h3>Deliver and earn</h3><p>Haul it to the next station for XP, then spend it on new engines, paint, horns and smoke.</p></div>
+  </div>
+  <div class="shots">
+    <figure><img src="img/drive.jpg" width="1280" height="800" loading="lazy" alt="The game screen: a black steam engine and tender approaching Cedar Mill station, with brake, power and horn buttons and a speedometer reading 29 miles an hour"><figcaption>The driving screen. Big buttons for touch, arrow keys on a keyboard.</figcaption></figure>
+    <figure><img src="img/quiz.jpg" width="1280" height="800" loading="lazy" alt="A question card asking which word is spelled correctly, with four large answer buttons and a hint button"><figcaption>A question at the platform. Large type, a hint button, no timer on the answer.</figcaption></figure>
+  </div>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <p class="eyebrow">What kids practice</p>
+    <h2>Five subjects, three levels</h2>
+    <p class="dim">Pick Starter, Middle or Challenger to begin. Each subject then moves up or down by itself, and the ones a player misses come up more often.</p>
+    <ul class="subj">
+      <li><b>Math</b>Mental math, place value, multiplying and dividing, fractions, area and perimeter, time and money, word problems.</li>
+      <li><b>Reading</b>Short passages, spelling, vocabulary, word parts and grammar.</li>
+      <li><b>Science</b>Matter and heat, forces and simple machines, magnets, weather, Earth and space.</li>
+      <li><b>History and geography</b>Maps and compass directions, continents, United States history and the ancient world.</li>
+      <li><b>Reasoning</b>Patterns, sequences, analogies and working things out step by step.</li>
+    </ul>
+  </div>
+  <div>
+    <p class="eyebrow">Real railroading</p>
+    <h2>The rules real crews follow</h2>
+    <p class="dim">The train behaves like a train, so the driving teaches something too.</p>
+    <ul class="rules">
+      <li><b>Signals.</b> Three-light signals before each station: red, yellow and green mean what they mean on a real line.</li>
+      <li><b>The crossing whistle.</b> Long, long, short, long, started at the W post.</li>
+      <li><b>Weight.</b> A loaded train takes longer to stop than an empty one, and the air brakes take a moment to set.</li>
+      <li><b>Firing.</b> On a steam engine the player is the fireman too: stoke the fire to keep boiler pressure up.</li>
+      <li><b>A run report.</b> Up to three stars after each delivery, and one real railroad fact.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="eyebrow">The roundhouse</p>
+  <h2>23 engines to earn</h2>
+  <p class="dim">Every game starts on the Titan, a giant articulated steam engine. Deliveries earn the rest, from an 1830s teakettle to a bullet train, each with its own sound.</p>
+  <div class="engines">
+    <figure><img src="img/eng-streamliner.jpg" width="900" height="560" loading="lazy" alt="A red, orange and black streamlined steam engine"><figcaption>Sunrise Streamliner 4449<span>Streamlined 4-8-4 passenger steam</span></figcaption></figure>
+    <figure><img src="img/eng-canyon.jpg" width="900" height="560" loading="lazy" alt="A long black articulated steam engine with sixteen driving wheels"><figcaption>Silver Canyon 4104<span>Articulated steam, sixteen drivers</span></figcaption></figure>
+    <figure><img src="img/eng-diesel.jpg" width="900" height="560" loading="lazy" alt="A red six-axle diesel freight engine"><figcaption>Diesel road unit<span>Six-axle freight diesel</span></figcaption></figure>
+    <figure><img src="img/eng-northern.jpg" width="900" height="560" loading="lazy" alt="A black and white streamlined diesel with a rounded nose"><figcaption>Northern Star 4271<span>Streamlined cab unit</span></figcaption></figure>
+    <figure><img src="img/eng-buckaroo.jpg" width="900" height="560" loading="lazy" alt="A green and red 1850s steam engine with a balloon stack and cow catcher"><figcaption>The Buckaroo, 1855<span>Wild West 4-4-0</span></figcaption></figure>
+    <figure><img src="img/eng-skydart.jpg" width="900" height="560" loading="lazy" alt="A white and blue electric bullet train"><figcaption>Sky Dart Bullet<span>Electric high-speed train</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section><div class="wrap"><div class="grown">
+  <div>
+    <p class="eyebrow">For grown-ups</p>
+    <h2>Built to be handed to a kid</h2>
+    <p class="dim">{{PRIVACY_SHORT}}</p>
+    <p><a class="more" href="parents.html">Read the grown-up guide: timer, privacy, devices and settings</a></p>
+  </div>
+  <ul>
+    <li>Play stops after 10 minutes until a grown-up unlocks more.</li>
+    <li>Calm mode, bigger text and fewer choices for kids who need them.</li>
+    <li>Two-player mode: a kid and a grown-up take turns.</li>
+    <li>Progress saves on the device, with nothing to log in to.</li>
+  </ul>
+</div></div></section>
+
+<div class="wrap last">
+  <h2>All aboard</h2>
+  <p>It takes about a minute to learn the controls.</p>
+  <a class="btn" href="play.html">Play Full Steam Quest</a>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <span>The railroads and engines in the game are made up. Made by a dad for his kid.</span>
+  <span><a href="play.html">Play</a><a href="parents.html">For grown-ups</a></span>
+</div></footer>
+</body></html>
