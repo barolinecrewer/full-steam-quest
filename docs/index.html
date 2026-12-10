@@ -95,6 +95,16 @@ footer a{color:var(--ink);padding:12px 0;display:inline-block;margin-right:20px;
   .hero .wrap{padding-top:calc(var(--hh) - 30px);padding-bottom:30px}
   h1{max-width:none} .lede{max-width:44ch}
 }
+@media (max-height:520px) and (min-width:521px) and (max-width:1000px){
+  /* a phone on its side: words over the picture, so Play now is on the first screen */
+  .hero{min-height:100vh;min-height:100svh}
+  .hero::after{height:100%;background-position:70% 60%}
+  .hero::before{background:linear-gradient(90deg,rgba(13,15,16,.92) 0,rgba(13,15,16,.74) 46%,rgba(13,15,16,.12) 82%),linear-gradient(180deg,rgba(13,15,16,0) 72%,var(--bg) 100%)}
+  .hero .wrap{padding-top:calc(60px + env(safe-area-inset-top,0px));padding-bottom:14px}
+  .hero .eyebrow{margin-bottom:6px}
+  h1{font-size:clamp(30px,5.2vw,44px);line-height:1.05;margin-bottom:8px;max-width:18ch}
+  .lede{font-size:16px;line-height:1.4;max-width:48ch;margin-bottom:12px}
+}
 @media (max-width:860px){
   .facts{grid-template-columns:1fr 1fr} .steps{grid-template-columns:1fr;gap:18px} .shots,.two,.grown{grid-template-columns:1fr;gap:26px}
   .engines{grid-template-columns:1fr 1fr} section{padding-top:56px} .grown{padding:22px 20px}

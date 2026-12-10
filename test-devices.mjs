@@ -10,6 +10,9 @@ const DEVICES=[
   {name:'iPad landscape',w:1024,h:768,dpr:2,touch:true},
   {name:'iPad portrait',w:768,h:1024,dpr:2,touch:true},
   {name:'iPhone portrait',w:390,h:844,dpr:3,touch:true},
+  {name:'iPhone landscape',w:844,h:390,dpr:3,touch:true},
+  {name:'Small phone portrait',w:360,h:640,dpr:3,touch:true},
+  {name:'Small phone landscape',w:667,h:375,dpr:2,touch:true},
 ];
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2'};
 const server=http.createServer((q,r)=>{ let p=decodeURIComponent(q.url.split('?')[0]); if(p.endsWith('/')) p+='index.html';
@@ -17,7 +20,7 @@ const server=http.createServer((q,r)=>{ let p=decodeURIComponent(q.url.split('?'
   r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'}); fs.createReadStream(f).pipe(r); });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const BASE=`http://127.0.0.1:${server.address().port}/`, CDP=9334;
-const chrome=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new',`--remote-debugging-port=${CDP}`,'--user-data-dir='+fs.mkdtempSync(path.join(os.tmpdir(),'fsq-dev-')),'--window-size=1400,900','--use-angle=metal','--enable-gpu','--autoplay-policy=no-user-gesture-required','about:blank'],{stdio:'ignore'});
+const chrome=spawn(process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new',`--remote-debugging-port=${CDP}`,'--user-data-dir='+fs.mkdtempSync(path.join(os.tmpdir(),'fsq-dev-')),'--window-size=1400,900','--use-angle=metal','--enable-gpu','--autoplay-policy=no-user-gesture-required','about:blank'],{stdio:'ignore'});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let failed=0; const check=(ok,msg)=>{ if(!ok) failed++; console.log((ok?'  ok   ':'  FAIL ')+msg); };
 
@@ -71,7 +74,9 @@ try{
     await press('#go',60,d.touch); await sleep(2600);
     check(await ev('window.__game.G.started'),(d.touch?'tap':'click')+' on Start begins the game');
     const HUD=['#order','#tally','#cab','#pad','#locoBar','#minimap','#cabX','#approach'];
-    p=await layout(HUD,{need:['#order','#tally','#cab','#pad','#locoBar'],targets:d.touch?['#pad .pbtn','#locoBar button','#tally button']:['#pad .pbtn']});
+    // On a phone the next-stop panel takes the place of the order panel while a station is coming up.
+    const swap=await ev("document.body.classList.contains('ap')&&getComputedStyle(document.getElementById('order')).display==='none'");
+    p=await layout(HUD,{need:[swap?'#approach':'#order','#tally','#cab','#pad','#locoBar'],targets:d.touch?['#pad .pbtn','#locoBar button','#tally button']:['#pad .pbtn']});
     check(!p.length,'driving view fits, no clipped or overlapping panels'+(p.length?': '+p.join('; '):'')); await shot(tag+'-2-driving');
     await press('#bPower',1600,d.touch); await sleep(300);
     check(await ev('window.__game.G.v>0.05'),'holding Power moves the train'); await press('#bBrake',1200,d.touch);

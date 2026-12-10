@@ -1,7 +1,7 @@
 // Loads a page in headless Chrome over CDP, plays to the first quiz, reports JS errors, saves a screenshot.
 import {spawn} from 'node:child_process'; import fs from 'node:fs';
 const [url,shot,w='1200',h='630']=process.argv.slice(2);
-const chrome=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--remote-debugging-port=9333','--user-data-dir=/tmp/fsq-chrome-'+Date.now(),`--window-size=${w},${h}`,'--use-angle=metal','--enable-gpu','--autoplay-policy=no-user-gesture-required','about:blank'],{stdio:'ignore'});
+const chrome=spawn(process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--remote-debugging-port=9333','--user-data-dir=/tmp/fsq-chrome-'+Date.now(),`--window-size=${w},${h}`,'--use-angle=metal','--enable-gpu','--autoplay-policy=no-user-gesture-required','about:blank'],{stdio:'ignore'});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 try{
   let tabs; for(let i=0;i<40;i++){ await sleep(250); try{ tabs=await (await fetch('http://127.0.0.1:9333/json')).json(); if(tabs.length) break; }catch{} }

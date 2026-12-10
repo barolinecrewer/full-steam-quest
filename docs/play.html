@@ -6,6 +6,12 @@
 <meta name="description" content="Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 8 to 10 with real railroad signals and whistle codes, and adjustable focus settings. Open source, with no ads, no accounts and no tracking.">
 <link rel="canonical" href="https://fullsteamquest.com/play.html">
 <meta name="theme-color" content="#0d0f10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Full Steam Quest">
+<link rel="apple-touch-icon" href="img/touch-icon.png">
+<link rel="manifest" href="app.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Full Steam Quest">
 <meta property="og:description" content="Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 8 to 10 with real railroad signals and whistle codes, and adjustable focus settings. Open source, with no ads, no accounts and no tracking.">
@@ -596,6 +602,87 @@ body.quizzing #locoBar,body.shopping #locoBar{display:none!important}
   #approach,#switch{top:calc(228px + env(safe-area-inset-top,0px))}
   #pad{width:calc(100% - 160px)}
 }
+/* ---------- Phones (checked by test-devices.mjs at 390x844, 844x390, 360x640 and 667x375) ----------
+   Portrait: the score bar sits at the top, the train order under it, and the stop countdown takes the train order's place.
+   Landscape: order or countdown top left, score top right, nothing in the middle of the picture.
+   The train switcher shrinks to its name button (tap it for the picker) and moves out of the top stack. */
+body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+@media (pointer:coarse){#start .keys{display:none}}
+@media (max-width:520px),(max-height:560px){
+  #start{padding:8px max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}
+  #start .card{padding:14px 16px 14px;max-height:100%;box-sizing:border-box}
+  #start .more{display:none}
+  #start h1{font-size:clamp(30px,9vw,40px);margin:2px 0 8px}
+  #start p{font-size:15px;line-height:1.4;margin:0 0 8px}
+  #start ol{font-size:16px;line-height:1.4;margin:0 0 8px}
+  #lvlRow{margin:0 0 10px} #lvlRow small{display:none}
+  #start .startBtns{position:sticky;bottom:-14px;background:var(--panel-solid);padding:6px 0 14px;margin-bottom:-14px}
+  #approach{padding:6px 12px 8px;display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:baseline;text-align:left}
+  #approach[hidden]{display:none}
+  #approach .label{display:none}
+  #apName{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #apDist{font-size:24px;margin:0}
+  #apBar{grid-column:1/-1;height:10px;margin:5px 0 4px} #apCue{grid-column:1/-1;font-size:15px}
+  body.ap #order{display:none}
+  #locoBar .larr{display:none}
+  #locoNow{max-width:170px}
+}
+@media (max-width:520px){
+  #start .intro{display:none}
+  #tally{top:calc(8px + env(safe-area-inset-top,0px))}
+  #order{top:calc(var(--tallyH,62px) + 16px + env(safe-area-inset-top,0px))}
+  #approach{top:calc(var(--tallyH,62px) + 16px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));width:auto;transform:none}
+  #switch{top:calc(var(--tallyH,62px) + 102px + env(safe-area-inset-top,0px))}
+  #locoBar{top:auto;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(var(--padH,206px) + 24px + env(safe-area-inset-bottom,0px))}
+  #toast{bottom:calc(var(--padH,206px) + 84px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-height:560px) and (min-width:560px){
+  #start .card{width:min(780px,100%);display:grid;grid-template-columns:1.1fr 1fr;column-gap:22px;align-items:center}
+  #start .intro{display:none}
+  #start .startBtns{position:static;padding:0;margin:0}
+}
+@media (max-height:520px) and (min-width:521px){
+  #minimap{display:none!important}
+  #order{max-width:min(300px,calc(100% - 250px))}
+  /* the control pad keeps its two-row shape however narrow the phone is, and the speed panel drops the throttle bars to make room */
+  #pad{grid-template-columns:repeat(10,1fr);width:min(358px,calc(100% - 180px))} .pbtn{grid-column:span 2} .pbtn.big{grid-column:span 5}
+  #pad.n4 #bRev,#pad.n4 #bView{grid-column:span 3} #pad.n3 #bHorn,#pad.n3 #bView{grid-column:span 3} #pad.n3 #bRev{grid-column:span 4}
+  #approach{top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));transform:none;width:min(300px,calc(100% - 250px));box-sizing:border-box}
+  #switch{top:calc(104px + env(safe-area-inset-top,0px));width:min(320px,calc(100% - 340px));padding:8px 10px} #swBtns{margin:6px 0 4px} #swBtns button{font-size:16px;padding:10px 4px}
+  #locoBar{left:auto;transform:none;right:max(16px,env(safe-area-inset-right,0px));top:calc(124px + env(safe-area-inset-top,0px));bottom:auto}
+  #cabX{top:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));gap:10px}
+  #toast{top:calc(104px + env(safe-area-inset-top,0px));bottom:auto;max-width:min(420px,calc(100% - 340px))}
+  /* question card: wider and tighter, with a story on the left and its question on the right */
+  #quiz{padding:8px max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}
+  #quiz .card{width:min(860px,100%);max-height:100%;box-sizing:border-box;padding:10px 16px 12px}
+  #quiz #qSay,#qHintBtn{min-height:44px;padding:8px 14px}
+  #qText{font-size:19px;line-height:1.3;margin:6px 0 10px;max-width:none} #qText.short{font-size:30px}
+  /* a picture sits beside the answers, so nothing scrolls on a short screen */
+  #qArt{float:left;width:40%;margin:0 14px 6px 0} #qArt svg{max-height:50vh;padding:6px}
+  #qNote,#qWhy,#qNext{clear:both}
+  #qArt.top{float:left;width:50%;margin:6px 16px 6px 0}
+  #qArt.top .passage{font-size:15px;line-height:1.4;padding:10px 12px;max-width:none}
+  #qChoices,#qChoices.stack{gap:8px}
+  .choice{min-height:50px;padding:8px 12px;font-size:22px} .choice.xl{font-size:16px} .choice.long{font-size:17px}
+  #qNote{margin-top:8px;font-size:15px} #qWhy{font-size:15px}
+  #quiz .card.winning{min-height:calc(100vh - 16px)}
+  #qWin{gap:4px;padding:8px 14px} #qWin .label{display:none}
+  #winStars{height:28px;gap:8px} #winStars i{width:28px;height:28px}
+  #winTitle{font-size:32px} #winXP{font-size:26px} #winStreak{font-size:15px} #winStreak.hot{font-size:17px}
+  #winBar{height:20px} #winNote{font-size:15px;min-height:0}
+  #winWhy{font-size:15px;line-height:1.35;padding:8px 12px;max-height:22vh}
+  #winNext{min-height:46px;padding:8px 24px;font-size:19px;margin-top:2px}
+  #helpers .card,#brk .card,#fix .card,#lock .card{max-height:100%;box-sizing:border-box}
+}
+@media (max-height:520px) and (min-width:521px) and (max-width:700px){#cab>div:nth-child(2){display:none}}
+@media (max-height:520px) and (min-width:521px) and (max-width:700px){
+  #toast{left:max(16px,env(safe-area-inset-left,0px));transform:none;max-width:min(300px,calc(100% - 250px));font-size:15px;padding:6px 12px}
+}
+@media (max-height:360px) and (min-width:521px){
+  .pbtn{min-height:50px;padding:10px 2px 4px} .pbtn.big{min-height:66px}
+  #qText{font-size:17px;margin:4px 0 8px} #qText.short{font-size:26px}
+  #quiz #qSay,#qHintBtn{min-height:38px;padding:6px 12px}
+  .choice{min-height:42px;padding:6px 10px;font-size:20px}
+}
 </style>
 
 <canvas id="c" aria-label="3D view of the freight train"></canvas>
@@ -633,6 +720,7 @@ body.quizzing #locoBar,body.shopping #locoBar{display:none!important}
       <button id="mute" type="button">🔊 Sound on</button>
       <button id="saveBtn" type="button">💾 Save game</button>
       <button id="helpBtn" type="button">⚙️ Helpers</button>
+      <button id="fsBtn" type="button" hidden>⛶ Full screen</button>
     </div>
   </div>
 </div>
@@ -759,21 +847,25 @@ body.quizzing #locoBar,body.shopping #locoBar{display:none!important}
 
 <div id="start" class="veil">
   <div class="card">
+    <div class="sA">
     <div class="label">Unit 8884 · five-station freight line</div>
     <h1>Full Steam Quest</h1>
-    <p>You are the engineer. Haul lumber, logs, steel, tractors and more between five stations. Trips start short and get longer.</p>
+    <p class="intro">You are the engineer. Haul lumber, logs, steel, tractors and more between five stations. Trips start short and get longer.</p>
     <ol>
       <li>Drive to the platform and brake to a full stop.</li>
       <li>Answer the dock question to load your cargo.</li>
       <li>Deliver it to the other station.</li>
     </ol>
-    <p>Run it like a real railroad: watch the signals, sound the horn long, long, short, long at road crossings, and brake early when the train is loaded.</p>
-    <p>Right answers and deliveries earn XP for paint, horns and more engines in the Train shop. Press V to change the view. Your progress saves by itself.</p>
+    <p class="more">Run it like a real railroad: watch the signals, sound the horn long, long, short, long at road crossings, and brake early when the train is loaded.</p>
+    <p class="more">Right answers and deliveries earn XP for paint, horns and more engines in the Train shop. <span class="keys">Press V to change the view. </span>Your progress saves by itself.</p>
+    </div>
+    <div class="sB">
     <p><a href="parents.html" style="color:var(--amber)">For grown-ups: how it works and what the settings do</a></p>
     <div id="lvlRow" hidden><div class="label">Question level</div><div id="lvlBtns" role="group" aria-label="Question level"><button type="button" data-l="1" aria-pressed="false">Starter</button><button type="button" data-l="2" class="on" aria-pressed="true">Middle</button><button type="button" data-l="3" aria-pressed="false">Challenger</button></div><small>Pick where to begin. The game moves each subject up or down by itself as you play.</small></div>
     <p id="boot" role="status">Building the railroad…<i></i></p>
     <p id="err" hidden></p>
     <div class="startBtns"><button id="go" class="btn" type="button" disabled>Start engine</button><button id="newGame" class="ghost" type="button" hidden>New game</button><button id="twoBtn" class="ghost" type="button" aria-pressed="false" title="A kid and a grown-up take turns. The grown-up gets 8th grade questions.">Two players: off</button></div>
+    </div>
   </div>
 </div>
 
@@ -7644,7 +7736,7 @@ $('lvlBtns').addEventListener('click',e=>{ const b=e.target.closest('button'); i
 function begin(){ trackEvent('game_start',{fresh:!!freshGame,two_player:!!H.twoP,touch:matchMedia('(pointer:coarse)').matches}); tkLoco=P.sel.loco; if(freshGame){ freshGame=false; for(const s of TIERED) P.adapt[s]={lvl:startLvl,hist:[]}; }
   $('start').hidden=true; for(const id of ['order','tally','cab','pad','minimap','locoBar']) $(id).hidden=false; initAudio(); G.started=true; syncCabX(); updateLocoBar();
   toast(matchMedia('(pointer:coarse)').matches?'Hold POWER to go. Brake to a stop at the platform.':'Hold the up arrow for power. Brake to a stop at the platform.'); }
-$('go').addEventListener('click',begin);
+$('go').addEventListener('click',begin); $('go').addEventListener('click',()=>{ try{ stayAwake(); }catch(_){} });
 let eraseArmed=false;
 $('newGame').addEventListener('click',()=>{ if(!eraseArmed){ eraseArmed=true; $('newGame').textContent='Tap again to erase your save'; $('lvlRow').hidden=false; return; } newGame(); freshGame=true; begin(); });
 
@@ -7665,7 +7757,7 @@ function updateHUD(){ const sp=Math.abs(G.v), mph=Math.round(sp*2.23694); if(mph
     if(!G.trip||fwd>G.trip+40) G.trip=Math.max(fwd,60); const pc=Math.round(clamp(inZ?1:1-fwd/G.trip,0,1)*100); if(pc!==hud.pc){ hud.pc=pc; $('tripFill').style.width=pc+'%'; } }
   // station approach banner, front and centre
   const show=G.started&&!G.busy&&!shopOpen&&(inZ||(r<0&&r>-482)||(r>32&&r<260));
-  if(show!==hud.ap){ hud.ap=show; $('approach').hidden=!show; }
+  if(show!==hud.ap){ hud.ap=show; $('approach').hidden=!show; document.body.classList.toggle('ap',show); }
   if(show){ let cls='',cue,dTxt;
     if(inZ){ cls='stop'; cue=sp>.05?'Stop here':'Stopped'; dTxt='Platform'; }
     else if(r>0){ cls='brake'; cue=sp>.4&&G.v>0?'Too far! Brake':'Press Reverse and back up'; dTxt=Math.round(r-32)+' m past'; if(G.run&&r>35&&G.v>0) G.run.over=true; }
@@ -8063,6 +8155,16 @@ function draw(){ puffBatch(); shadowTick(); if(post){ try{ post.size(canvas.widt
 /* The picture's size on the page is read when the page says it changed (and once a second in case that was missed), not on every frame: reading it can make the browser lay the whole page out again. */
 let rsW=0, rsH=0, rsN=0; const measure=()=>{ rsW=canvas.clientWidth||innerWidth; rsH=canvas.clientHeight||innerHeight; };
 addEventListener('resize',measure); try{ new ResizeObserver(measure).observe(canvas); }catch(_){}
+/* phones: the train switcher and messages sit just above the control pad and the train order sits under the score bar, so the style sheet needs both heights */
+try{ const ro=new ResizeObserver(()=>{ const st=document.documentElement.style, h=$('pad').offsetHeight, t=$('tally').offsetHeight; if(h) st.setProperty('--padH',h+'px'); if(t) st.setProperty('--tallyH',t+'px'); }); ro.observe($('pad')); ro.observe($('tally')); }catch(_){}
+/* keep a phone or tablet screen from dimming while he reads a question or waits at a signal */
+let wakeL=null; function stayAwake(){ try{ if(G.started&&!document.hidden&&navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ wakeL=l; }).catch(()=>{}); }catch(_){} }
+document.addEventListener('visibilitychange',stayAwake);
+/* full screen, where the browser has it (Android phones and tablets, iPad): the More menu gets a switch */
+{ const el=document.documentElement, fb=$('fsBtn'), app=navigator.standalone||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches;
+  if(el.requestFullscreen&&document.fullscreenEnabled&&matchMedia('(pointer:coarse)').matches&&!app){ fb.hidden=false;
+    fb.addEventListener('click',()=>{ $('moreMenu').hidden=true; try{ const p=document.fullscreenElement?document.exitFullscreen():el.requestFullscreen({navigationUI:'hide'}); if(p&&p.catch) p.catch(()=>{}); }catch(_){} });
+    document.addEventListener('fullscreenchange',()=>{ fb.textContent=document.fullscreenElement?'⛶ Exit full screen':'⛶ Full screen'; }); } }
 function resize(){ if(!rsW||++rsN>=60){ rsN=0; measure(); } const w=rsW,h=rsH; if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio())){ renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); shopOffset(); } }
 /* ---------- play-time limit: 10 minutes of play, then a multiplication lock for a grown-up ---------- */
 let LIMIT_S=600;   // length of the current session in seconds; a grown-up picks it after each unlock

@@ -48,6 +48,12 @@ head=f'''<!doctype html>
 <meta name="description" content="{DESC}">
 <link rel="canonical" href="{BASE}play.html">
 <meta name="theme-color" content="#0d0f10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Full Steam Quest">
+<link rel="apple-touch-icon" href="img/touch-icon.png">
+<link rel="manifest" href="app.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Full Steam Quest">
 <meta property="og:description" content="{DESC}">
@@ -111,6 +117,9 @@ a.btn.ghost{{background:none;color:#ece8df;border:1px solid rgba(236,232,223,.45
 """)
 
 # Search listing basics
+# Add to Home Screen on a phone opens the game full screen, with no browser bars. Same-site files only.
+import json as _json
+open('docs/app.webmanifest','w',encoding='utf8').write(_json.dumps({"name":"Full Steam Quest","short_name":"Full Steam","start_url":"play.html","scope":"./","display":"fullscreen","background_color":"#0d0f10","theme_color":"#0d0f10","icons":[{"src":"img/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"img/icon-512.png","sizes":"512x512","type":"image/png"}]},indent=1)+'\n')
 open('docs/robots.txt','w',encoding='utf8').write(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n')
 import datetime, os
 today=datetime.date.today().isoformat()
