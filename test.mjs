@@ -22,7 +22,7 @@ try{
   console.log('loco:',await ev("document.getElementById('locoNm').textContent"),'| started',await ev('window.__game.G.started'));
   const names=await ev("(()=>{const g=window.__game; const out=[]; for(let i=0;i<g.LOCOS.length;i++){ try{ g.ensureLoco(i); out.push(i);}catch(e){ out.push(i+':'+e.message);} } return out.join(',')})()");
   console.log('locos built:',names);
-  const q=await ev("(()=>{const g=window.__game; let bad=0,txt=''; for(let i=0;i<1500;i++){ const q=g.makeQ(); const s=JSON.stringify(q); if(!q||!q.q) bad++; txt+=s; } return JSON.stringify({bad,oldBrand:/Big Boy(?! 4014)|Union Pacific/.test(txt),milo:(txt.match(/Milo/g)||[]).length,titan:(txt.match(/Titan/g)||[]).length}) })()");
+  const q=await ev("(()=>{const g=window.__game; let bad=0,txt=''; for(let i=0;i<1500;i++){ const q=g.makeQ(); const s=JSON.stringify(q); if(!q||!q.q) bad++; txt+=s; } return JSON.stringify({bad,oldBrand:/Big Boy(?! 4014)|Union Pacific|Shinkansen|N700|Cass|The General|Tom Thumb|The Rocket/.test(txt+JSON.stringify(g.LOCO_META||'')+document.body.textContent),milo:(txt.match(/Milo/g)||[]).length,titan:(txt.match(/Titan/g)||[]).length}) })()");
   console.log('questions:',q);
   await ev("window.__game.openQuiz&&window.__game.openQuiz()"); await sleep(600);
   console.log('quiz open:',await ev("document.body.classList.contains('quizzing')+' | '+document.getElementById('qText').textContent.slice(0,80)"));

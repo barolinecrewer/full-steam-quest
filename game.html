@@ -560,6 +560,27 @@ body.quizzing #locoBar,body.shopping #locoBar{display:none!important}
 #lvlRow small{font-size:13px;color:var(--dim)}
 #glNote{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;padding:18px 22px;text-align:center;max-width:min(420px,calc(100% - 32px));border-top:4px solid var(--amber)}
 #glNote p{margin:0 0 12px;font-size:17px;line-height:1.4}
+/* ---------- Launch hardening: touch targets and small-screen HUD (checked by test-devices.mjs) ---------- */
+@media (pointer:coarse){
+  #locoBar .larr{width:44px;height:44px} #locoNow{min-height:44px}
+  #shopBtn,#skyBtn,#moreBtn{min-height:44px;min-width:44px;padding:5px 11px}
+  #moreMenu button,#lvlBtns button,#twoBtn,#newGame,#tpClose,#tpToShop{min-height:44px;min-width:44px}
+  #start p a{display:inline-block;padding:12px 0}
+}
+@media (max-width:1100px){#toast{bottom:calc(190px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:860px){
+  #orderText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #locoBar{left:calc(124px + env(safe-area-inset-left,0px));transform:none;top:calc(120px + env(safe-area-inset-top,0px))}
+}
+@media (max-width:620px){#pad{grid-template-columns:repeat(12,1fr)}#toast{bottom:calc(236px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:520px){
+  #order{right:max(16px,env(safe-area-inset-right,0px));max-width:none}
+  #tally{top:calc(84px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  #tally #bonusRow{order:3;flex-basis:100%}
+  #locoBar{left:max(16px,env(safe-area-inset-left,0px));top:calc(166px + env(safe-area-inset-top,0px))}
+  #approach,#switch{top:calc(228px + env(safe-area-inset-top,0px))}
+  #pad{width:calc(100% - 160px)}
+}
 </style>
 
 <canvas id="c" aria-label="3D view of the freight train"></canvas>
@@ -769,6 +790,20 @@ body.quizzing #locoBar,body.shopping #locoBar{display:none!important}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
+/* ---------- Anonymous play counts ----------
+   Off by default. The standalone page turns it on by setting window.FSQ_ANALYTICS before this script (build.py writes that from its one ANALYTICS setting).
+   No cookies, no storage, no IDs, nothing typed by the player. Only the event names in TRACK_OK go out, with short number, true/false or one-word props.
+   provider: 'none' (send nothing), 'debug' (keep a list in window.__fsqEvents for tests, send nothing), 'plausible' (custom events),
+   'cloudflare' (page views only: Cloudflare Web Analytics has no custom events, so these are dropped). */
+const TRACK=Object.assign({provider:'none'},window.FSQ_ANALYTICS||{});
+const TRACK_OK=['game_start','question_answered','delivery_complete','train_switched'];
+const TRACK_OFF=TRACK.provider==='none'||navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true;
+function trackEvent(name,props){ try{ if(TRACK_OFF||!TRACK_OK.includes(name)) return; const p={};
+  for(const k in props||{}){ const v=props[k]; if(typeof v==='boolean'||(typeof v==='number'&&isFinite(v))) p[k]=v; else if(typeof v==='string'&&/^[a-z0-9_-]{1,24}$/i.test(v)) p[k]=v; }
+  if(TRACK.provider==='debug') (window.__fsqEvents=window.__fsqEvents||[]).push([name,p]);
+  else if(TRACK.provider==='plausible'&&typeof window.plausible==='function') window.plausible(name,{props:p});
+ }catch(_){} }
+let tkLoco=null;   // the engine in use when the last train_switched count went out
 if(!window.THREE){ $('err').hidden=false; $('err').textContent='The 3D library could not load. Check your connection and reload.'; $('go').hidden=true; return; }
 const T=THREE, V3=T.Vector3, PI=Math.PI;
 const canvas=$('c');
@@ -2266,7 +2301,7 @@ const mkRexLoco=()=>{ const grp=new T.Group(), b=new Builder(), k=kit(b);
   { const m=new T.Mesh(new T.PlaneGeometry(.62,.2325),new T.MeshBasicMaterial({map:gtx})); m.position.set(2.12,6.9,0); m.rotation.set(0,-PI/2,0); m.rotateX(-.7); fpOnly.add(m); }
   grp.userData.glows=[glow(grp,7.76,6.45,.93,.9),glow(grp,7.76,6.45,-.93,.9)]; for(const g of grp.userData.glows) g.material.color.setHex(0xffa030); grp.userData.whistle=new T.Group();
   addBlob(grp,22,3.8); grp.rotation.order='YXZ'; return grp; };
-/* The Rocket, 1829: the early engine that set the pattern for steam locomotives after it. A yellow barrel boiler full of fire tubes, a tall white chimney,
+/* The Sunbeam (mkRocketLoco), 1829: the early engine that set the pattern for steam locomotives after it. A yellow barrel boiler full of fire tubes, a tall white chimney,
    two big wooden driving wheels turned by slanted cylinders, and a little tender with a water barrel. The wheels and rods really turn. */
 const mkRocketLoco=()=>{ const grp=new T.Group(), b=new Builder(), k=kit(b);
   const mRY=std({color:0xe2b21c,map:grimeTex,roughness:.55,metalness:.1}); paintAlt.push([mRY,0xe2b21c]);
@@ -2384,7 +2419,7 @@ const mkCabFwd=()=>{ const eng=new T.Group(), core=new T.Group(), b=new Builder(
   tb.build(tender,true,true); { const lt=textTex('SILVER CANYON LINES',1024,96,{fg:'#ecebe2',size:.7}); for(const zs of [-1,1]) decal(tender,lt,7.4,.6,0,2.9,zs*1.508); }
   addBlob(tender,11.6,3.3); tender.rotation.order='YXZ'; return {eng,tender}; };
 
-/* The General, 1855: the classic American 4-4-0 of the Wild West, with a balloon stack, a big oil headlamp, a cow catcher, red wheels, brass trim and a wood-burning tender. */
+/* The Buckaroo (mkGeneralLoco), 1855: the classic American 4-4-0 of the Wild West, with a balloon stack, a big oil headlamp, a cow catcher, red wheels, brass trim and a wood-burning tender. */
 const mkGeneralLoco=()=>{ const grp=new T.Group(), b=new Builder(), k=kit(b);
   const rbtG=getRivBoilerTex(), sdG=getSidingTex(), mGB=std({color:0x234733,map:rbtG.map,bumpMap:rbtG.bump,bumpScale:.012,roughnessMap:rbtG.rough,roughness:.85,metalness:.38,envMapIntensity:1.2}); paintAlt.push([mGB,0x234733]);
   const sm=(c,o)=>std(Object.assign({color:c,map:grimeTex,roughness:.55,metalness:.2},o||{})), mRed=sm(0xb3261c,{roughness:.48}), mIr=sm(0x17181a,{metalness:.62}), mBr=sm(0xd8ad3c,{roughness:.24,metalness:.9,map:null,envMapIntensity:1.4}), mCabW=std({color:0x7a2f1c,map:sdG.map,bumpMap:sdG.bump,bumpScale:.018,roughness:.68,metalness:0});
@@ -2413,7 +2448,7 @@ const mkGeneralLoco=()=>{ const grp=new T.Group(), b=new Builder(), k=kit(b);
   grp.userData.anim=steamRig(grp,[[1.7,.9,Object.assign({crank:.3},rw)],[4.0,.9,Object.assign({crank:.3},rw)],[7.2,.42,tw],[8.4,.42,tw],[-2.3,.42,tw],[-3.2,.42,tw],[-4.6,.42,tw],[-5.5,.42,tw]],[{xs:[1.7,4.0],R:.9,rc:.3,z:.98,cyl:7.1,main:4.0,L:2.1,ch:.62}],mSteel);
   gaugeBoard(grp,1.75,3.2,.6); grp.userData.glows=[glow(grp,9.6,3.9,0,3.0)]; grp.userData.beams=[addBeam(grp,9.45,3.9,0,.9)]; grp.userData.whistle=new T.Group(); addBlob(grp,17.6,3.0,2.2); grp.rotation.order='YXZ'; return grp; };
 
-/* Tom Thumb, 1830: one of the first American steam engines. A tiny open platform with an upright boiler, a thin chimney, and a driver standing beside it. */
+/* Little Kettle (mkThumbLoco), 1830: one of the first American steam engines. A tiny open platform with an upright boiler, a thin chimney, and a driver standing beside it. */
 const mkThumbLoco=()=>{ const grp=new T.Group(), b=new Builder(), k=kit(b);
   const mTB=std({color:0x20262b,map:grimeTex,roughness:.5,metalness:.5}); paintAlt.push([mTB,0x20262b]);
   const sm=(c,o)=>std(Object.assign({color:c,map:grimeTex,roughness:.6,metalness:.2},o||{})), mIr=sm(0x17181a,{metalness:.6}), mBr=sm(0xd2a53a,{roughness:.3,metalness:.85,map:null}), mGrn=sm(0x2f5a3a), mCloth=sm(0x2a2f3a,{roughness:.9,metalness:0});
@@ -2501,7 +2536,7 @@ const drivers=(()=>{ const sk=(c,r,m)=>std({color:c,roughness:r===undefined?.8:r
 
 /* ---------- NEW LOCOMOTIVES (indices 16..20, lazy-built on demand) ---------- */
 
-/* 16: Cass Shay No. 5: geared logging steam engine with riveted offset boiler, 3 vertical cylinders, steam pipes, handrails & spinning side driveshaft */
+/* 16: Timber Ridge No. 5 (mkShayLoco): geared logging steam engine with riveted offset boiler, 3 vertical cylinders, steam pipes, handrails & spinning side driveshaft */
 const mkShayLoco=()=>{ const grp=new T.Group(), b=new Builder(), k=kit(b), rbt=getRivBoilerTex(), sd=getSidingTex();
   const mShay=std({color:0x1b1e21,map:rbt.map,bumpMap:rbt.bump,bumpScale:.012,roughnessMap:rbt.rough,roughness:.88,metalness:.42,envMapIntensity:1.2}); paintAlt.push([mShay,0x1b1e21]);
   const mCabS=std({color:0x1e2022,map:sd.map,bumpMap:sd.bump,bumpScale:.018,roughness:.66,metalness:.18});
@@ -2543,7 +2578,7 @@ const mkShayLoco=()=>{ const grp=new T.Group(), b=new Builder(), k=kit(b), rbt=g
   gaugeBoard(grp,-.6,3.1,.75); grp.userData.glows=[glow(grp,6.7,3.72,-.24,2.8)]; grp.userData.beams=[addBeam(grp,6.6,3.72,-.24,.95)]; grp.userData.whistle=new T.Group();
   addBlob(grp,14.0,3.2); grp.rotation.order='YXZ'; return grp; };
 
-/* 17: Shinkansen N700 Bullet Train: brushed aerodynamic panel seams, sleek solid duckbill nose, pearl white & cobalt blue, roof pantograph */
+/* 17: Sky Dart Bullet (mkShinkLoco): brushed aerodynamic panel seams, sleek solid duckbill nose, pearl white & cobalt blue, roof pantograph */
 const mkShinkLoco=()=>{ const grp=new T.Group(), b=new Builder(), k=kit(b), st=getShinkTex();
   const mSW=std({color:0xf4f6f9,map:st.map,bumpMap:st.bump,bumpScale:.008,roughness:.2,metalness:.26,envMapIntensity:1.35}); paintAlt.push([mSW,0xf4f6f9]);
   const mSW2=std({color:0xf4f6f9,map:st.map,roughness:.2,metalness:.26,envMapIntensity:1.35,side:T.DoubleSide}); paintAlt.push([mSW2,0xf4f6f9]);
@@ -2571,7 +2606,7 @@ const mkShinkLoco=()=>{ const grp=new T.Group(), b=new Builder(), k=kit(b), st=g
   k.box(mSteel,.16,.05,1.5,-6.1,5.58,0); k.box(mFrame,.24,.04,1.4,-6.1,5.62,0);
   k.box(mFrame,.5,2.5,2.5,-9.95,2.35,0);
   b.build(grp,true,true);
-  const logo=textTex('SHINKANSEN  N700',512,72,{fg:'#0e479c',size:.62});
+  const logo=textTex('SKY DART  700',512,72,{fg:'#0e479c',size:.62});
   for(const zs of [-1,1]) decal(grp,logo,3.2,.36,-2.5,2.3,zs*1.495);
   const spark=new T.Mesh(new T.SphereGeometry(.26,10,8),mArc); spark.position.set(-6.1,5.65,0); grp.add(spark);
   grp.userData.anim=(time,s,v,horn,dt)=>{ const sp=Math.abs(v); mArc.opacity=(sp>16&&Math.sin(time*47+s*2.3)>.92)?.95:0; };
@@ -3389,13 +3424,13 @@ function nextView(){ if(!G.started||G.busy||shopOpen||G.menu||LIM.locked) return
 
 /* ---------- XP rewards ---------- */
 const SHOP=[
- {key:'loco',tab:'Engine',items:[['Diesel road unit','Six-axle diesel, number 8884',0],['Titan steam 4-8-8-4','Your starting engine: a giant articulated steam engine with a tender, number 8884',0],['Pump car','A hand-pumped car with a two-person crew. Quiet, slow, and pulls one flat car.',120],['Northern Star 4271','A streamlined cab unit with a bulldog nose in white, black body and gold trim, number 4271',100],['Zombie Freight','A spooky engine with a giant cow catcher, slime, glowing green eyes and green smoke',150],['Unicorn Express','A white unicorn engine with a real unicorn head, golden horn, prancing legs, rainbow mane and tail. It hauls rainbows, crystals, cupcakes and cotton-candy clouds.',150],['Army Transport','An olive drab army engine in camouflage with white stars. It hauls tanks, jeeps and supplies.',150],['T. rex Express','A whole T. rex on wheels. Its jaws snap, its legs run, its tail swings and it snorts smoke from its nose. It roars, and it hauls dinosaur eggs, fossil bones and giant drumsticks. The driver rides in a saddle on its back.',200],['The Rocket, 1829','The early engine that set the pattern for the steam trains that came after it: a yellow boiler, a tall white chimney and big wooden wheels with rods that really turn. It pulls a little tender with a water barrel. Top speed 30 mph, which was the fastest thing in the world.',120],
+ {key:'loco',tab:'Engine',items:[['Diesel road unit','Six-axle diesel, number 8884',0],['Titan steam 4-8-8-4','Your starting engine: a giant articulated steam engine with a tender, number 8884',0],['Pump car','A hand-pumped car with a two-person crew. Quiet, slow, and pulls one flat car.',120],['Northern Star 4271','A streamlined cab unit with a bulldog nose in white, black body and gold trim, number 4271',100],['Zombie Freight','A spooky engine with a giant cow catcher, slime, glowing green eyes and green smoke',150],['Unicorn Express','A white unicorn engine with a real unicorn head, golden horn, prancing legs, rainbow mane and tail. It hauls rainbows, crystals, cupcakes and cotton-candy clouds.',150],['Army Transport','An olive drab army engine in camouflage with white stars. It hauls tanks, jeeps and supplies.',150],['T. rex Express','A whole T. rex on wheels. Its jaws snap, its legs run, its tail swings and it snorts smoke from its nose. It roars, and it hauls dinosaur eggs, fossil bones and giant drumsticks. The driver rides in a saddle on its back.',200],['The Sunbeam, 1829','An early-style engine like the ones that set the pattern for the steam trains that came after: a yellow boiler, a tall white chimney and big wooden wheels with rods that really turn. It pulls a little tender with a water barrel. Top speed 30 mph, which was the fastest thing in the world.',120],
   ['Silver Canyon 4104','A giant articulated steam engine: smokebox, headlight and cow catcher in front, cab at the back, tender behind. Grey boiler, red cab roof, sixteen driving wheels that turn.',250],
-  ['The General, 1855','The Wild West 4-4-0: balloon stack, big headlamp, cow catcher, red wheels, brass trim and a tender full of firewood.',140],['Tom Thumb, 1830','One of the very first American steam engines: a tiny platform with an upright boiler. Top speed 18 mph.',80],
+  ['The Buckaroo, 1855','A Wild West 4-4-0: balloon stack, big headlamp, cow catcher, red wheels, brass trim and a tender full of firewood.',140],['Little Kettle, 1830','Built like the very first American steam engines: a tiny platform with an upright boiler. Top speed 18 mph.',80],
   ['Shark Liner','A great white shark on rails with a toothy grin, fins, a tail and a foghorn.',150],['Star Rocket','A silver space rocket with a red nose cone, tail fins and glowing rocket nozzles.',150],['Dragon Flyer','A red dragon with a horned head, wings, a spiked back and fire for smoke.',200],
    ['Summit Pacific 8578','A modern wide-cab diesel in Summit Pacific yellow and grey with a red pinstripe and red lettering, number 8578. Six axles and a five-chime horn.',100],
-   ['Cass Shay No. 5','A geared mountain logging steam engine with three vertical pistons and a spinning driveshaft along the side. Built for hauling logs.',130],
-   ['Shinkansen N700 Bullet','A sleek Japanese electric bullet train with a sculpted nose, roof pantograph, matching streamlined coaches and a 95 mph top speed.',220],
+   ['Timber Ridge No. 5','A geared mountain logging steam engine with three vertical pistons and a spinning driveshaft along the side. Built for hauling logs.',130],
+   ['Sky Dart Bullet','A sleek electric bullet train with a sculpted nose, roof pantograph, matching streamlined coaches and a 95 mph top speed.',220],
    ['Rotary Snowplow 900075','A heavy yellow snow-fighting train with a spinning ten-blade rotary wheel that throws snow plumes as it rolls.',180],
    ['Sunrise Streamliner 4449','A streamlined red, orange and black 4-8-4 steam engine with a Mars headlight and matching tender.',240],
    ['Yard Switcher 1503','A compact orange and silver four-axle yard switcher with a flashing roof beacon and snappy low-speed pull.',90],
@@ -3406,12 +3441,12 @@ const SHOP=[
  {key:'stripe',tab:'Stripe',note:'The stripe along the side of every engine.',items:[['Cream','',0,0xd6ccb0],['White','',20,0xe9e9e5],['Yellow','',20,0xd2a820],['Silver','',20,0x9aa0a4]]},
  {key:'flag',tab:'Flag',note:'Flags fly from the front of your locomotive and wave as you drive.',items:[['No flag','',0],['American flag','Two Stars and Stripes on gold-topped poles',80]]},
  {key:'smoke',tab:'Smoke',note:'What comes out of the stack.',items:[['Standard exhaust','Grey haze, or steam on the steam engine',0],['Black smoke','Thick, dark and sooty',50],['White plume','Tall and pale',50],['Rainbow plume','Every puff bursts in bright rainbow colors!',60],['Dragon fire','Blazing orange and gold flames from the stack!',70],['Party confetti','Bright neon party clouds!',70],['Magic bubbles','Shimmering aqua and pink bubbles floating skyward!',60]]},
- {key:'horn',tab:'Horn',note:'Tap one to hear it. Every engine has a horn or whistle of its own. Pick another here to use that one on every engine.',items:[['Each engine’s own horn','Every engine sounds the horn or whistle made for it',0],['Deep three-chime','Low and loud',60],['Golden whistle','A shiny gold whistle with a sweet tone',120],['Titan steam whistle','The Titan’s own deep whistle, on any engine',40],['Ship foghorn','Very low and very long',60],['Toy train toot','High and bright',40],['Happy chord horn','Five cheerful notes at once',60],['Spooky horn','The Zombie Freight’s own eerie chord',60],['Old-time chime whistle','A soft five-note steam chime',80],['T. rex roar','A deep rumbling roar. The T. rex uses it on its own.',60],['Streamliner horn','The Northern Star’s own three-note blast',40],['Magic chime','The Unicorn Express’s own sparkling chime',40],['Army bugle horn','The Army Transport’s own brassy call',40],['Rocket peep whistle','The Rocket’s own high little whistle',40],['Five-chime air horn','The diesel’s own horn, on any engine',40],['Musical party horn','Plays a bouncy classic musical melody!',70],['Pirate cannon boom','A deep booming cannon blast with brass chords!',80],['UFO laser zap','Sci-fi laser pew-pew and spaceship warble!',70]]},
+ {key:'horn',tab:'Horn',note:'Tap one to hear it. Every engine has a horn or whistle of its own. Pick another here to use that one on every engine.',items:[['Each engine’s own horn','Every engine sounds the horn or whistle made for it',0],['Deep three-chime','Low and loud',60],['Golden whistle','A shiny gold whistle with a sweet tone',120],['Titan steam whistle','The Titan’s own deep whistle, on any engine',40],['Ship foghorn','Very low and very long',60],['Toy train toot','High and bright',40],['Happy chord horn','Five cheerful notes at once',60],['Spooky horn','The Zombie Freight’s own eerie chord',60],['Old-time chime whistle','A soft five-note steam chime',80],['T. rex roar','A deep rumbling roar. The T. rex uses it on its own.',60],['Streamliner horn','The Northern Star’s own three-note blast',40],['Magic chime','The Unicorn Express’s own sparkling chime',40],['Army bugle horn','The Army Transport’s own brassy call',40],['Sunbeam peep whistle','The Sunbeam’s own high little whistle',40],['Five-chime air horn','The diesel’s own horn, on any engine',40],['Musical party horn','Plays a bouncy classic musical melody!',70],['Pirate cannon boom','A deep booming cannon blast with brass chords!',80],['UFO laser zap','Sci-fi laser pew-pew and spaceship warble!',70]]},
  {key:'trim',tab:'Rails',note:'Handrails and grab bars on every engine.',items:[['Painted steel','',0,0xc9c3b2],['Safety yellow','',30,0xc9a21c],['Polished gold','',90,0xd9a92e]]},
  {key:'cars',tab:'Cars',note:'How many flat cars you pull.',items:[['Four flat cars','',0],['Five flat cars','One more car and container',150]]},
  {key:'eng',tab:'Speed',seq:true,note:'Upgrades are bought in order.',items:[['Stock engine','Standard pulling power',0],['Turbo upgrade','Faster pickup, 66 mph top speed',80],['High-output upgrade','Faster still, 72 mph top speed',160],['Express gearing','80 mph top speed',240],['Lightning upgrade','The fastest of all, 90 mph top speed',340]]},
  {key:'units',tab:'More engines',seq:true,note:'Couple extra engines behind the first one. More engines get the train moving faster. The pump car always runs alone.',items:[['One engine','',0],['Two engines','A second engine right behind the first',150],['Three engines','Three engines up front',300]]},
- {key:'driver',tab:'Driver',note:'Rides on the open engines (The Rocket, Tom Thumb, and T. rex Express).',items:[['Engineer','Striped cap, overalls and a red neckerchief',0],['Steam fireman','Flat cap, goggles and soot. Made for the Titan.',60],['Conductor','Navy coat, gold buttons and a moustache. Made for the Northern Star.',60],['Zombie driver','Green skin and a wild eye. Made for the Zombie Freight.',80],['Sparkle knight','Shining helmet with a rainbow plume. Made for the Unicorn Express.',80],['Army sergeant','Steel helmet and olive uniform. Made for the Army Transport.',80],['Dino explorer','Safari hat, binoculars and a tooth necklace. Made for the T. rex Express.',80],['Top hat engineer','Tall hat, side whiskers and a bow tie, from 1829. Made for the Rocket.',60]]}
+ {key:'driver',tab:'Driver',note:'Rides on the open engines (The Sunbeam, Little Kettle, and T. rex Express).',items:[['Engineer','Striped cap, overalls and a red neckerchief',0],['Steam fireman','Flat cap, goggles and soot. Made for the Titan.',60],['Conductor','Navy coat, gold buttons and a moustache. Made for the Northern Star.',60],['Zombie driver','Green skin and a wild eye. Made for the Zombie Freight.',80],['Sparkle knight','Shining helmet with a rainbow plume. Made for the Unicorn Express.',80],['Army sergeant','Steel helmet and olive uniform. Made for the Army Transport.',80],['Dino explorer','Safari hat, binoculars and a tooth necklace. Made for the T. rex Express.',80],['Top hat engineer','Tall hat, side whiskers and a bow tie, from 1829. Made for the Sunbeam.',60]]}
 ];
 const P={xp:0,own:{},sel:{}};
 const H={readFirst:true,autoRead:false,fewer:false,bigText:false,calm:false,breaks:true,nudge:true,repairs:false,twoP:false,thanks:false,focusGoal:true,tapContinue:true,three:false,keepStreak:true,autoLong:false,pauseClock:false,coolMac:false,arcade:false};
@@ -3530,16 +3565,16 @@ const LOCO_META=[
   ['🦄','Unicorn Express','linear-gradient(90deg,#ff5a6e,#ffe04a,#4fb8ff,#b86bff)'],
   ['🪖','Army Transport','#4e6138'],
   ['🦖','T. rex Express','#3c8f4a'],
-  ['🏛️','The Rocket','#d9a81e'],
+  ['🏛️','The Sunbeam','#d9a81e'],
   ['🚂','Canyon 4104','#8c969c'],
-  ['🤠','The General','#1f7042'],
-  ['⚙️','Tom Thumb','#5a4e42'],
+  ['🤠','The Buckaroo','#1f7042'],
+  ['⚙️','Little Kettle','#5a4e42'],
   ['🦈','Shark Liner','#3d739e'],
   ['🚀','Star Rocket','#d63b2a'],
   ['🐉','Dragon Flyer','#c9281e'],
   ['🚆','Summit 8578','#e0b31e'],
-  ['🪵','Cass Shay #5','#35393e'],
-  ['🚅','Shinkansen N700','linear-gradient(90deg,#edf2f7,#1552a8)'],
+  ['🪵','Timber Ridge #5','#35393e'],
+  ['🚅','Sky Dart','linear-gradient(90deg,#edf2f7,#1552a8)'],
   ['❄️','Rotary Snowplow','#e6b822'],
   ['🔥','Sunrise 4449','linear-gradient(90deg,#c9281e,#f5821f,#f5c82e)'],
   ['🟠','Switcher 1503','#e06b1b'],
@@ -3608,6 +3643,7 @@ const SAVE_KEY='dfr-save-v2';
 function snapshot(){ const sel=Object.assign({},P.sel); if(pv) sel[pv.key]=pv.real; return {v:2,P:{xp:P.xp,total:P.total,streak:P.streak,meter:P.meter,own:P.own,sel,help:H,fixed:P.fixed,turn:P.turn,bb:1,rp:1,adapt:P.adapt,srs:P.srs,qn:P.qn,sky:SKY.mode},d:G.deliveries,s:G.s,loaded:G.loaded,phase:G.phase,target:G.target,dir:G.dir,cont:G.cont,cargo:G.cargo}; }
 let savedJS='';   // the save as last written, so the timed save can skip writing when nothing has changed since
 function saveGame(show){ let ok=false; if(G.started&&!G.anim){ try{ const js=JSON.stringify(snapshot()); if(js!==savedJS||show){ localStorage.setItem(SAVE_KEY,js); savedJS=js; } ok=true; }catch(_){} }
+  if(tkLoco!==null&&!(pv&&pv.key==='loco')&&P.sel.loco!==tkLoco){ tkLoco=P.sel.loco; trackEvent('train_switched',{loco:tkLoco,owned:P.own.loco.length}); }
   if(show) toast(ok?'Game saved.':G.anim?'Wait for the crane to finish, then save.':'This browser would not let the game save.'); return ok; }
 function readSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem('dfr-save')||'null'); }catch(_){ return null; } }
 function applySave(o){ if(!o||typeof o!=='object') return false; loadP(o.P||o);
@@ -3715,7 +3751,7 @@ function initAudio(){ if(AC) return; try{
   const cg=gain(.2), lfo=osc('sine',8), lg=gain(.15); lfo.connect(lg); lg.connect(cg.gain); chain(noise(),filt('bandpass',95,.8),cg,world);
   const rg=gain(0); chain(noise(),filt('lowpass',420),rg,world);
   const tw=osc('sine',900), tg=gain(0); chain(tw,tg,world);
-  // electric traction inverter whine (Shinkansen): harmonic sine pair that rises smoothly with speed
+  // electric traction inverter whine (Sky Dart): harmonic sine pair that rises smoothly with speed
   const el1=osc('sine',180), el2=osc('triangle',360), elG=gain(0); chain(el1,gain(.6),elG,world); chain(el2,gain(.25),elG);
   // wheels on rail: deep rumble, mid roar, steel hiss, wind, curve squeal, brake squeal
   const rumLP=filt('lowpass',110), rumG=gain(0); chain(noise(brown),rumLP,rumG,world); { const l=osc('sine',.63), d=gain(.03); l.connect(d); d.connect(rumG.gain); }
@@ -6956,7 +6992,7 @@ const QK_TRAD={
     }
     if(pickMode===1){
       // Transitive deduction!
-      const names=shuffle(['Titan','Sunrise','Shinkansen','Monster Truck','Pirate Ship']).slice(0,3);
+      const names=shuffle(['Titan','Sunrise','Sky Dart','Monster Truck','Pirate Ship']).slice(0,3);
       const askMax=Math.random()<.5;
       if(diff<=2){
         return {
@@ -7138,6 +7174,7 @@ function signalQuiz(){ G.busy=true; G.holdV=G.v; G.v=0; openQuiz('signal'); }
 $('qChoices').addEventListener('click',()=>{ if(gateOn) $('qNote').textContent=READ_NOTE; });
 function answer(i){ if(gateOn||qLocked||!curQ||i>=curQ.choices.length) return; const btns=[...$('qChoices').children], q=curQ; if(btns[i].disabled) return; qLocked=true; if(q.who>=0) P.turn=1-q.who; sayStop(); btns.forEach(b=>b.disabled=true);
   const right=q.choices.indexOf(q.a);
+  trackEvent('question_answered',{correct:i===right,first_try:!q.miss,hint:!!q.usedHint,subject:String(q.subject||'other').toLowerCase().replace(/[^a-z0-9]+/g,'_'),level:q.lvl|0});
   if(i===right){ skRecord(q,!q.miss); qOutcome(q,!q.miss&&!q.usedHint); btns[right].classList.add('right'); ding(); const r=btns[right].getBoundingClientRect(); confetti(r.left+r.width/2,r.top+r.height/2,60); starBurst(r.left+r.width/2,r.top+r.height/2,18); $('qNote').textContent='Correct!'; $('qHintBtn').hidden=true; setTimeout(showWin,480); }
   else { skRecord(q,false); qOutcome(q,false); softMiss(); btns[i].classList.add('wrong');
     // Milo: cross off that answer, give the next step, and let him try again. The answer is only shown once one choice is left.
@@ -7335,7 +7372,7 @@ function runReport(){ const r=G.run||{cross:0,whis:0,perfect:0,over:false}, stop
 function arrive(){ G.busy=true; if(G.phase==='deliver'){ G.anim={type:'unload',t:0}; runReport(); } else setTimeout(()=>openQuiz('load'),500); }
 function animDone(type){ if(type==='load'){ G.loaded=true; G.phase='deliver'; G.run={cross:0,whis:0,perfect:0,over:false}; if(!G.tipHeavy){ G.tipHeavy=true; setTimeout(()=>{ if(!G.busy&&!LIM.locked) calmNote('Heavy train','A loaded train takes longer to stop than an empty one. Start braking earlier.',{label:'Engineer tip',ms:7000,report:true}); },3600); } { const from=G.target; G.target=(G.target+hopsFor(G.deliveries))%ST.length; G.trip=0; const names=[...new Set(G.cargo.slice(0,nCars()).map(i=>CARGO[i][1]))], d=((ST[G.target].s-ST[from].s)%L+L)%L;
       toast('Loaded '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0])+'. Deliver to '+ST[G.target].name+', '+(d>=1000?(d/1000).toFixed(1)+' km':Math.round(d/10)*10+' m')+' away.'); } G.busy=false; saveGame(); }
-  else { G.loaded=false; G.deliveries++; G.phase='pickup'; ding(); addXP(30); toast('Delivery complete! +30 XP'); confetti(innerWidth/2,innerHeight*.4,110); if(H.arcade){ launchFireworks(7); KID_FX.volcErupt=5; } afterDelivery(); } }
+  else { G.loaded=false; G.deliveries++; trackEvent('delivery_complete',{deliveries:G.deliveries}); G.phase='pickup'; ding(); addXP(30); toast('Delivery complete! +30 XP'); confetti(innerWidth/2,innerHeight*.4,110); if(H.arcade){ launchFireworks(7); KID_FX.volcErupt=5; } afterDelivery(); } }
 function updateCargo(dt){ const a=G.anim, baseY=1.25, n=nCars(); if(a) a.t+=dt; let done=true;
   let activeCar=-1, activeY=7.8;
   cars.forEach((c,i)=>{ const bx=c.userData.cargo, tp=c.userData.types[G.cargo[i]], heap=tp&&tp.userData.heap, pour=tp&&tp.userData.pour; if(i>=n){ bx.visible=false; return; }
@@ -7402,7 +7439,7 @@ $('trainPick').addEventListener('click',e=>{ if(e.target===$('trainPick')) close
 $('skyBtn').addEventListener('click',()=>{ setSky(SKY.mode+1); $('skyBtn').blur(); });
 let freshGame=false, startLvl=2;
 $('lvlBtns').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; startLvl=clamp(+b.dataset.l||2,1,3); for(const x of $('lvlBtns').children){ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); } });
-function begin(){ if(freshGame){ freshGame=false; for(const s of TIERED) P.adapt[s]={lvl:startLvl,hist:[]}; }
+function begin(){ trackEvent('game_start',{fresh:!!freshGame,two_player:!!H.twoP,touch:matchMedia('(pointer:coarse)').matches}); tkLoco=P.sel.loco; if(freshGame){ freshGame=false; for(const s of TIERED) P.adapt[s]={lvl:startLvl,hist:[]}; }
   $('start').hidden=true; for(const id of ['order','tally','cab','pad','minimap','locoBar']) $(id).hidden=false; initAudio(); G.started=true; syncCabX(); updateLocoBar();
   toast(matchMedia('(pointer:coarse)').matches?'Hold POWER to go. Brake to a stop at the platform.':'Hold the up arrow for power. Brake to a stop at the platform.'); }
 $('go').addEventListener('click',begin);

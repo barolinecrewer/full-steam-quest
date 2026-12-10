@@ -5,6 +5,28 @@ A 3D train learning game for kids aged 8 to 10. Drive to the platform, answer a 
 - `game.html` is the game source (also published as a Claude artifact).
 - `python3 build.py [base-url]` writes the standalone site to `docs/`.
 - `node test.mjs file://$PWD/docs/index.html` runs a headless Chrome smoke test.
+- `node test-devices.mjs [screenshot-dir]` serves `docs/` on a local port and checks it at Chromebook (1366x768), iPad landscape (1024x768), iPad portrait (768x1024) and iPhone portrait (390x844) sizes with touch input: 0 JS errors, nothing clipped or overlapping on the start, driving and quiz views, 44px touch targets, all 23 engines build, no cookies, and no requests leaving the site. Run both tests after every build.
+- `docs/parents.html` is hand-written. `build.py` only rewrites its privacy paragraph (`<p id="privacy">`).
+
+## Anonymous play counts
+
+Off by default. The game calls `trackEvent(name, props)` for four events and sends nothing unless a provider is set:
+
+| Event | Props |
+| --- | --- |
+| `game_start` | `fresh`, `two_player`, `touch` |
+| `question_answered` | `correct`, `first_try`, `hint`, `subject`, `level` |
+| `delivery_complete` | `deliveries` |
+| `train_switched` | `loco` (engine number), `owned` |
+
+To turn it on, change `ANALYTICS['provider']` at the top of `build.py` and rebuild. That is the only switch.
+
+- `'plausible'`: cookie-free page views plus the four events. Set `plausible_domain` (and `plausible_src` if Plausible gives the site its own script URL).
+- `'cloudflare'`: cookie-free page views only. Cloudflare Web Analytics has no custom events, so the four events are dropped. Set `cloudflare_token`.
+
+Rules that hold either way: no cookies, no local identifiers, no names or typed text. Props are limited to numbers, true/false and one short word. Browsers that send Do Not Track or Global Privacy Control load no analytics script. The build swaps the privacy paragraph on `parents.html` to match. The Claude artifact copy of `game.html` never sends anything, because only the standalone page sets the provider. `test-devices.mjs` expects the default (`'none'`) build, since it fails on any request that leaves the site.
+
+Engine and shop items are saved by position, never by name, so display names can change without touching `dfr-save-v2` saves.
 
 ## Real-railroad rules in the game
 
