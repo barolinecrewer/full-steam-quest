@@ -4,13 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Play Full Steam Quest</title>
 <meta name="description" content="Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 8 to 10 with real railroad signals and whistle codes, and adjustable focus settings. No ads, no accounts.">
-<link rel="canonical" href="https://nicholaskmurphy.github.io/full-steam-quest/play.html">
+<link rel="canonical" href="https://fullsteamquest.com/play.html">
 <meta name="theme-color" content="#0d0f10">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Full Steam Quest">
 <meta property="og:description" content="Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 8 to 10 with real railroad signals and whistle codes, and adjustable focus settings. No ads, no accounts.">
-<meta property="og:url" content="https://nicholaskmurphy.github.io/full-steam-quest/play.html">
-<meta property="og:image" content="https://nicholaskmurphy.github.io/full-steam-quest/og.png">
+<meta property="og:url" content="https://fullsteamquest.com/play.html">
+<meta property="og:image" content="https://fullsteamquest.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -6069,10 +6069,10 @@ const PARTS_NEW = [
   ['telescope', 'a tool for seeing far away', 'a tool for hearing nearby', 'a tool for weighing cargo', 'a tool for telling time', '"tele-" means "far" (like telephone) and "scope" means "see."', 'Think of "telephone" (far sound) and "microscope" (tiny seeing).', 3, 'rd-pt-16']
 ];
 
-// ---------- 7. GRAMMAR & USAGE: GRAMMAR_NEW (16 items: 5 L1, 6 L2, 5 L3) ----------
+// ---------- 7. GRAMMAR & USAGE: GRAMMAR_NEW (19 items: 6 L1, 8 L2, 5 L3) ----------
 // Tuple: [q, a, d1, d2, d3, why, hint, diff, id, tag]
 const GRAMMAR_NEW = [
-  // Level 1 (5)
+  // Level 1 (6)
   [
     'Which word is a VERB (an action word)?',
     'climbed', 'station', 'shiny', 'wooden',
@@ -6110,6 +6110,13 @@ const GRAMMAR_NEW = [
     'Start a sentence with a capital letter, and capitalize days of the week (Monday) and city names (Dallas).',
     'Check the first word, the day of the week, and the city name.',
     1, 'rd-gr-05', 'grammar'
+  ],
+  [
+    'Which word is a CONJUNCTION (a word that hooks two ideas together)?',
+    'and', 'engine', 'shiny', 'climbed',
+    '"And" is a conjunction. It hooks words and ideas together, like "the engine and the caboose."',
+    'Which word could join two things: "coal ___ water"?',
+    1, 'rd-gr-17', 'grammar'
   ],
 
   // Level 2 (6)
@@ -6157,6 +6164,20 @@ const GRAMMAR_NEW = [
     '"Slowly" tells how the train moved (moved slowly), so it is an adverb.',
     'Adverbs often end in "-ly" and tell how something happened.',
     2, 'rd-gr-11', 'grammar'
+  ],
+  [
+    'Which word joins the two ideas? "The signal was red, ___ the engineer stopped the train."',
+    'so', 'very', 'under', 'quickly',
+    '"So" is a conjunction. It joins the two ideas and shows that one thing caused the other.',
+    'Read the sentence out loud with each word. Which one makes sense?',
+    2, 'rd-gr-18', 'grammar'
+  ],
+  [
+    'Which word joins the two ideas? "The engine is old, ___ it still pulls a long train."',
+    'but', 'heavy', 'between', 'slowly',
+    '"But" is a conjunction. It joins two ideas that pull in different directions.',
+    'Read the sentence out loud with each word. Which one makes sense?',
+    2, 'rd-gr-19', 'grammar'
   ],
 
   // Level 3 (5)
