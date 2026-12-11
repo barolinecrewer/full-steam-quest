@@ -19,7 +19,7 @@ const server=http.createServer((q,r)=>{ let p=decodeURIComponent(q.url.split('?'
   const f=path.join(ROOT,p); if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){ r.writeHead(404); r.end('not found'); return; }
   r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'}); fs.createReadStream(f).pipe(r); });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const BASE=`http://127.0.0.1:${server.address().port}/`, CDP=9334;
+const BASE=`http://127.0.0.1:${server.address().port}/`, CDP=+(process.env.CDP_PORT||9334);
 const chrome=spawn(process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new',`--remote-debugging-port=${CDP}`,'--user-data-dir='+fs.mkdtempSync(path.join(os.tmpdir(),'fsq-dev-')),'--window-size=1400,900','--use-angle=metal','--enable-gpu','--autoplay-policy=no-user-gesture-required','about:blank'],{stdio:'ignore'});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let failed=0; const check=(ok,msg)=>{ if(!ok) failed++; console.log((ok?'  ok   ':'  FAIL ')+msg); };
