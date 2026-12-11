@@ -362,6 +362,58 @@ body.big #qText{font-size:clamp(25px,4.2vw,33px)} body.big #qText.short{font-siz
 .tpTile.canbuy .tbadge{background:var(--amber);color:#17130a}
 .tpTile .tprog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.1)}
 .tpTile .tprog i{display:block;height:100%;background:var(--amber)}
+/* ---------- learn: the engine blueprint card and the engineer's logbook. Both open from the menu and scroll inside their own card. ---------- */
+#bpVeil,#lgVeil{z-index:31;background:rgba(8,9,10,.74)}
+.lrnCard{width:min(720px,100%);max-height:100%;box-sizing:border-box;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.lrnHead{display:flex;align-items:center;gap:8px;padding:8px 10px;flex:none}
+.lrnHead .ttl{flex:1;min-width:0}
+.lrnHead .ttl small{display:block;font:700 12px var(--display);letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+.lrnHead h2{margin:0;font:700 clamp(19px,5.4vw,24px)/1.05 var(--display);letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
+.lrnBtn{flex:none;min-width:44px;min-height:44px;padding:0 10px;border-radius:10px;cursor:pointer;font:700 18px var(--display);color:inherit;background:rgba(255,255,255,.08);border:1.5px solid currentColor}
+.lrnBtn:hover{background:rgba(255,255,255,.2)} .lrnBtn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.lrnBody{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 12px 14px}
+/* blueprint: pale lines on Prussian drafting blue */
+#bpCard{color:#e6f0ff;background:#102d54;border:2px solid #cfe2ff;outline:1px solid rgba(207,226,255,.45);outline-offset:-7px}
+#bpCard .lrnHead{padding:12px 14px 6px}
+#bpCard .lrnBody{padding:0 14px 16px}
+#bpWrap{overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;border:1px solid rgba(207,226,255,.55);border-radius:4px;background:#0c2340}
+#bpCv{display:block}
+#bpSpecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:6px;margin:10px 0 0;padding:0}
+#bpSpecs div{border:1px solid rgba(207,226,255,.4);padding:5px 8px;border-radius:4px;background:rgba(12,35,64,.45)}
+#bpSpecs dt{font:700 11px var(--display);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+#bpSpecs dd{margin:1px 0 0;font:700 18px/1.15 var(--display);letter-spacing:.03em}
+#bpCard h3{margin:14px 0 4px;font:700 14px var(--display);letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid rgba(207,226,255,.4);padding-bottom:3px}
+#bpCard p{margin:6px 0 0;font:500 15px/1.42 var(--body,inherit)}
+#bpFacts{margin:8px 0 0;padding:0 0 0 18px;display:grid;gap:4px;font:500 14.5px/1.38 var(--body,inherit);opacity:.94}
+#bpParts{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 14px}
+#bpParts li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;font:500 14.5px/1.3 var(--body,inherit)}
+#bpParts li i{width:24px;height:24px;border-radius:50%;border:1.5px solid #e6f0ff;display:grid;place-items:center;font:700 14px var(--display);font-style:normal}
+#bpParts li b{display:block;font:700 15px var(--display);letter-spacing:.06em;text-transform:uppercase}
+#bpFoot{margin:14px 0 0;padding-top:6px;border-top:1px solid rgba(207,226,255,.4);font:700 11px var(--display);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.tpBlue{align-self:flex-start;min-height:42px;padding:6px 14px;border-radius:10px;cursor:pointer;font:700 14px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#e6f0ff;background:#0c2340;border:1.5px solid #cfe2ff}
+.tpBlue:hover{background:#163d6e}
+/* logbook: ink on ledger paper */
+#lgCard{color:#2b241a;background:#f1e8d2;border:2px solid #6b5a3c;background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(60,90,140,.13) 27px 28px)}
+#lgCard .lrnHead{border-bottom:2px solid #a33a2b}
+#lgRows{margin:10px 0 0;padding:0}
+#lgRows div{display:flex;align-items:baseline;gap:6px;padding:3px 0;font:500 15.5px/1.35 var(--body,inherit)}
+#lgRows dt{flex:none;max-width:62%}
+#lgRows div::after{content:"";order:1;flex:1;border-bottom:2px dotted rgba(43,36,26,.4);transform:translateY(-3px)}
+#lgRows dd{order:2;margin:0;flex:none;font:700 17px var(--display);letter-spacing:.03em;text-align:right}
+#lgCard h3{margin:16px 0 4px;font:700 14px var(--display);letter-spacing:.16em;text-transform:uppercase;color:#7a2c20}
+#lgSubj{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 16px}
+#lgSubj div{display:flex;align-items:baseline;gap:6px;font:500 15.5px/1.35 var(--body,inherit)}
+#lgSubj div b{margin-left:auto;font:700 17px var(--display)}
+#lgSubj div small{font:600 13px var(--display);opacity:.7}
+#lgStations{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px 6px;margin-top:8px}
+#lgStamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px 6px;margin-top:8px}
+.stamp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.stamp svg{width:72px;height:72px}
+.stamp b{font:700 13.5px/1.1 var(--display);letter-spacing:.05em;text-transform:uppercase}
+.stamp small{font:500 12px/1.2 var(--body,inherit);opacity:.82}
+.stamp.no b{opacity:.6}
+@media (max-width:380px){ .lrnHead{gap:5px;padding:6px 8px} .lrnBtn{min-width:38px;min-height:40px;padding:0 7px;font-size:16px} #bpSpecs dd{font-size:16px} #lgRows div{font-size:14px} #lgRows dd{font-size:15.5px} }
+@media (max-height:520px){ #bpVeil,#lgVeil{padding-top:6px;padding-bottom:6px} .lrnHead h2{font-size:19px} #bpCard .lrnHead{padding:8px 12px 4px} }
 /* Streamlined Visual Shop */
 #shop{width:min(390px,100%);background:rgba(18,21,25,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);gap:8px}
 #shopHint{display:none}
@@ -651,6 +703,8 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
     <button id="mute" type="button">🔊 Sound on</button>
     <button id="saveBtn" type="button">💾 Save game</button>
     <button id="helpBtn" type="button">⚙️ Helpers</button>
+    <button id="bpBtn" type="button">📐 Blueprint</button>
+    <button id="lgBtn" type="button">📒 Logbook</button>
     <button id="fsBtn" type="button" hidden>⛶ Full screen</button>
   </div>
 </div>
@@ -675,6 +729,44 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
       </div>
     </div>
     <div id="tpBody" class="tpBody"></div>
+  </div>
+</div>
+<div id="bpVeil" class="veil" hidden>
+  <div id="bpCard" class="lrnCard" role="dialog" aria-labelledby="bpName">
+    <div class="lrnHead">
+      <button id="bpPrev" class="lrnBtn" type="button" aria-label="Engine before this one">◀</button>
+      <div class="ttl"><small id="bpSheet">Blueprint</small><h2 id="bpName">Engine</h2></div>
+      <button id="bpNext" class="lrnBtn" type="button" aria-label="Next engine">▶</button>
+      <button id="bpClose" class="lrnBtn" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="lrnBody" id="bpBody">
+      <div id="bpWrap"><canvas id="bpCv" width="10" height="10" role="img" aria-label="Side view drawing of the engine"></canvas></div>
+      <dl id="bpSpecs"></dl>
+      <p id="bpWhyte"></p>
+      <h3>Parts</h3>
+      <ol id="bpParts"></ol>
+      <h3>How it works</h3>
+      <p id="bpHow"></p>
+      <ul id="bpFacts"></ul>
+      <div id="bpFoot"></div>
+    </div>
+  </div>
+</div>
+<div id="lgVeil" class="veil" hidden>
+  <div id="lgCard" class="lrnCard" role="dialog" aria-labelledby="lgTitle">
+    <div class="lrnHead">
+      <div class="ttl"><small id="lgRank">Trainee</small><h2 id="lgTitle">Engineer’s logbook</h2></div>
+      <button id="lgClose" class="lrnBtn" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="lrnBody" id="lgBody">
+      <dl id="lgRows"></dl>
+      <h3 id="lgStHead">Station stamps</h3>
+      <div id="lgStations"></div>
+      <h3>Right on the first try</h3>
+      <div id="lgSubj"></div>
+      <h3 id="lgStampHead">Railroad milestones</h3>
+      <div id="lgStamps"></div>
+    </div>
   </div>
 </div>
 <div id="switch" class="panel" hidden>
@@ -4361,7 +4453,7 @@ const B={
  plural:[['child','children','childs','childes','childrens'],['mouse','mice','mouses','mices','meese'],['foot','feet','foots','feets','footes'],['box','boxes','boxs','boxies','boxen'],['baby','babies','babys','babyes','babie'],['tooth','teeth','tooths','teeths','toothes'],['leaf','leaves','leafs','leafes','leavs'],['man','men','mans','mens','manes'],['goose','geese','gooses','geeses','goosies'],['bus','buses','buss','busies','busen'],['wolf','wolves','wolfs','wolfes','wolvs']],
  past:[['run','ran','runned','ranned','runed'],['go','went','goed','wented','goned'],['eat','ate','eated','ated','eatted'],['see','saw','seed','sawed','seened'],['make','made','maked','maded','makeed'],['come','came','comed','camed','commed'],['give','gave','gived','gaved','givved'],['take','took','taked','tooked','takened'],['write','wrote','writed','wroted','writted'],['fly','flew','flied','flyed','flewed'],['ride','rode','rided','roded','ridded'],['drive','drove','drived','droved','drivved']],
  contr:[['do not',"don't",'dont',"do'nt","dont'"],['I am',"I'm",'Im',"I'am","Im'"],['cannot',"can't",'cant',"ca'nt","cant'"],['it is',"it's",'its',"its'","i'ts"],['we are',"we're",'were',"wer'e","we'ar"],['she will',"she'll",'shell',"she'l","shel'l"],['did not',"didn't",'didnt',"did'nt","didnt'"],['they are',"they're",'their','there',"theyr'e"],['is not',"isn't",'isnt',"is'nt","isnt'"],['you are',"you're",'your',"yo'ure",'youre']],
- comp:[['railroad','rail','road'],['sunshine','sun','shine'],['football','foot','ball'],['bedroom','bed','room'],['snowman','snow','man'],['toothbrush','tooth','brush'],['backpack','back','pack'],['rainbow','rain','bow'],['cupcake','cup','cake'],['butterfly','butter','fly'],['boxcar','box','car'],['sunset','sun','set']], notComp:['engine','yellow','window','picture','carrot','basket','pencil','garden','monkey','ticket','signal','lumber'],
+ comp:[['railroad','rail','road'],['sunshine','sun','shine'],['football','foot','ball'],['bedroom','bed','room'],['snowman','snow','man'],['toothbrush','tooth','brush'],['backpack','back','pack'],['rainbow','rain','bow'],['cupcake','cup','cake'],['butterfly','butter','fly'],['boxcar','box','car'],['sunset','sun','set'],['roundhouse','round','house'],['turntable','turn','table'],['headlight','head','light'],['cowcatcher','cow','catcher']], notComp:['engine','yellow','window','picture','carrot','basket','pencil','garden','monkey','ticket','signal','lumber','caboose'],
  rhyme:[['train','rain','tree','truck','trip'],['track','black','trick','truck','bake'],['light','night','late','lift','lot'],['bell','shell','ball','bill','bowl'],['coal','goal','cool','call','coat'],['steam','dream','storm','stem','stamp'],['wheel','seal','well','while','wall'],['car','star','care','cat','core'],['load','road','lid','loud','lead'],['gate','late','goat','get','got'],['horn','corn','hard','hand','harm']],
  abc:['apple','bridge','cargo','depot','engine','freight','gravel','harbor','iron','junction','kettle','lumber','mill','north','orchard','piston','quarry','rail','signal','tunnel','valley','whistle','yard'],
  syl:[['train',1,'train'],['track',1,'track'],['engine',2,'en-gine'],['caboose',2,'ca-boose'],['station',2,'sta-tion'],['whistle',2,'whis-tle'],['lumber',2,'lum-ber'],['conductor',3,'con-duc-tor'],['passenger',3,'pas-sen-ger'],['banana',3,'ba-na-na'],['locomotive',4,'lo-co-mo-tive'],['elevator',4,'el-e-va-tor']],
@@ -4664,7 +4756,10 @@ B.rDeduce=[['All trains have wheels. Titan is a train. What do you know for sure
  ['Only engines can pull the train. A caboose is not an engine. Can a caboose pull the train?','No','Yes','Only at night','Only uphill','Only engines can pull, and a caboose is not an engine.'],
  ['The station is closed on Sunday. Today the station is open. What do you know?','Today is not Sunday','Today is Sunday','Tomorrow is Sunday','It is night','If it were Sunday the station would be closed. It is open, so it is not Sunday.'],
  ['Ben has more marbles than Kai. Kai has more marbles than Eli. Who has the fewest?','Eli','Ben','Kai','They are tied','Ben has the most, then Kai, and Eli has the fewest.'],
- ['A number is bigger than 5 and smaller than 8. It is even. What is the number?','6','7','4','8','The numbers between 5 and 8 are 6 and 7. Only 6 is even.']];
+ ['A number is bigger than 5 and smaller than 8. It is even. What is the number?','6','7','4','8','The numbers between 5 and 8 are 6 and 7. Only 6 is even.'],
+ ['Sky Dart Bullet runs on electricity, not steam. Titan 8884 is a steam engine. Which one boils water in a boiler?','Titan 8884','Sky Dart Bullet','Both engines','Neither engine','Only steam engines boil water to make steam, so Titan 8884 has a boiler.'],
+ ['Timber Ridge No. 5 is slower than Sunrise Streamliner. Sunrise Streamliner is slower than Sky Dart Bullet. Which engine is the fastest?','Sky Dart Bullet','Sunrise Streamliner','Timber Ridge No. 5','We cannot tell','From slowest to fastest: Timber Ridge No. 5, Sunrise Streamliner, Sky Dart Bullet.'],
+ ['Titan 8884, Silver Canyon and Yard Switcher 1503 sit on Tracks 1, 2 and 3. Silver Canyon is on Track 2. Titan 8884 is not on Track 1. Which engine is on Track 1?','Yard Switcher 1503','Titan 8884','Silver Canyon','Track 1 is empty','Silver Canyon takes Track 2 and Titan 8884 is not on Track 1, so Yard Switcher 1503 must be on Track 1.']];
 B.rBelongs=[['Red, blue and green go together. Which one goes with them?','yellow','apple','square','seven','They are all colors.'],['2, 4 and 6 go together. Which one goes with them?','8','7','5','9','They are all even numbers.'],
  ['A boxcar, a tank car and a flat car go together. Which one goes with them?','a hopper car','a station','a signal','a ticket','They are all kinds of train cars.'],['Monday, Wednesday and Friday go together. Which one goes with them?','Tuesday','March','winter','noon','They are all days of the week.'],
  ['A dime, a nickel and a penny go together. Which one goes with them?','a quarter','a button','a wheel','a ring','They are all coins.'],['A hammer, a saw and a wrench go together. Which one goes with them?','a screwdriver','a nail','a board','a glove','They are all tools.'],
@@ -4680,8 +4775,10 @@ Object.assign(QK,{
    if(kind===0){ const k=pick([3,4,6,7,8,9,11]), s=ri(1,20); for(let i=0;i<5;i++) t.push(s+k*i); why='Each number is '+k+' more than the one before.'; }
    else if(kind===1){ const k=pick([3,4,6,7]), s=ri(40,90); for(let i=0;i<5;i++) t.push(s-k*i); why='Each number is '+k+' less than the one before.'; }
    else if(kind===2){ const s=pick([1,2,3,5]); for(let i=0;i<5;i++) t.push(s*Math.pow(2,i)); why='Each number is double the one before.'; }
-   else { let v=ri(1,6); for(let i=0;i<5;i++){ t.push(v); v+=i+1; } why='The jumps grow by one each time: +1, +2, +3, +4.'; }
-   const ans=t.pop(); return {q:'What comes next?   '+t.join(', ')+', __',a:ans,choices:uniq4(ans,[ans+1,ans-1,ans+2,t[3]+t[1]-t[0],ans+10]),why:why+' So '+ans+' comes next.'}; },
+   else { let v=ri(1,6); for(let i=0;i<6;i++){ t.push(v); v+=i+1; } why='The jumps grow by one each time: +1, +2, +3, +4, +5.'; }   // five terms are shown, not four: 2, 3, 5, 8 alone could also be "add the two before" (13), and the fifth term rules that out
+   const ans=t.pop(), last=t[t.length-1], prev=t[t.length-2], fib=last+prev;
+   const ds=[ans+1,ans-1,ans+2,last+(last-prev),ans+10,ans-2,ans+3].filter(c=>c!==fib);
+   return {q:'What comes next?   '+t.join(', ')+', __',a:ans,choices:uniq4(ans,ds),why:why+' So '+ans+' comes next.'}; },
  rOrder(){ const nm=shuffle(['Sam','Mia','Leo','Ava','Ben','Zoe','Max','Ivy']).slice(0,3), w=pick([['taller','tallest','shortest'],['faster','fastest','slowest'],['older','oldest','youngest'],['heavier','heaviest','lightest']]), most=Math.random()<.5;
    const s1=nm[0]+' is '+w[0]+' than '+nm[1]+'.', s2=nm[1]+' is '+w[0]+' than '+nm[2]+'.';
    return {q:(Math.random()<.5?s1+' '+s2:s2+' '+s1)+' Who is the '+(most?w[1]:w[2])+'?',a:most?nm[0]:nm[2],choices:shuffle([nm[0],nm[1],nm[2],'We cannot tell']),why:'From most to least the order is '+nm.join(', ')+'.'}; },
@@ -5849,6 +5946,105 @@ const MATH_STATIC = [
     'A fact family uses the same three numbers (8, 9, 72): 8 × 9 = 72 and 72 ÷ 9 = 8.',
     'Start with the biggest number (72) and divide by one of the factors.',
     3, 'ma-l3-16', 'division'
+  ],
+  // === RAILROAD MATH (14 items across Levels 1-3) ===
+  [
+    'A six-axle diesel locomotive has 2 wheels on every axle. How many wheels are under the locomotive?',
+    '12', '6', '8', '18',
+    'Each of the 6 axles has 2 wheels: 6 × 2 = 12 wheels.',
+    'Count by twos six times, once for each axle.',
+    1, 'rr-ma-01', 'rail_mult'
+  ],
+  [
+    'Three boxcars roll into Pine Junction. Each boxcar carries 9 crates of tools. How many crates are on the three boxcars in all?',
+    '27', '12', '24', '30',
+    'Three equal groups of 9 crates: 9 + 9 + 9 = 27 crates.',
+    'Add 9 three times, or multiply 3 × 9.',
+    1, 'rr-ma-02', 'rail_mult'
+  ],
+  [
+    'It is 18 miles from Cedar Mill to Stony Creek and 24 miles from Stony Creek to Harlow Elevator. How many miles is the trip from Cedar Mill to Harlow Elevator?',
+    '42 miles', '32 miles', '40 miles', '52 miles',
+    'Add the two legs of the route: 18 + 24 = 42 miles.',
+    'Add the tens (10 + 20 = 30) and the ones (8 + 4 = 12), then combine them.',
+    1, 'rr-ma-03', 'rail_add'
+  ],
+  [
+    'A 4-8-4 steam engine like Sunrise Streamliner has 4 leading wheels, 8 driving wheels, and 4 trailing wheels. How many wheels are under the engine?',
+    '16', '12', '14', '20',
+    'Add all three wheel groups: 4 + 8 + 4 = 16 wheels.',
+    'First add 4 + 4 = 8, then add the 8 driving wheels.',
+    1, 'rr-ma-04', 'rail_add'
+  ],
+  [
+    'The morning freight leaves Cedar Mill at 8:15 and reaches Stony Creek at 8:50. How many minutes did the run take?',
+    '35 minutes', '25 minutes', '45 minutes', '30 minutes',
+    'Both times are in the 8 o’clock hour, so subtract the minutes: 50 − 15 = 35 minutes.',
+    'Count on by fives or tens from 8:15 up to 8:50.',
+    1, 'rr-ma-05', 'rail_time'
+  ],
+  [
+    'A locomotive is 70 feet long and pulls 3 boxcars that are each 50 feet long. How long is the train from nose to tail?',
+    '220 feet', '120 feet', '150 feet', '200 feet',
+    'The 3 boxcars add up to 50 + 50 + 50 = 150 feet. Add the 70-foot locomotive: 150 + 70 = 220 feet.',
+    'Find the length of the 3 boxcars first, then add the locomotive.',
+    2, 'rr-ma-06', 'rail_twostep'
+  ],
+  [
+    'Express 77 leaves Harlow Elevator at 10:40 and arrives at Eagle Pass at 11:25. How many minutes was the trip?',
+    '45 minutes', '35 minutes', '55 minutes', '15 minutes',
+    'From 10:40 to 11:00 is 20 minutes. From 11:00 to 11:25 is 25 minutes. Together: 20 + 25 = 45 minutes.',
+    'Jump to the next hour (11:00) first, then add the minutes past 11:00.',
+    2, 'rr-ma-07', 'rail_time'
+  ],
+  [
+    'A yard crew shares 36 tons of coal equally into 4 steam engine tenders. How many tons of coal go into each tender?',
+    '9 tons', '8 tons', '12 tons', '32 tons',
+    'Split 36 tons into 4 equal tenders: 36 ÷ 4 = 9 tons each.',
+    'Think: 4 times what number equals 36?',
+    2, 'rr-ma-08', 'rail_div'
+  ],
+  [
+    'Titan 8884 is a 4-8-8-4 steam engine. The two middle numbers (8 and 8) count its big driving wheels. How many driving wheels does Titan 8884 have in all?',
+    '16', '8', '24', '12',
+    'Titan 8884 has two sets of 8 driving wheels: 8 + 8 = 16 driving wheels.',
+    'Only add the two middle numbers (8 and 8) for the driving wheels.',
+    2, 'rr-ma-09', 'rail_wheels'
+  ],
+  [
+    'A freight train pulls 8 cars behind the engine. 3 of the cars are boxcars and the rest are flat cars. What fraction of the cars are boxcars?',
+    '3/8', '5/8', '3/5', '8/3',
+    'There are 8 cars in total (bottom number) and 3 boxcars (top number): 3/8.',
+    'Put the boxcars on top and the total number of cars on the bottom.',
+    2, 'rr-ma-10', 'rail_frac'
+  ],
+  [
+    'The full valley railroad loop is 64 miles around. Your train has already rolled 27 miles. How many miles are left to finish the loop?',
+    '37 miles', '43 miles', '47 miles', '91 miles',
+    'Subtract the miles already driven from the whole loop: 64 − 27 = 37 miles.',
+    'Take away 20 first (64 − 20 = 44), then take away 7 more.',
+    2, 'rr-ma-11', 'rail_sub'
+  ],
+  [
+    'A rectangular train yard is 12 yards long and 8 yards wide. How many yards of fence are needed to go all the way around its perimeter?',
+    '40 yards', '20 yards', '96 yards', '32 yards',
+    'Add all four sides of the rectangle: 12 + 8 + 12 + 8 = 40 yards.',
+    'Perimeter is the distance around all four sides, not just two sides.',
+    3, 'rr-ma-12', 'rail_perim'
+  ],
+  [
+    'A locomotive repair shed floor is a rectangle 9 meters long and 6 meters wide. What is the area of the floor?',
+    '54 square meters', '30 square meters', '48 square meters', '63 square meters',
+    'Area of a rectangle is length × width: 9 × 6 = 54 square meters.',
+    'Multiply the length by the width to find the area inside the rectangle.',
+    3, 'rr-ma-13', 'rail_area'
+  ],
+  [
+    'A freight train pulls 12 cars, and 1/4 of them are tank cars carrying water. How many tank cars are in the train?',
+    '3', '4', '6', '8',
+    'To find 1/4 of 12, divide 12 into 4 equal groups: 12 ÷ 4 = 3 tank cars.',
+    'Split 12 cars into 4 equal groups. How many cars are in one group?',
+    3, 'rr-ma-14', 'rail_frac'
   ]
 ];
 
@@ -5967,6 +6163,43 @@ const PASSAGES_NEW = [
       ['What is the main idea of this passage?', 'historic train depots are being reused to serve towns in new ways', 'telegraphs were the fastest way to send messages', 'trucks are better than trains for every job', 'wooden buildings last longer than brick ones', 'The passage traces depots from busy past to empty years to creative reuse today.', 'Which sentence sums up the whole paragraph, not just one detail?']
     ],
     3, 'rd-pas-12'
+  ],
+  // === RAILROAD READING PASSAGES (4 passages x 3 questions = 12 items) ===
+  [
+    'Inside a steam locomotive, a hot fire burns in the firebox and heats a giant tank of water called the boiler. Boiling water turns into pressurized steam, which rushes into metal tubes called cylinders. Inside each cylinder, the steam pushes a piston back and forth, and strong steel rods link the pistons to the big driving wheels to make them spin.',
+    [
+      ['Where does the fire burn inside a steam locomotive?', 'in the firebox', 'inside the steel driving wheels', 'in the roof whistle', 'under the cowcatcher', 'The first sentence says a hot fire burns in the firebox to heat the boiler.', 'Check the first sentence for the part that holds the fire.'],
+      ['What connects the moving pistons to the big driving wheels?', 'strong steel rods', 'heavy rubber belts', 'long wooden boards', 'braided cotton ropes', 'Strong steel rods turn the back-and-forth push of the pistons into spinning wheels.', 'Read the last sentence carefully.'],
+      ['What happens right after the water in the boiler turns into steam?', 'steam rushes into the cylinders to push the pistons', 'the fire goes out right away', 'the boiler turns into solid ice', 'the wheels stop moving', 'Pressurized steam flows from the boiler into the cylinders and pushes each piston.', 'Follow the steps from the second sentence to the third.']
+    ],
+    1, 'rr-pas-01'
+  ],
+  [
+    'If you walk beside older jointed railroad track, you can spot tiny gaps where one steel rail meets the next. Steel expands slightly on hot summer afternoons and shrinks back on freezing winter nights. Those small gaps give the metal room to stretch without bending the track out of line, and they also make the classic clickety-clack sound as wheels roll over each joint.',
+    [
+      ['Why did builders leave tiny gaps between older steel rails?', 'so the steel has room to expand in hot weather', 'so rainwater can fill the track', 'to save half the cost of steel', 'so trains will slow down automatically', 'Hot steel gets a little longer, so gaps keep the rails from pushing against each other and buckling.', 'Look at the second and third sentences for why the gaps matter.'],
+      ['What sound do train wheels make as they cross rail joints?', 'the classic clickety-clack sound', 'a quiet humming whisper', 'a loud foghorn blast', 'a ringing school bell', 'The passage explains that wheels rolling over each tiny gap make the clickety-clack rhythm.', 'Check the very end of the passage.'],
+      ['What could happen on a blazing hot afternoon if jointed rails had no room to expand?', 'the rails could press together and bend out of line', 'the steel would float above the ties', 'the rails would shrink apart', 'the track would turn into soft clay', 'Without expansion space, lengthening steel pushes against itself and can buckle the track.', 'Look at what the third sentence says the gaps prevent.']
+    ],
+    2, 'rr-pas-02'
+  ],
+  [
+    'For more than a hundred years, freight trains ended with a bright caboose that served as the conductor’s rolling office and lookout post. Crew members climbed into a raised window booth called a cupola to watch the train ahead for smoking wheel bearings, loose doors, or shifting loads. Today, trackside sensors and a flashing box on the last car do most of that checking, so cabooses are now rare.',
+    [
+      ['Why did crew members climb up into the caboose cupola?', 'to watch the train ahead for problems like hot wheels or loose loads', 'to steer the locomotive from the back', 'to shovel coal into the engine boiler', 'to sell tickets to people beside the track', 'From the high cupola windows, the crew could spot smoke, open doors, or shifted cargo along the train.', 'Read the second sentence to see what the crew looked for.'],
+      ['What job did the caboose serve for the conductor?', 'a rolling office and lookout post', 'a storage tank for boiler water', 'a repair garage for broken wheels', 'a snowplow for winter storms', 'The conductor handled train paperwork and kept watch from the caboose at the rear of the train.', 'Check the first sentence for the two jobs named.'],
+      ['Why are cabooses rare on modern freight trains?', 'trackside sensors and a flashing rear box handle most of that checking', 'freight trains no longer have a last car', 'railroads stopped hauling heavy cargo', 'conductors now ride on top of boxcars', 'Electronic detectors along the rails and on the last car took over much of the safety watch.', 'Look at the final sentence for what replaced the caboose crew.']
+    ],
+    2, 'rr-pas-03'
+  ],
+  [
+    'A huge steam locomotive cannot turn around on a sharp corner the way a car does. Instead, big rail yards built a turntable, which is a long steel bridge set inside a round pit beside the roundhouse. The engineer rolls the engine onto the bridge until its heavy weight balances right over the center pivot, and then a motor or crew spins the bridge to line up with another track.',
+    [
+      ['Why does the engineer balance the engine right over the center pivot of a turntable?', 'so the heavy bridge can spin smoothly without tipping or binding', 'so the wheels can stay off the rails', 'so the locomotive can jump to the next yard', 'so rain will drain out of the roundhouse', 'Balancing the heavy engine over the middle bearing makes the whole bridge much easier to rotate.', 'Think about balancing a heavy seesaw at its center.'],
+      ['Where is a turntable usually built?', 'inside a round pit beside the roundhouse', 'high up on top of a mountain bridge', 'inside the front cab of a locomotive', 'across the middle of a busy highway', 'Turntables sit in circular pits next to roundhouses so engines can roll straight into repair stalls.', 'Look at the second sentence for the location.'],
+      ['What main problem does a turntable solve for a railroad?', 'turning huge locomotives around and lining them up with yard stalls', 'heating cold boiler water before a run', 'lifting shipping containers off flat cars', 'blowing snow off mountain passes', 'Because long engines cannot make tight U-turns, a rotating bridge points them onto any track needed.', 'Read the first and last sentences together.']
+    ],
+    3, 'rr-pas-04'
   ]
 ];
 
@@ -6179,6 +6412,35 @@ const VOCAB_NEW = [
     'Believing good things can happen next is being optimistic.',
     'What did Rosa believe about the next game?',
     3, 'rd-vc-24', 'vocab'
+  ],
+  // === RAILROAD VOCABULARY (4 items) ===
+  [
+    'The crew backed the engine gently until the steel COUPLER snapped shut and locked the boxcar on. What is a "coupler"?',
+    'the metal hitch that links train cars together', 'a loud brass horn on the roof', 'a painted wooden sign by the road', 'a round window in the cab',
+    'A coupler locks one rail car securely to the next so the engine can pull the whole train.',
+    'Notice the word "couple" (join two things) and what snapped shut to lock the boxcar on.',
+    1, 'rr-vc-01', 'rail_vocab'
+  ],
+  [
+    'Our slow freight pulled onto a short SIDING so the fast passenger train could zip past on the main track. What is a "siding"?',
+    'a side track where a train can pull off the main line', 'the steel roof over a boxcar', 'a steep cliff beside a tunnel', 'the painted stripe on a locomotive',
+    'A siding branches off the main line so one train can wait safely while another train passes.',
+    'The sentence says the slow train pulled off the main track so another could pass.',
+    2, 'rr-vc-02', 'rail_vocab'
+  ],
+  [
+    'Workers packed crushed stone called BALLAST around the wooden ties to keep the rails steady and let rainwater drain away. What is "ballast"?',
+    'crushed rock packed under and around railroad tracks', 'hot steam rushing out of a boiler', 'heavy grease painted on train axles', 'tall wooden poles beside a station',
+    'Track ballast is angular crushed stone that holds ties in place and drains water cleanly.',
+    'Look right before the word "ballast" in the sentence for a built-in clue.',
+    2, 'rr-vc-03', 'rail_vocab'
+  ],
+  [
+    'After the long mountain run, the steam locomotive rolled into the ROUNDHOUSE for oil, coal, and repairs. What is a "roundhouse"?',
+    'a curved building with stalls where engines are parked and repaired', 'a round passenger ticket booth', 'a circular water tower beside a farm', 'a wooden bridge shaped like an arch',
+    'A roundhouse curves around a turntable so engines can roll straight into service stalls.',
+    'Use the clues: the locomotive rolled inside for oil, coal, and repairs.',
+    3, 'rr-vc-04', 'rail_vocab'
   ]
 ];
 
@@ -6360,6 +6622,21 @@ const GRAMMAR_NEW = [
     'When you join two complete sentences with "and," "but," or "so," put the comma right BEFORE the joining word.',
     'Check where the comma sits next to the word "but."',
     3, 'rd-gr-16', 'punctuation'
+  ],
+  // === RAILROAD COMPOUND WORDS (2 items) ===
+  [
+    'Which railroad word is a COMPOUND WORD made from two smaller words joined together?',
+    'turntable', 'caboose', 'depot', 'tender',
+    '"Turntable" joins the two words "turn" and "table." Caboose, depot, and tender are not made of two smaller words.',
+    'Try splitting each word into two real smaller words.',
+    1, 'rr-gr-01', 'compound'
+  ],
+  [
+    'Three of these railroad words are compound words, and one is NOT. Which word is NOT a compound word?',
+    'caboose', 'boxcar', 'headlight', 'roundhouse',
+    'Box + car, head + light, and round + house are compound words. "Caboose" is a single word.',
+    'Check which word CANNOT be split into two smaller words.',
+    2, 'rr-gr-02', 'compound'
   ]
 ];
 
@@ -7076,7 +7353,12 @@ const MORPH_ANALOGY=[
   ['Seed is to oak tree as caterpillar is to ___.','butterfly','leaf','cocoon','ant','A seed grows into an oak tree, and a caterpillar transforms into a butterfly.','Think: early stage -> adult stage.',3,'tr-ma-33'],
   ['Bridge is to river as tunnel is to ___.','mountain','road','train','boat','A bridge carries a track over a river; a tunnel carries a track through a mountain.','How does each structure cross an obstacle?',3,'tr-ma-34'],
   ['Which word has BOTH a prefix and a suffix?','unhelpful','helpful','unhappy','helper','"Unhelpful" has the prefix "un-" (not), the root "help", and the suffix "-ful" (full of).','Look for parts added to BOTH the start and the end.',3,'tr-ma-35'],
-  ['Which word means "able to be read"?','readable','reader','reread','misread','The suffix "-able" means "able to be", so readable means easy or able to be read.','Look at the suffix meaning "able to be".',3,'tr-ma-36']
+  ['Which word means "able to be read"?','readable','reader','reread','misread','The suffix "-able" means "able to be", so readable means easy or able to be read.','Look at the suffix meaning "able to be".',3,'tr-ma-36'],
+  // === RAILROAD GREEK & LATIN ROOTS (4 items) ===
+  ['The Latin roots "loco-" (place) and "mot-" (move) give us LOCOMOTIVE. What is a locomotive?','an engine that moves itself and pulls train cars from place to place','a station that never moves','a map showing only rivers','a small ticket punched by hand','"Loco-" (place) + "motive" (moving) describes a self-powered engine that moves along rails.','Think of "location" (place) and "motion" (moving).',2,'rr-rt-01'],
+  ['The Latin root "trans-" means across and "port-" means carry. What does TRANSPORT mean?','to carry people or goods from one place to another','to stop a train at a red signal','to paint numbers on a boxcar','to lock a freight yard gate','"Trans-" (across) + "port" (carry) means carrying people or cargo across a distance.','Think of "portable" (easy to carry).',2,'rr-rt-02'],
+  ['The Greek roots "tele-" (far) and "graph" (write) name the TELEGRAPH used at early train depots. What did it do?','sent coded messages over wires across long distances','measured how much coal a boiler burned','lifted heavy logs onto flat cars','counted the wheels on a passing train','"Tele-" (far) + "graph" (write) let stations send messages fast down wires beside the tracks.','Compare with "telephone" (far sound) and "telescope" (far seeing).',2,'rr-rt-03'],
+  ['The prefix "trans-" means across. What does a TRANSCONTINENTAL railroad do?','crosses all the way across a whole continent','runs only inside one small town','travels only underground through tunnels','carries only wooden bridges','"Trans-" (across) + "continental" (continent) describes a rail line stretching coast to coast.','Break the word into trans + continental.',3,'rr-rt-04']
 ];
 
 const SCI_NEW=[
@@ -7118,7 +7400,18 @@ const SCI_NEW=[
   ['If all the frogs disappeared from a pond, what would MOST LIKELY happen to the mosquitoes they eat?','the mosquito population would increase','mosquitoes would turn into fish','all pond water would dry up','mosquitoes would disappear too','Removing a predator (frogs) lets its prey (mosquitoes) multiply much faster.','Who was eating the mosquitoes?',3,'tr-sc-33'],
   ['Which gas do humans breathe IN to survive, and which gas do plants release during photosynthesis?','oxygen','helium','iron','steam','Plants release oxygen as they make food, and humans and animals breathe oxygen in!','What gas do our lungs need from the air?',3,'tr-sc-34'],
   ['You push a full shopping cart and an empty shopping cart with the exact same push. Which one speeds up faster?','the empty cart, because it has less mass','the full cart, because it is heavier','both speed up at the exact same rate','neither moves','Newton’s Second Law: the same force accelerates a lighter mass much faster than a heavy mass!','Which is easier to push fast: empty or full?',3,'tr-sc-35'],
-  ['Why do stars appear to move across the night sky from east to west?','Earth rotates from west to east','stars fly around Earth every hour','winds push the stars','the Moon drags them','Just like the Sun, stars seem to drift westward because Earth is spinning eastward underneath us!','Remember which way Earth rotates.',3,'tr-sc-36']
+  ['Why do stars appear to move across the night sky from east to west?','Earth rotates from west to east','stars fly around Earth every hour','winds push the stars','the Moon drags them','Just like the Sun, stars seem to drift westward because Earth is spinning eastward underneath us!','Remember which way Earth rotates.',3,'tr-sc-36'],
+  // === RAILROAD SCIENCE (10 items across Levels 1-3) ===
+  ['At sea level, water boils into steam at 212°F (100°C). Compared to liquid water, steam takes up...','far more space, creating pressure to push pistons','less space than the water did','the exact same space as ice','zero space inside a boiler','Turning liquid water into steam expands it enormously, building the pressure that drives a steam locomotive.','Think about steam puffing out of a hot kettle lid.',1,'rr-sc-01'],
+  ['When rain or ice makes steel rails slippery, why does a locomotive drop dry sand right ahead of its wheels?','to increase friction so the wheels grip the rails','to cool down the steel track','to make the wheels slide faster','to wash mud off the wooden ties','Gritty sand adds friction between smooth steel wheels and wet steel rails so heavy trains can climb hills without slipping.','Does sand make a surface more slippery or grippier?',1,'rr-sc-02'],
+  ['When a loaded freight train climbs a steep mountain grade, which force pulls backward against the engine?','gravity','magnetism','sound waves','sunlight','Gravity always pulls toward the center of Earth, so climbing uphill takes extra pulling force from the locomotive.','Think of riding a bike uphill. What pulls you back down?',1,'rr-sc-03'],
+  ['On a hot summer afternoon, steel railroad rails grow slightly longer. What is this called?','thermal expansion','evaporation','condensation','erosion','When metal heats up, its particles vibrate faster and spread slightly farther apart, causing thermal expansion.','"Therm-" means heat, and "expand" means grow larger.',2,'rr-sc-04'],
+  ['Railroad signal lights wear dark hoods (visors) over their bright lenses. Why are those hoods there?','to shade the lenses from sunlight so engineers can spot red, yellow, or green clearly','to keep the pole heavy in the wind','to hide the light from oncoming trains','to bounce moonlight into the cab','Bright sun shining straight onto a glass lens can wash out the color; a dark hood keeps the signal crisp and easy to read.','Why do you cup your hand above your eyes on a sunny day?',2,'rr-sc-05'],
+  ['As a train rushes toward you blowing its horn, the sound seems higher; as it passes and moves away, the pitch drops lower. Why?','the moving train bunches sound waves closer in front and stretches them out behind','the engineer switches to a smaller horn after passing','steel rails soak up high notes behind the train','wind erases half the horn sound','This is the Doppler effect: closer waves sound higher-pitched, and stretched-out waves sound lower-pitched.','Picture ripples bunching up in front of a moving duck on a pond.',2,'rr-sc-06'],
+  ['Inside a diesel-electric locomotive, the diesel engine spins a generator to make electricity, and axle motors turn the wheels. What energy change happens at the axle motors?','electrical energy changes into motion energy','light energy changes into ice','sound energy changes into fuel','gravity changes into electricity','Electric traction motors take electrical energy from the generator and convert it into spinning mechanical motion.','What goes INTO an electric motor, and what comes OUT?',2,'rr-sc-07'],
+  ['On long downhill grades, diesel and electric trains use dynamic braking by turning their axle motors into generators. What happens to the train’s motion energy?','it turns into electrical energy and heat, slowing the train without wearing out brake shoes','it turns into extra diesel fuel inside the tank','it freezes the rails to glue the wheels in place','it disappears completely from the universe','Energy cannot vanish; dynamic braking converts motion energy into electricity that is safely bled off as heat through roof grids.','Think about converting energy from motion into electricity and heat.',3,'rr-sc-08'],
+  ['Real train air brakes are built to squeeze the wheels automatically if the air hose loses pressure. Why is that clever engineering?','if a hose breaks or cars uncouple, the train stops safely on its own','it makes the engine pull twice as fast','it keeps the whistle louder inside tunnels','it saves paint on the sides of freight cars','A fail-safe air brake system turns a broken air line into an automatic emergency stop instead of a runaway train.','What would happen if a brake hose broke while going downhill?',3,'rr-sc-09'],
+  ['Real train wheels are slightly cone-shaped rather than flat cylinders. How does that shape help around curved tracks?','the outer wheel rides on a wider part of the cone, naturally steering smoothly around the curve','it makes the train bounce higher over bumps','it stops the train from ever going straight','it lifts the wheels above the rails','The outer rail on a curve is slightly longer; the tapered wheel tread lets the outer wheel cover more distance per spin without skidding.','On a curve, does the outside wheel travel farther than the inside wheel?',3,'rr-sc-10']
 ];
 
 const HIST_GEO_NEW=[
@@ -7160,7 +7453,15 @@ const HIST_GEO_NEW=[
   ['Which famous scientist won TWO Nobel Prizes for her pioneering research on radioactivity?','Marie Curie','Thomas Edison','Isaac Newton','Charles Darwin','Marie Curie discovered polonium and radium and was the first person ever to win two Nobel Prizes!','She won Nobel Prizes in both Physics and Chemistry.',3,'tr-hg-33'],
   ['What body of water did the Panama Canal connect in 1914 to save ships thousands of miles?','the Atlantic Ocean and the Pacific Ocean','the Arctic Ocean and the Nile','Lake Superior and the Mediterranean','the Red Sea and Hudson Bay','The Panama Canal cut across Central America so ships did not have to sail all the way around South America!','Think of the two oceans on each side of America.',3,'tr-hg-34'],
   ['Which explorer’s expedition completed the first voyage to sail all the way around the Earth (1519-1522)?','Ferdinand Magellan’s expedition','Neil Armstrong','Lewis and Clark','Marco Polo','Magellan’s fleet proved Earth could be circumnavigated by sea; one ship, Victoria, returned to Spain in 1522.','This proved you can sail around the globe.',3,'tr-hg-35'],
-  ['Why do maps of the round Earth on flat paper always have some distortion near the poles?','you cannot flatten a curved sphere without stretching it','mapmakers forget Antarctica','the poles move every week','oceans change shape daily','Just like peeling an orange and trying to press the peel completely flat, flattening a globe stretches areas near the poles!','Picture trying to flatten an orange peel.',3,'tr-hg-36']
+  ['Why do maps of the round Earth on flat paper always have some distortion near the poles?','you cannot flatten a curved sphere without stretching it','mapmakers forget Antarctica','the poles move every week','oceans change shape daily','Just like peeling an orange and trying to press the peel completely flat, flattening a globe stretches areas near the poles!','Picture trying to flatten an orange peel.',3,'tr-hg-36'],
+  // === RAILROAD HISTORY & GEOGRAPHY (7 items across Levels 1-3) ===
+  ['Almost all North American railroads build track with the rails exactly 4 feet 8.5 inches apart (standard gauge). Why use the same width everywhere?','so cars and engines from any railroad can roll smoothly onto each other’s tracks','because steel only comes in 4-foot pieces','so boxcars can drive on paved roads too','to make trains narrower than horses','Standard track gauge lets freight cars travel coast to coast across many rail lines without unloading cargo at every junction.','What would happen if one railroad had wide tracks and the next had narrow tracks?',1,'rr-hg-01'],
+  ['Long ago, railroad towns kept tall wooden water towers every few miles along the tracks. Why?','steam locomotives needed to refill water often to keep making steam','engineers went swimming between stops','diesel engines ran on rainwater','steel rails had to be watered like grass','Steam engines boiled thousands of gallons of water into steam every hour, so tenders had to refill regularly.','What did a steam engine boil to push its pistons?',1,'rr-hg-02'],
+  ['Tall grain elevators like Harlow Elevator were built right beside railroad tracks so farmers could...','store harvested grain and pour it straight into waiting rail cars','watch airplanes take off over the prairie','build wooden bridges across lakes','keep snow off the barn roof','Grain elevators lifted wheat and corn into tall bins so gravity could load rail cars quickly for shipment to cities.','Why would a farmer want tall grain bins right next to the track?',1,'rr-hg-03'],
+  ['Before 1883, almost every town set its clocks by the local sun, so nearby cities had different times. Why did railroads lead the switch to four standard U.S. time zones?','so trains could share clear, safe timetables from town to town','so the Sun would rise earlier in winter','so pocket watches would stop ticking at night','so every state could invent its own calendar','Standard time zones ended timetable confusion and helped prevent train crashes caused by mismatched town clocks.','Imagine two trains sharing one track when each station’s clock shows a different time!',2,'rr-hg-04'],
+  ['Who did much of the hardest pick-and-shovel, grading, and tunnel-blasting work building America’s first Transcontinental Railroad in the 1860s?','thousands of workers, including many Chinese and Irish immigrants','steam-powered robots from Europe','only two engineers working in Utah','sailors hammering rails from wooden ships','Thousands of hardworking crews, including Chinese workers in the Sierra Nevada mountains and Irish workers across the plains, built the line by hand.','Think about how massive hand-built rail projects were in the 1860s.',2,'rr-hg-05'],
+  ['Why do many real railroad routes follow curving river valleys through hilly country instead of going straight over steep ridges?','river valleys offer gentler slopes that heavy trains can climb more easily','trains need river water to float','bridges cannot cross flat plains','engineers prefer drawing longer maps','Steel wheels on steel rails need gentle grades, and rivers naturally carve smooth, gradual paths through hills.','Is it easier for a heavy train to climb a gentle river valley or a steep cliff?',2,'rr-hg-06'],
+  ['Heavy freight trains struggle on slopes steeper than about 2 or 3 percent. How do railroad builders cross steep mountain ranges safely?','by blasting tunnels, winding along gradual grades, or building loops to climb slowly','by pulling trains straight up cliffs with ropes','by building freight cars out of thin paper','by waiting for mountains to flatten out','Engineers trade extra track length or tunnels for gentle grades so locomotives keep their grip and brakes stay safe going down.','How do mountain roads and rail lines climb high without getting too steep?',3,'rr-hg-07']
 ];
 
 // New Research-Backed Procedural Generators:
@@ -7247,11 +7548,11 @@ const QK_TRAD={
     }
     // Level 3: Growing-difference pattern or double+1 rule!
     if(Math.random()<.5){
-      const s0=ri(2,6), seq=[s0,s0+2,s0+5,s0+9,s0+14], ans=seq[4];
+      const s0=ri(2,6), seq=[s0,s0+2,s0+5,s0+9,s0+14], ans=seq[4], fib=seq[2]+seq[3];
       return {
         q:'Watch how the jump grows!   '+seq.slice(0,4).join(', ')+',  ?',
         a:String(ans),
-        choices:uq(ans,[seq[3]+4,seq[3]+6,seq[3]+3,ans+2]),
+        choices:uq(ans,[seq[3]+4,seq[3]+6,seq[3]+3,ans+2,ans-2,ans+3].filter(c=>c!==fib)),
         hint:'Look at the jumps between numbers: +2, +3, +4 ... what comes next?',
         hint2:'The jump grows by 1 each step, so the next jump is +5: '+seq[3]+' + 5!',
         why:'The jumps are +2, +3, +4, +5! Adding 5 to '+seq[3]+' gives '+ans+'.',
@@ -7363,7 +7664,14 @@ const QK_TRAD={
       ['All mammals breathe air. A whale is a mammal. What must a whale do?','breathe air','live on dry land','lay hard eggs','grow feathers','Because whales are mammals, they must come to the surface to breathe air!',1,'tr-syl-3'],
       ['No reptiles have feathers. A cobra is a reptile. Can a cobra have feathers?','No, it cannot','Yes, in winter','Only baby cobras','Maybe','Since NO reptiles have feathers and a cobra is a reptile, a cobra cannot have feathers.',2,'tr-syl-4'],
       ['Three boxes hold logs, coal, or grain (one each). Box A is NOT coal. Box B is grain. What is in Box A?','logs','coal','grain','empty','Box B has grain, leaving logs and coal for A and C. Since Box A is not coal, Box A must be logs!',2,'tr-syl-5'],
-      ['Three friends wear red, blue, or green hats. Sam does not wear red or blue. Maya does not wear red. Who wears the RED hat?','the third friend','Sam','Maya','nobody','Sam must wear green (not red or blue). Maya wears blue (not red or green). So the third friend wears red!',3,'tr-syl-6']
+      ['Three friends wear red, blue, or green hats. Sam does not wear red or blue. Maya does not wear red. Who wears the RED hat?','the third friend','Sam','Maya','nobody','Sam must wear green (not red or blue). Maya wears blue (not red or green). So the third friend wears red!',3,'tr-syl-6'],
+      // === RAILROAD DEDUCTION PUZZLES (6 items across Levels 1-3) ===
+      ['Sky Dart Bullet runs on overhead electricity, not steam. Titan 8884 is a steam engine. Which engine boils water in a boiler?','Titan 8884','Sky Dart Bullet','Both engines','Neither engine','Only steam engines boil water to make steam. Sky Dart Bullet uses electric motors from an overhead wire.',1,'rr-syl-01'],
+      ['Timber Ridge No. 5 is slower than Sunrise Streamliner. Sunrise Streamliner is slower than Sky Dart Bullet. Which engine is the FASTEST?','Sky Dart Bullet','Sunrise Streamliner','Timber Ridge No. 5','Cannot tell','Order from slowest to fastest: Timber Ridge No. 5, Sunrise Streamliner, Sky Dart Bullet.',1,'rr-syl-02'],
+      ['Titan 8884, Silver Canyon, and Yard Switcher 1503 sit on Tracks 1, 2, and 3. Silver Canyon is on Track 2. Titan 8884 is NOT on Track 1. Which engine is on Track 1?','Yard Switcher 1503','Titan 8884','Silver Canyon','Track 1 is empty','Silver Canyon takes Track 2, and Titan 8884 must take Track 3, leaving Track 1 for Yard Switcher 1503!',2,'rr-syl-03'],
+      ['Every six-axle locomotive in the yard has 12 wheels. Summit Pacific 8578 is a six-axle locomotive. What MUST be true?','Summit Pacific 8578 has 12 wheels','Summit Pacific 8578 has 6 wheels','Every engine in the yard has 12 wheels','Summit Pacific 8578 is a steam engine','Since Summit Pacific 8578 belongs to the six-axle group, it must have 12 wheels (2 wheels per axle).',2,'rr-syl-04'],
+      ['Three trains carry lumber, grain, or coal (one each): Northern Star 4271, Timber Ridge No. 5, and Silver Canyon. Timber Ridge No. 5 carries lumber. Silver Canyon does NOT carry grain. What does Northern Star 4271 carry?','grain','coal','lumber','empty cars','Timber Ridge has lumber. Since Silver Canyon does not have grain, Silver Canyon must have coal, leaving grain for Northern Star 4271!',3,'rr-syl-05'],
+      ['A train leaves Cedar Mill and stops at Harlow Elevator before Eagle Pass, and stops at Stony Creek before Harlow Elevator. Which of those three stops comes FIRST after Cedar Mill?','Stony Creek','Harlow Elevator','Eagle Pass','Cannot tell','The order is Stony Creek, then Harlow Elevator, then Eagle Pass, so Stony Creek comes first!',3,'rr-syl-06']
     ];
     const pool=sylls.filter(s=>s[6]<=diff);
     const s=pick(pool.length?pool:sylls);
@@ -8373,6 +8681,306 @@ function loop(now){ requestAnimationFrame(loop); if(glLost){ last=now; return; }
   catch(e){ if(++loopErr===1){ try{ console.error('frame skipped:',e&&e.stack||e); }catch(_){} } if(loopErr===150){ try{ saveGame(); }catch(_){} glNote('Something went wrong with the picture. Your game is saved.',true); } }
   PERF.work+=(performance.now()-w0-PERF.work)*.05; }
 window.__game={SIGNALS,WHIS,H,syncPad,RAIL_FACTS,get glLost(){return glLost},get loopErr(){return loopErr},MT,PERF,renderer,BR,terrainH,LIM,get LIMIT_S(){return LIMIT_S},limitTick,audio:()=>A&&{state:AC.state,keys:Object.keys(A).length,clack:A.clackBuf.duration,joint:A.joint},G,ST,cam,input,L,P,LOCOS,caboose,cars,ensureLoco,addXP,setView,makeQ,QK,openQuiz,step,saveGame,applyLook,steam,answer,SKY,setSky,CROSSINGS,TUNNEL,AI_TRAIN,WILDLIFE,craneRig,launchFireworks,KID_FX,openTrainPick,closeTrainPick,cycleLoco,IXL,frame,framePass};
+/* ====================== LEARN: engine blueprints and the engineer's logbook ======================
+   Everything for the two screens is in this one block. It joins the rest of the game by wrapping six existing functions near the bottom
+   (resetP, loadP, snapshot, qOutcome, renderTrainPick, animDone), so the code above is untouched.
+
+   BLUEPRINT. The drawing is made from the real 3D model, so it always matches the engine on the track: the model is copied, drawn once from the side with a
+   flat (orthographic) camera into an offscreen picture on the game's own renderer, and turned into line art by looking for places where the surface direction or
+   depth changes. The picture is then released. Callouts and dimension lines are placed from model data: the bounding box, the LOCOS rows (axles, stack, fp) and
+   the outline of the drawing itself. */
+const BP_FT=3.28084, BP_SQ=5/BP_FT;   // feet in a metre, and the side of one grid square (5 ft) in metres
+/* One row per LOCOS row, in the same order. k picks the parts list and the how-it-works text. g cuts that engine's axle list into groups from front to back:
+   l leading wheels, d driving wheels, t trailing wheels, T tender, k a truck, w plain wheels. R is the driving wheel radius in metres, as built. code is the wheel plan label. */
+const BPS=[
+ {k:'hood',g:'3k3k',code:'C-C',era:'Modern road freight'},
+ {k:'steam',g:'2l4d4d2t7T',R:.864,era:'1940s heavy mountain freight'},
+ {k:'pump',g:'2w',era:'1800s track crew car'},
+ {k:'cabunit',g:'3k3k',code:'C-C',era:'1950s streamlined passenger'},
+ {k:'zombie',g:'3k3k',era:'Make-believe spooky freight'},
+ {k:'unicorn',g:'3k3k',era:'Make-believe fantasy express'},
+ {k:'cabunit',g:'3k3k',code:'C-C',era:'Streamlined supply diesel'},
+ {k:'rex',g:'3k3k',era:'Make-believe dino express'},
+ {k:'sunbeam',g:'1d1t2T',R:1.2,era:'1829 pioneer steam'},
+ {k:'steam',g:'2l4d4d1t3T',R:.82,era:'1940s articulated freight'},
+ {k:'steam',g:'2l2d4T',R:.9,era:'1850s frontier steam'},
+ {k:'kettle',g:'2w',era:'1830 vertical-boiler steam'},
+ {k:'shark',g:'3k3k',era:'Make-believe ocean express'},
+ {k:'rocket',g:'3k3k',era:'Make-believe space express'},
+ {k:'dragon',g:'3k3k',era:'Make-believe dragon express'},
+ {k:'hood',g:'3k3k',code:'C-C',era:'Modern heavy freight'},
+ {k:'shay',g:'2k2k',code:'Shay 2-truck',era:'Mountain logging steam'},
+ {k:'electric',g:'2k2k',code:'B-B',era:'High-speed electric passenger'},
+ {k:'plow',g:'3k3k',code:'C-C',era:'Winter snow-clearing unit'},
+ {k:'steam',g:'2l4d2t3T',R:1.016,era:'1940s streamlined passenger steam'},
+ {k:'hood',g:'2k2k',code:'B-B',era:'Rail yard switching'},
+ {k:'truck',g:'1w1w',era:'Make-believe rail monster truck'},
+ {k:'ship',g:'3k3k',era:'Make-believe rail pirate ship'}];
+const BP_KIND={hood:'Diesel-electric',cabunit:'Diesel-electric',plow:'Diesel rotary plow',steam:'Steam engine',sunbeam:'Steam engine',kettle:'Steam engine',shay:'Geared steam',electric:'Electric train',pump:'People power'};
+const BP_HOW={
+ steam:'A fire in the firebox heats the water in the boiler until it turns to steam. The steam pushes pistons back and forth inside the cylinders. Rods join the pistons to the driving wheels and turn them.',
+ sunbeam:'The boiler is full of thin tubes. Hot gas from the fire flows through the tubes and heats the water around them quickly. Used steam shoots up the chimney and pulls fresh air through the fire, so the harder the engine works, the hotter the fire burns.',
+ kettle:'This boiler stands upright, like a big kettle. The fire burns at the bottom and the steam gathers at the top. The steam pushes a piston up and down, and gears pass that motion to the wheels.',
+ shay:'Steam pushes three pistons up and down. The pistons spin a long shaft along the side of the engine. Gears on the shaft turn every wheel, so the engine is slow but very strong, which is what steep logging track needs.',
+ diesel:'A big diesel engine under the hood spins a generator, and the generator makes electricity. The electricity runs motors on the axles, and the motors turn the wheels. So a diesel engine carries its own power plant.',
+ plow:'The big wheel at the front spins, and its blades cut into the snow. The spinning wheel throws the snow out of the top and far off to the side of the track. Most real rotary plows have no drive wheels of their own and are pushed by engines behind them.',
+ electric:'The pantograph on the roof slides along a wire above the track and picks up electricity. The electricity runs motors that turn the wheels. No fuel burns on the train, so it makes no smoke.',
+ pump:'Two people push the handle down and pull it up, like a seesaw. A rod and a crank change that up and down motion into round and round motion. Gears carry the turning to the wheels.',
+ fun:'This engine is make-believe. Under the costume it works like a diesel-electric locomotive: a diesel engine spins a generator to make electricity, and electric motors on the axles turn the wheels.'};
+const BP_FACTS={
+ steam:['Big steam boilers ran at up to 300 pounds of pressure on every square inch.',
+        'Steam locomotives carry both fuel and thousands of gallons of water in the tender behind the cab.',
+        'Tall driving wheels give higher speed, while smaller driving wheels give stronger pulling power on hills.'],
+ sunbeam:['Multi-tube boilers boiled water far faster than earlier single-tube engines.',
+          'Early crews stood in the open air on the footplate with no roof over their heads.'],
+ kettle:['Vertical boilers fit on a tiny four-wheel frame so early builders could test steam on tight curves.',
+         'In 1830, early American steam engines ran at about 18 mph, faster than any horse-drawn coach.'],
+ shay:['Shay boilers sit slightly off-center to balance the heavy vertical cylinders mounted on the right side.',
+       'Geared locomotives can climb steep mountain grades where regular rod engines would spin their wheels.'],
+ diesel:['On long downhill grades, axle motors switch into generators (dynamic braking) to slow the train without wearing out brake shoes.',
+         'Locomotives drop dry sand right ahead of the wheels when rails are wet or icy so the steel tires grip better.',
+         'Multiple diesel units can be wired together so one engineer controls two or three locomotives from the lead cab.'],
+ plow:['A rotary plow wheel can toss packed snowdrifts more than 50 feet clear of the right-of-way.',
+       'Snow-fighting crews kept mountain passes open all winter so freight and mail could get through.'],
+ electric:['High-speed electric trains get power from overhead wires so they do not have to haul heavy fuel tanks.',
+           'A long, sculpted nose cuts through air resistance and softens the pressure wave when entering tunnels.'],
+ pump:['Track inspection crews used handcars to haul tools, spikes, and spare bolts out to remote bridges.',
+       'Even a light handcar uses flanged steel wheels so it stays guided on standard-gauge rails.'],
+ fun:['Every train in this yard rolls on standard-gauge track, 4 feet 8.5 inches between the steel rails.',
+      'Even wild make-believe engines rely on swiveling trucks underneath to steer smoothly around curves.']};
+const bpMean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+function bpSpeedMph(i){ const l=LOCOS[i]||LOCOS[1], e=P.sel.eng|0;
+  const v=i===2?11:l.vmaxBase!==undefined?l.vmaxBase+e*(l.vmaxStep||1):[27.5,29.9,32.3,35.8,40.3][e]+(l.kind==='steam'?2:0)+(l.vmaxBonus||0);
+  return Math.round(v*2.23694); }
+/* The parts for one engine. Each is [name, what it does, [x, y] in model metres]. C holds the model data: B box, gs axle groups, cab, stk, top/front/rear points off the drawing, R. */
+function bpParts(k,C){ const B=C.B, gs=C.gs, cab=C.cab, stk=C.stk, len=B.max.x-B.min.x, by=r=>B.max.y*r, grp=(r,n)=>gs.filter(g=>g.r===r)[n||0], tr=grp('k',0), tr2=grp('k',1), mid=tr&&tr2?(bpMean(tr.x)+bpMean(tr2.x))/2:0;
+  const face=r=>[C.fx(by(r))-.25,by(r)], back=r=>[C.rx(by(r))+.25,by(r)], roof=x=>[x,C.ty(x)-.12];   // points on the front, the back and the top of the outline
+  const CAB=['Cab','The engineer sits here and works the controls.',cab], TRK=tr&&['Trucks','Frames that hold the wheels and axles. They swivel so the engine can go around curves.',[bpMean(tr.x),.55]],
+    MOT=tr&&['Bogies & motors','Each bogie holds wheels, axles and the electric traction motors that turn them.',[bpMean(tr.x),.55]], TANK=['Fuel tank','Holds the diesel fuel. It hangs under the frame between the trucks.',[mid,.75]];
+  if(k==='steam'){ const d=grp('d',0), l=grp('l',0), t=grp('T',0), R=C.R||.8, ya=2*R+.8, dx=stk[0]-cab[0];   // ya: about the height of the middle of the boiler
+    const out=[['Smokebox and stack','Smoke and used steam gather in the smokebox and shoot up the stack.',[stk[0],ya+.2]],
+      ['Steam dome','Collects dry steam at the top of the boiler before sending it to the cylinders.',roof(cab[0]+dx*.62)],
+      ['Boiler','A long tank of water. Hot gas from the fire flows through tubes inside it and boils the water into steam.',[cab[0]+dx*.44,ya+.25]],
+      ['Firebox','The fire burns here. Its heat is what boils the water.',[cab[0]+dx*.17,ya-.2]],['Cab','The engineer and the fireman ride here and work the controls.',cab],
+      ['Cylinders','Steam pushes a piston back and forth inside each one.',[l?bpMean(l.x):d.x[0]+1.7,R]],['Driving wheels','The big wheels. Rods from the pistons turn them, and they push the engine along.',[bpMean(d.x),R]]];
+    if(t) out.push(['Tender','Carries the fuel and the water for the trip.',[bpMean(t.x),2.2]]); return out; }
+  if(k==='sunbeam'){ const d=grp('d',0), t=grp('T',0), R=C.R||1.2, dx=stk[0]-cab[0];
+    return [['Chimney','Smoke and used steam rush up this tall pipe.',[stk[0],stk[1]-1.6]],['Boiler','A barrel of water with hot tubes running through it.',[cab[0]+dx*.77,2*R+.5]],['Firebox','The fire burns in a box at the back of the boiler.',[cab[0]+dx*.27,2*R-.1]],
+      ['Footplate','The crew stands here in the open. This engine has no cab.',[cab[0],1.45]],['Cylinders','Steam pushes a piston back and forth inside each one. On this old engine they sit at a slant.',[cab[0]+dx*.48,2*R+.2]],
+      ['Driving wheels','Two big wheels at the front. Rods from the pistons turn them.',[bpMean(d.x),R]],t&&['Tender','A little wagon with the fuel and a barrel of water.',[bpMean(t.x),1.5]]]; }
+  if(k==='hood'){ const fwd=cab[0]>0, end=fwd?B.min.x:B.max.x, s=fwd?1:-1;
+    return [CAB,['Engine hood','The big diesel engine is under this long hood. Railroaders call it the prime mover.',[stk[0],stk[1]-1.4]],['Exhaust stack','Hot exhaust from the diesel engine leaves here.',stk],
+      ['Dynamic brake & fans','Roof fans cool the engine and bleed off heat when the traction motors brake downhill.',roof(end+s*len*.13)],TRK,TANK]; }
+  if(k==='cabunit') return [['Nose','A rounded nose in front of the cab. It helps protect the crew.',face(.5)],CAB,['Engine room','The diesel engine and the generator are inside the body, behind the cab.',[stk[0],by(.55)]],['Exhaust stack','Hot exhaust from the diesel engine leaves here.',stk],TRK,TANK];
+  if(k==='plow') return [['Rotary wheel','A spinning wheel of blades. It cuts into the snow and throws it clear of the track.',face(.45)],CAB,['Engine hood','The engine that spins the big wheel is under this hood.',[stk[0],stk[1]-1.4]],TRK,['Frame','A heavy steel frame. The weight keeps the plow on the rails as it bites into deep snow.',[mid,1.25]]];
+  if(k==='electric') return [['Nose cone','The long nose slices through the air, so the train can go fast and stay quiet.',C.front],CAB,['Pantograph','A folding arm on the roof. It presses up against the overhead wire and brings electricity in.',C.top],MOT,['Smooth body','The sides and roof are smooth so air slides past.',[mid,by(.6)]]];
+  /* the next two use spots copied from their builders, buildPumpCar and mkThumbLoco */
+  if(k==='pump') return [['Pump handle','The crew pushes it down and pulls it up. It is a lever, like a seesaw.',[.55,1.72]],['Deck','A flat wooden deck for the crew to stand on.',[B.min.x+len*.1,.62]],['Crank and gears','They change the up and down pumping into turning.',[0,.33]],['Wheels','Four small steel wheels. A rim on the inside edge of each one keeps it on the rail.',[gs[0].x[0],.28]]];
+  if(k==='kettle') return [['Chimney','Smoke from the fire goes up and out here.',stk],['Upright boiler','A boiler that stands on its end. The fire is at the bottom.',[stk[0],2.45]],['Rocking beam','It rocks up and down as the piston moves.',[1.2,2.9]],['Blower','A fan that blows air into the fire to make it burn hotter.',[1.75,1.8]],
+    ['Water barrel','Holds the water for the boiler.',[-1.75,1.8]],['Wheels','Only four wheels. Gears turn them.',[gs[0].x[0],.5]]];
+  if(k==='shay') return [['Smokestack','Smoke and used steam leave here.',stk],['Boiler','It sits a little to the left side so the heavy cylinders on the right side balance it.',[(stk[0]+cab[0])/2+.9,by(.56)]],CAB,['Cylinders','Three cylinders stand upright on the right side, just ahead of the cab.',[cab[0]+2.65,2.5]],['Drive shaft','A spinning shaft along the side. Gears on it turn every axle.',[mid+.4,.85]],['Trucks','Both trucks are powered, so all eight wheels pull.',[bpMean(tr.x),.42]]];
+  /* the make-believe engines: a few fun parts, and the real running gear underneath */
+  const RUN=tr&&['Trucks','Real train trucks under the costume. They hold the wheels, the axles and the motors.',[bpMean(tr2.x),.55]];
+  if(k==='zombie') return [['Cow catcher','A slanted frame on the front. It pushes things off the track.',C.front],CAB,['Smokestack','Green smoke puffs out here.',stk],RUN,TANK];
+  if(k==='unicorn') return [['Unicorn head','A unicorn head with a golden horn leads the way.',C.top],CAB,['Tail','A rainbow tail streams out behind.',C.rear],RUN,TANK];
+  if(k==='rex') return [['Jaws','They snap open and shut as the engine runs.',face(.72)],['Saddle','The driver rides up here on the T. rex’s back.',C.drv],['Tail','A long tail swings behind and helps balance the heavy head.',back(.6)],['Legs','They run in step as the engine rolls.',[mid+1.5,1.6]],RUN];
+  if(k==='shark') return [['Toothy grin','Rows of teeth across the nose.',face(.42)],['Back fin','A tall fin on the roof.',C.top],CAB,['Tail','A shark swims by swinging its tail from side to side.',back(.6)],RUN];
+  if(k==='rocket') return [['Nose cone','A pointed nose cuts through the air.',C.front],CAB,['Rocket nozzles','A real rocket shoots hot gas out the back, and that pushes it forward.',C.rear],RUN,TANK];
+  if(k==='dragon') return [['Dragon head','A horned head. It breathes fire for smoke.',C.front],['Wings and spikes','Wings and a row of spikes along the back.',roof(mid+1)],CAB,['Tail','A long tail that curls up at the tip.',C.top],RUN];
+  if(k==='truck') return [['Bumper','A wide chrome bumper with the headlights above it.',face(.42)],CAB,['Exhaust stacks','Two tall chrome pipes behind the cab.',[stk[0],stk[1]-1]],['Springs','Big coil springs let the body bounce over bumps.',[gs[0].x[0]+.2,1.72]],['Giant tires','Knobby tires taller than a second grader, made to ride the rails.',[gs[1].x[0],1.08]]];
+  if(k==='ship') return [['Mast','A tall pole that holds up the sail.',[stk[0],stk[1]-.9]],['Sail','On a real ship the wind pushes on the sail to move the ship.',[1.05,6.2]],['Bowsprit','A long pole that sticks out from the front of a ship.',C.front],['Captain’s deck','The driver stands on the high deck at the back, like a ship’s captain.',[cab[0],cab[1]-1.1]],['Cannons','Four on each side. They puff smoke when you blow the horn.',[.5,2.55]],RUN];
+  return [CAB]; }
+/* copy the model (and its tender) into a scene of its own, facing right, with lights, glows, shadows and hidden pieces taken out */
+function bpBuild(i){ const l=ensureLoco(i), sc=new T.Scene();
+  const add=(src,dx)=>{ const c=cloneQuiet(src), kill=[]; c.position.set(dx,0,0); c.rotation.set(0,0,0); c.visible=true;
+    c.traverse(o=>{ if(o!==c&&(!o.visible||o.isSprite||o.isPoints||o.isLine||o.isLight||(o.isMesh&&(o.renderOrder!==0||!o.material||o.material.depthWrite===false)))) kill.push(o); });
+    for(const o of kill) if(o.parent) o.parent.remove(o); sc.add(c); };
+  add(l.grp,0); const tg=i===1?steam.tender:l.tender&&l.tender.grp; if(tg) add(tg,-(i===1?20.65:l.tender.off));
+  sc.updateMatrixWorld(true); const M={sc,B:new T.Box3().setFromObject(sc)};
+  /* that box is loose wherever a part is tilted, so take a small first picture and pull the box in to what is really drawn */
+  try{ const S=bpShoot(M,10,true); if(S){ M.B.min.x=S.rear[0]; M.B.max.x=S.front[0]; M.B.max.y=S.top[1]; } }catch(_){} return M; }
+/* draw the copy once from the side and trace its edges. ppm is picture pixels per metre. Returns the line art and where its top, front and rear points are. */
+function bpShoot(M,ppm,quick){ if(glLost) return null; const B=M.B, x0=B.min.x-.35, x1=B.max.x+.35, y0=Math.min(B.min.y,0)-.2, y1=B.max.y+.35; ppm=Math.min(ppm,2048/(x1-x0),2048/(y1-y0));
+  const W=Math.max(8,Math.round((x1-x0)*ppm)), Hh=Math.max(8,Math.round((y1-y0)*ppm)), cam=new T.OrthographicCamera(x0,x1,y1,y0,.1,B.max.z-B.min.z+2); cam.position.set(0,0,B.max.z+1); cam.updateMatrixWorld(true);
+  const rt=new T.WebGLRenderTarget(W,Hh), mN=new T.MeshNormalMaterial({side:T.DoubleSide}), mD=new T.MeshDepthMaterial({side:T.DoubleSide}), bN=new Uint8Array(W*Hh*4), bD=new Uint8Array(W*Hh*4);
+  const keep=renderer.getRenderTarget(), col=renderer.getClearColor(new T.Color()), al=renderer.getClearAlpha(), ac=renderer.autoClear;
+  try{ renderer.setRenderTarget(rt); renderer.setClearColor(0x000000,0); renderer.autoClear=true;
+    M.sc.overrideMaterial=mN; renderer.render(M.sc,cam); renderer.readRenderTargetPixels(rt,0,0,W,Hh,bN);
+    if(!quick){ M.sc.overrideMaterial=mD; renderer.render(M.sc,cam); renderer.readRenderTargetPixels(rt,0,0,W,Hh,bD); }
+  } finally { renderer.setRenderTarget(keep); renderer.setClearColor(col,al); renderer.autoClear=ac; rt.dispose(); mN.dispose(); mD.dispose(); M.sc.overrideMaterial=null; }
+  const img=document.createElement('canvas'); img.width=W; img.height=Hh; const cx=img.getContext('2d'), id=cx.createImageData(W,Hh), o=id.data; let topY=-1, topX=0, fX=-1, rX=W;
+  for(let y=0;y<Hh;y++) for(let x=0;x<W;x++){ const p=(y*W+x)*4, a=bN[p+3]>127; let e=false;
+      for(let n=0;n<2&&!e;n++){ const xn=x+(n?0:1), yn=y+(n?1:0), q=(yn*W+xn)*4, an=xn<W&&yn<Hh&&bN[q+3]>127;
+        if(a!==an) e=true; else if(a) e=Math.abs(bN[p]-bN[q])+Math.abs(bN[p+1]-bN[q+1])+Math.abs(bN[p+2]-bN[q+2])>70||Math.abs(bD[p]-bD[q])>9; }
+      if(a){ if(y>topY){ topY=y; topX=x; } if(x>fX) fX=x; if(x<rX) rX=x; }
+      const w=((Hh-1-y)*W+x)*4; if(e){ o[w]=232; o[w+1]=242; o[w+2]=255; o[w+3]=255; } else if(a){ o[w]=150; o[w+1]=190; o[w+2]=240; o[w+3]=36; } }
+  cx.putImageData(id,0,0);
+  const run=(fixed,isRow)=>{ let s=0,n=0; for(let t=0;t<(isRow?W:Hh);t++){ const p=isRow?(fixed*W+t)*4:(t*W+fixed)*4; if(bN[p+3]>127){ s+=t; n++; } } return n?s/n:0; }, wx=x=>x0+x/ppm, wy=y=>y0+y/ppm;
+  if(quick) return topY<0?null:{top:[0,wy(topY+1)],front:[wx(fX+1)],rear:[wx(rX)]};
+  const hit=(x,y)=>x>=0&&x<W&&y>=0&&y<Hh&&bN[(y*W+x)*4+3]>127, px=x=>Math.round((x-x0)*ppm), py=y=>Math.round((y-y0)*ppm);
+  const fx=y=>{ const r=py(y); for(let x=W-1;x>=0;x--) if(hit(x,r)) return wx(x); return B.max.x; }, rx=y=>{ const r=py(y); for(let x=0;x<W;x++) if(hit(x,r)) return wx(x); return B.min.x; }, ty=x=>{ const c=px(x); for(let y=Hh-1;y>=0;y--) if(hit(c,y)) return wy(y); return B.max.y; };
+  return {img,x0,x1,y0,y1,fx,rx,ty,top:topY<0?[0,B.max.y]:[wx(run(topY,true)),wy(topY)-.05],front:fX<0?[B.max.x,1]:[wx(fX)-.08,wy(run(Math.max(0,fX-2),false))],rear:rX>=W?[B.min.x,1]:[wx(rX)+.08,wy(run(Math.min(W-1,rX+2),false))]}; }
+const bpWords=n=>['no','two','four','six','eight','ten','twelve','fourteen','sixteen'][n/2]||String(n);
+/* the numbers and words for one engine, from its LOCOS row and its box */
+function bpInfo(i,B){ const sp=BPS[i]||{k:'cabunit',g:'',era:'Railroad engine'}, l=LOCOS[i], ax=(l.axles||[]).map(a=>-a), gs=[]; let at=0;   // an axle listed at -a sits a metres ahead of the middle of the model
+  sp.g.replace(/(\d+)([a-zA-Z])/g,(_,n,r)=>{ gs.push({r,x:ax.slice(at,at+ +n)}); at+=+n; return ''; }); if(at!==ax.length||gs.some(g=>!g.x.length)){ gs.length=0; gs.push({r:'w',x:ax.length?ax:[0]}); }
+  const lenM=Math.max(1,B.max.x-B.min.x), htM=Math.max(1,B.max.y), lenFt=Math.round(lenM*BP_FT), htFt=Math.round(htM*BP_FT);
+  const cnt=r=>2*gs.filter(g=>g.r===r).reduce((s,g)=>s+g.x.length,0), tw=cnt('T'), ew=2*ax.length-tw, st=sp.k==='steam'||sp.k==='sunbeam';
+  const rows=[['Propulsion',BP_KIND[sp.k]||'Make-believe engine'],['Era & role',sp.era||'Railroad engine'],['Top speed',bpSpeedMph(i)+' mph'],
+    ['Length',lenFt+' ft ('+lenM.toFixed(1)+' m)'],['Height',htFt+' ft ('+htM.toFixed(1)+' m)'],['Wheels',tw?ew+' + '+tw+' tender':String(ew)]];
+  if(sp.R) rows.push(['Driving wheels',Math.round(sp.R*2*BP_FT*12)+' in tall']);
+  let why='';
+  if(st){ const d=gs.filter(g=>g.r==='d'), pl=[cnt('l')].concat(d.map(g=>2*g.x.length),[cnt('t')]); rows.push(['Wheel plan',pl.join('-')]);
+    why='Steam engines are named by counting wheels from front to back. '+pl.join('-')+' means '+bpWords(pl[0])+' small leading wheels, '+d.map(g=>bpWords(2*g.x.length)+' driving wheels').join(', then ')+', and '+bpWords(pl[pl.length-1])+' small trailing wheels.'+(tw?' The wheels under the tender are not counted.':''); }
+  else if(sp.code==='C-C'||sp.code==='B-B'){ const n=sp.code==='C-C'?3:2; rows.push(['Wheel plan',sp.code]); why='Diesels and electrics are named with letters. '+sp.code[0]+' is letter number '+n+' of the alphabet, so it means a truck with '+n+' powered axles. '+sp.code+' is two of those trucks: '+2*n+' powered axles and '+4*n+' wheels.'; }
+  else if(sp.k==='shay'){ rows.push(['Wheel plan',sp.code||'Shay 2-truck']); why='Counting leading, driving and trailing wheels does not work for a geared engine like this one. Every wheel on both trucks is a driving wheel.'; }
+  else if(sp.k==='kettle') why='Engines this early were built before anyone had a system for naming them by their wheels.';
+  const fk=BP_FACTS[sp.k]||(sp.k==='hood'||sp.k==='cabunit'?BP_FACTS.diesel:BP_FACTS.fun);
+  return {sp,l,gs,rows,lenTag:lenFt+' ft · '+lenM.toFixed(1)+' m',htTag:htFt+' ft · '+htM.toFixed(1)+' m',why,how:BP_HOW[sp.k]||BP_HOW[sp.k==='hood'||sp.k==='cabunit'?'diesel':'fun'],facts:fk,name:(cat('loco').items[i]||['Engine'])[0]}; }
+let bpOn=false, bpI=0, bpRT=0;
+const BP_INK='#e6f0ff', BP_BG='#0c2340', BP_FONT="'Barlow Condensed','Arial Narrow',Arial,sans-serif";
+function bpShow(i){ const n=LOCOS.length; i=((i%n)+n)%n; bpI=i; const cv=$('bpCv'), wrapEl=$('bpWrap'); let M=null, S=null, info;
+  try{ M=bpBuild(i); }catch(_){ M=null; }
+  info=bpInfo(i,M?M.B:new T.Box3(new V3(-6,0,-1.5),new V3(6,4.5,1.5)));
+  $('bpName').textContent=info.name; $('bpSheet').textContent='Blueprint '+(i+1)+' of '+n; $('bpHow').textContent=info.how; $('bpWhyte').textContent=info.why; $('bpWhyte').hidden=!info.why;
+  const fl=$('bpFacts'); fl.textContent=''; for(const f of info.facts){ const li=document.createElement('li'); li.textContent=f; fl.append(li); }
+  const sl=$('bpSpecs'); sl.textContent=''; for(const r of info.rows){ const d=document.createElement('div'), dt=document.createElement('dt'), dd=document.createElement('dd'); dt.textContent=r[0]; dd.textContent=r[1]; d.append(dt,dd); sl.append(d); }
+  /* layout: the drawing fits the card's width unless that would make a long engine too small to read, in which case it is wider than the card and slides sideways */
+  const B=M?M.B:null, availW=Math.max(200,Math.floor(wrapEl.clientWidth)), padL=14, padR=46, rowT=36, rowB=34, rowD=30;
+  let parts=[], cw=availW, ch=120, k=10, ox=padL, oy=rowT;
+  if(B){ const xr=B.max.x-B.min.x+.7, yr=B.max.y-Math.min(B.min.y,0)+.55, maxH=clamp(innerHeight*.36,110,250); k=Math.min((availW-padL-padR)/xr,maxH/yr); k=Math.max(k,Math.min(11,maxH/yr));
+    cw=Math.max(availW,Math.ceil(xr*k+padL+padR)); ch=Math.ceil(rowT+yr*k+rowB+rowD); ox=padL+(cw-padL-padR-xr*k)/2;
+    try{ S=bpShoot(M,k*2); }catch(_){ S=null; } M.sc=null; }
+  const dpr=Math.min(3,window.devicePixelRatio||1); cv.style.width=cw+'px'; cv.style.height=ch+'px'; cv.width=Math.round(cw*dpr); cv.height=Math.round(ch*dpr);
+  const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.fillStyle=BP_BG; c.fillRect(0,0,cw,ch); c.lineCap='round'; c.lineJoin='round';
+  const pl=$('bpParts'); pl.textContent='';
+  if(!S){ c.fillStyle=BP_INK; c.font='600 16px '+BP_FONT; c.textAlign='center'; c.fillText('The drawing could not be made on this device.',cw/2,ch/2); $('bpFoot').textContent='Full Steam Quest engine works'; wrapEl.scrollLeft=0; return; }
+  const X=x=>ox+(x-S.x0)*k, Y=y=>oy+(S.y1-y)*k, line=(x1,y1,x2,y2)=>{ c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); };
+  /* grid of 5 foot squares, lined up with the top of the rail and the middle of the engine */
+  c.strokeStyle='rgba(207,226,255,.13)'; c.lineWidth=1; for(let gx=X(0)%(BP_SQ*k);gx<cw;gx+=BP_SQ*k) line(gx,0,gx,ch); for(let gy=Y(0)%(BP_SQ*k);gy<ch;gy+=BP_SQ*k) line(0,gy,cw,gy);
+  c.strokeStyle='rgba(230,240,255,.8)'; c.lineWidth=1.5; line(0,Y(0)+1,cw,Y(0)+1); c.lineWidth=1; c.strokeStyle='rgba(230,240,255,.35)'; line(0,Y(0)+4,cw,Y(0)+4);
+  c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; c.drawImage(S.img,X(S.x0),Y(S.y1),(S.x1-S.x0)*k,(S.y1-S.y0)*k);
+  /* numbered balloons in a row above and a row below, each with a leader line to its part */
+  const C={B,gs:info.gs,cab:[info.l.fp[0],info.l.fp[1]],stk:info.l.stack?[info.l.stack[0],info.l.stack[1]]:[S.top[0],S.top[1]],drv:info.l.drv?[info.l.drv[0],info.l.drv[1]-.6]:null,top:S.top,front:S.front,rear:S.rear,fx:S.fx,rx:S.rx,ty:S.ty,R:info.sp.R};
+  try{ parts=bpParts(info.sp.k,C).filter(p=>p&&p[2]); }catch(_){ parts=[]; }
+  const bal=parts.map((p,n)=>({n:n+1,ax:clamp(X(p[2][0]),6,cw-6),ay:clamp(Y(p[2][1]),oy,Y(0)),up:p[2][1]>B.max.y*.4})), yT=17, yB=Y(0)+19, r=10;
+  for(const up of [true,false]){ const row=bal.filter(b=>b.up===up).sort((a,b)=>a.ax-b.ax), lo=padL+r, hi=cw-padR-r+20; row.forEach(b=>{ b.bx=b.ax; b.by=up?yT:yB; });
+    for(let n=1;n<row.length;n++) row[n].bx=Math.max(row[n].bx,row[n-1].bx+2*r+5); if(row.length){ row[row.length-1].bx=Math.min(row[row.length-1].bx,hi); for(let n=row.length-2;n>=0;n--) row[n].bx=Math.min(row[n].bx,row[n+1].bx-2*r-5); row[0].bx=Math.max(row[0].bx,lo); for(let n=1;n<row.length;n++) row[n].bx=Math.max(row[n].bx,row[n-1].bx+2*r+5); } }
+  for(const b of bal){ const sy=b.by+(b.up?r:-r); c.strokeStyle=BP_BG; c.lineWidth=4; line(b.bx,sy,b.ax,b.ay); c.strokeStyle=BP_INK; c.lineWidth=1.3; line(b.bx,sy,b.ax,b.ay);
+    c.fillStyle=BP_BG; c.beginPath(); c.arc(b.ax,b.ay,3.6,0,7); c.fill(); c.fillStyle=BP_INK; c.beginPath(); c.arc(b.ax,b.ay,2.4,0,7); c.fill(); }
+  c.textAlign='center'; c.textBaseline='middle';
+  for(const b of bal){ c.fillStyle=BP_BG; c.strokeStyle=BP_INK; c.lineWidth=1.5; c.beginPath(); c.arc(b.bx,b.by,r,0,7); c.fill(); c.stroke(); c.fillStyle=BP_INK; c.font='700 14px '+BP_FONT; c.fillText(String(b.n),b.bx,b.by+1); }
+  /* dimension lines: length along the bottom, height up the right side */
+  const arrow=(x,y,dx,dy)=>{ c.beginPath(); c.moveTo(x,y); c.lineTo(x+dx*7-dy*3,y+dy*7+dx*3); c.lineTo(x+dx*7+dy*3,y+dy*7-dx*3); c.closePath(); c.fill(); }, tag=(t,x,y,rot)=>{ c.save(); c.translate(x,y); if(rot) c.rotate(-PI/2); c.font='700 13px '+BP_FONT; const w=c.measureText(t).width+10; c.fillStyle=BP_BG; c.fillRect(-w/2,-9,w,18); c.fillStyle=BP_INK; c.fillText(t,0,1); c.restore(); };
+  const xa=X(B.min.x), xb=X(B.max.x), yd=yB+r+16, yt=Y(B.max.y), y0=Y(0), xh=Math.min(cw-14,xb+26); c.strokeStyle=BP_INK; c.fillStyle=BP_INK; c.lineWidth=1;
+  line(xa,y0+6,xa,yd+5); line(xb,y0+6,xb,yd+5); line(xa,yd,xb,yd); arrow(xa,yd,1,0); arrow(xb,yd,-1,0); tag(info.lenTag,(xa+xb)/2,yd);
+  c.strokeStyle=BP_INK; c.fillStyle=BP_INK; line(xb+5,yt,xh+5,yt); line(xb+5,y0,xh+5,y0); line(xh,yt,xh,y0); arrow(xh,yt,0,1); arrow(xh,y0,0,-1); tag(info.htTag,xh,(yt+y0)/2,y0-yt>72);
+  parts.forEach((p,n)=>{ const li=document.createElement('li'), num=document.createElement('i'), tx=document.createElement('span'), nm=document.createElement('b'); num.textContent=n+1; nm.textContent=p[0]; tx.append(nm,p[1]); li.append(num,tx); pl.append(li); });
+  $('bpFoot').textContent='Full Steam Quest engine works · orthographic side view · one square is 5 feet'+(cw>availW?' · slide the drawing to see it all':''); wrapEl.scrollLeft=cw;   // start at the front of the engine
+  if(G.started&&P.log&&!P.log.bp.includes(i)){ P.log.bp.push(i); saveGame(); } }
+function bpOpen(i){ if(!G.started||G.busy||shopOpen||LIM.locked||lgOn) return; if(pickOpen) closeTrainPick(); menuShow(false); bpOn=true; G.menu=true; $('bpVeil').hidden=false; $('bpBody').scrollTop=0; bpShow(i===undefined?P.sel.loco:i); $('bpClose').focus(); }
+function bpClose(){ if(!bpOn) return; bpOn=false; G.menu=false; $('bpVeil').hidden=true; const cv=$('bpCv'); cv.width=cv.height=10; }
+$('bpPrev').addEventListener('click',()=>{ $('bpBody').scrollTop=0; bpShow(bpI-1); }); $('bpNext').addEventListener('click',()=>{ $('bpBody').scrollTop=0; bpShow(bpI+1); });
+$('bpClose').addEventListener('click',bpClose); $('bpVeil').addEventListener('click',e=>{ if(e.target===$('bpVeil')) bpClose(); });
+$('bpBtn').addEventListener('click',()=>bpOpen());
+addEventListener('resize',()=>{ if(!bpOn) return; clearTimeout(bpRT); bpRT=setTimeout(()=>{ if(bpOn) bpShow(bpI); },250); });
+
+/* LOGBOOK. P.log is the only new thing in the saved game: metres driven, stations stopped at, deliveries per station, perfect crossing whistles, first-try answers by subject,
+   the skies a load has been delivered under, blueprints read, engines driven, milestone events, best streak, and stamps earned. Older saves without P.log start cleanly with defaults. */
+const LG_CORE=['Math','Reading','Science','History & Geography','Reasoning'];
+const LG_EV=['tunnel','wave77','bridge','mtn'];
+const lgFresh=()=>({m:0,st:[],del:ST.map(()=>0),wh:0,q:{},sky:[],bp:[],eng:[],ev:[],best:0,got:[]});
+const lgMiles=()=>P.log.m/1609.344, lgKm=()=>P.log.m/1000, lgRight=()=>Object.values(P.log.q).reduce((a,v)=>a+v[0],0);
+/* stamp pictures, drawn as SVG strokes inside a 100 by 100 box. c is the ink colour. */
+const lgTxt=(t,y,sz,c)=>'<text x="50" y="'+y+'" text-anchor="middle" font-size="'+sz+'" font-weight="700" font-family="Arial,sans-serif" fill="'+c+'" stroke="none">'+t+'</text>';
+const lgTrack=y=>{ let d='M27 '+y+'h46M27 '+(y+6)+'h46'; for(let x=31;x<=69;x+=7.6) d+='M'+x.toFixed(1)+' '+(y-2)+'v10'; return '<path d="'+d+'" stroke-width="1.8"/>'; };
+const lgCrate=(x,y,s)=>'<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s*.8+'"/><path d="M'+x+' '+(y+s*.27)+'h'+s+'M'+x+' '+(y+s*.53)+'h'+s+'M'+(x+s*.33)+' '+y+'v'+s*.8+'M'+(x+s*.67)+' '+y+'v'+s*.8+'" stroke-width="1.6"/>';
+const lgStar=(x,y,r)=>{ let d=''; for(let i=0;i<10;i++){ const a=-PI/2+i*PI/5, q=i%2?r*.42:r; d+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1); } return '<path d="'+d+'Z"/>'; };
+const lgLoco=()=>'<rect x="30" y="42" width="26" height="14"/><rect x="56" y="34" width="14" height="22"/><path d="M36 42v-9h6v9M26 56h48M30 49h-4"/><circle cx="37" cy="62" r="5"/><circle cx="50" cy="62" r="5"/><circle cx="64" cy="62" r="5"/>';
+const ST_STAMPS=[
+ {ink:'#2c6e3f',art:()=>'<path d="M50 24l-14 22h9l-11 16h32L55 46h9z"/><path d="M47 62v10h6V62"/>'},
+ {ink:'#1f4e9a',art:()=>'<path d="M24 58h52M30 58a10 10 0 0 1 20 0M50 58a10 10 0 0 1 20 0M24 44h52"/><path d="M26 67q8-4 16 0t16 0t16 0" stroke-width="2"/>'},
+ {ink:'#8f5614',art:()=>'<rect x="31" y="36" width="16" height="32"/><rect x="53" y="36" width="16" height="32"/><path d="M29 36l10-10 10 10M51 36l10-10 10 10M27 68h46"/>'},
+ {ink:'#a33a2b',art:()=>'<path d="M26 32l48 36M74 32L26 68" stroke-width="3"/><circle cx="50" cy="50" r="9"/>'},
+ {ink:'#5b3a7a',art:()=>'<path d="M22 66l16-30 12 18 12-24 16 36z"/><path d="M42 66a8 10 0 0 1 16 0"/>'}];
+const STAMPS=[
+ {id:'load1',name:'First Delivery',how:'Deliver 1 load',ok:()=>G.deliveries>=1,ink:'#a33a2b',art:()=>lgCrate(32,36,36)},
+ {id:'whis1',name:'Crossing Whistle',how:'Blow a perfect crossing whistle',ok:()=>P.log.wh>=1,ink:'#b85c12',art:c=>{ let s='', x=24; for(const w of [15,15,6,15]){ s+='<rect x="'+x+'" y="43" width="'+w+'" height="9" rx="2" fill="'+c+'"/>'; x+=w+3; } return s+lgTxt('W',36,15,c); }},
+ {id:'tunnel',name:'Tunnel Echo',how:'Blow the horn in Eagle Rock Tunnel',ok:()=>P.log.ev.includes('tunnel'),ink:'#5b3a7a',art:()=>'<path d="M26 68V48a24 24 0 0 1 48 0v20"/><path d="M38 68V52a12 12 0 0 1 24 0v16"/><path d="M44 48a6 6 0 0 1 12 0"/>'},
+ {id:'wave77',name:'Friendly Wave',how:'Wave back to Express 77',ok:()=>P.log.ev.includes('wave77'),ink:'#1f4e9a',art:c=>lgTxt('77',54,28,c)+lgTrack(63)},
+ {id:'bridge',name:'Lake Bridge Run',how:'Take the Lake Bridge branch',ok:()=>P.log.ev.includes('bridge'),ink:'#1c6f86',art:()=>'<path d="M24 52h52M30 52l10-16 10 16 10-16 10 16M24 64q13-5 26 0t26 0"/>'},
+ {id:'mtn',name:'Mountain Pass',how:'Climb the Mountain Pass branch',ok:()=>P.log.ev.includes('mtn'),ink:'#2c6e3f',art:()=>'<path d="M22 66l18-32 10 16 10-20 18 36z"/>'+lgTrack(68)},
+ {id:'bp1',name:'Blueprint Inspector',how:'Inspect an engine blueprint',ok:()=>P.log.bp.length>=1,ink:'#1f4e9a',art:()=>'<rect x="28" y="32" width="44" height="34"/><path d="M28 43h44M28 54h44M39 32v34M50 32v34M61 32v34" stroke-width="1"/><path d="M34 60l10-14l8 8l12-16" stroke-width="3"/>'},
+ {id:'steam',name:'Steam Engineer',how:'Drive a steam engine',ok:()=>P.log.eng.some(i=>LOCOS[i]&&LOCOS[i].kind==='steam'),ink:'#a33a2b',art:()=>lgLoco()+'<circle cx="38" cy="26" r="4"/><circle cx="46" cy="22" r="5"/>'},
+ {id:'diesel',name:'Diesel Engineer',how:'Drive a diesel engine',ok:()=>P.log.eng.some(i=>LOCOS[i]&&LOCOS[i].kind==='diesel'),ink:'#7a4a12',art:()=>'<rect x="26" y="38" width="48" height="20" rx="2"/><rect x="54" y="42" width="14" height="8"/><circle cx="36" cy="64" r="4.5"/><circle cx="46" cy="64" r="4.5"/><circle cx="64" cy="64" r="4.5"/>'},
+ {id:'right10',name:'Sharp Mind',how:'Get 10 questions right on the first try',ok:()=>lgRight()>=10,ink:'#b85c12',art:()=>'<path d="M30 52l13 13l27-30" stroke-width="6"/>'},
+ {id:'right50',name:'Master Scholar',how:'Get 50 questions right on the first try',ok:()=>lgRight()>=50,ink:'#1f4e9a',art:c=>lgStar(50,40,13)+lgTxt('50',70,18,c)},
+ {id:'allst',name:'Full Line Complete',how:'Complete a delivery at all '+ST.length+' stations',ok:()=>P.log.del.filter(c=>c>0).length>=ST.length,ink:'#2c6e3f',art:c=>{ let s='<ellipse cx="50" cy="50" rx="25" ry="17"/>'; for(let i=0;i<ST.length;i++){ const a=-PI/2+i/ST.length*PI*2; s+='<circle cx="'+(50+Math.cos(a)*25).toFixed(1)+'" cy="'+(50+Math.sin(a)*17).toFixed(1)+'" r="4.5" fill="'+c+'"/>'; } return s; }},
+ {id:'load10',name:'Ten Loads',how:'Deliver 10 loads',ok:()=>G.deliveries>=10,ink:'#7a4a12',art:()=>lgCrate(26,48,22)+lgCrate(52,48,22)+lgCrate(39,28,22)},
+ {id:'night',name:'Night Run',how:'Deliver a load at night',ok:()=>P.log.sky.includes(2),ink:'#1f3a7a',art:c=>'<path d="M57 28a23 23 0 1 0 15 33a18 18 0 0 1-15-33z" fill="'+c+'" fill-opacity=".25"/>'+lgStar(36,36,5)+lgStar(30,56,3.5)},
+ {id:'snow',name:'Snow Run',how:'Deliver a load in the snow',ok:()=>P.log.sky.includes(3),ink:'#1c6f86',art:()=>{ let d=''; for(let i=0;i<6;i++){ const a=i*PI/3, cs=Math.cos(a), sn=Math.sin(a), pt=(r,o)=>(50+cs*r-sn*o).toFixed(1)+' '+(50+sn*r+cs*o).toFixed(1); d+='M50 50L'+pt(25,0)+'M'+pt(13,0)+'L'+pt(20,6)+'M'+pt(13,0)+'L'+pt(20,-6); } return '<path d="'+d+'"/>'; }},
+ {id:'fleet5',name:'Fleet Crew',how:'Drive 5 different engines',ok:()=>P.log.eng.length>=5,ink:'#6a3d8f',art:()=>{ let s='<path d="M22 66a28 28 0 0 1 56 0z"/>'; for(let i=1;i<5;i++){ const a=PI+i*PI/5; s+='<path d="M50 66L'+(50+Math.cos(a)*28).toFixed(1)+' '+(66+Math.sin(a)*28).toFixed(1)+'" stroke-width="1.6"/>'; } return s+'<path d="M40 66a10 10 0 0 1 20 0"/>'; }}];
+function lgStampSvg(s,on,seed){ const c=on?s.ink:'#8d8472'; let ring=''; for(let i=0;i<48;i++){ const a=i/48*PI*2, r=i%2?47.5:44.5; ring+=(i?'L':'M')+(50+Math.cos(a)*r).toFixed(1)+' '+(50+Math.sin(a)*r).toFixed(1); }
+  const k=String(seed||s.id||'s'), tilt=on?(k.charCodeAt(0)*7+k.length*13)%17-8:0;
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate('+tilt+' 50 50)" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'+(on?'':' stroke-dasharray="3 4" opacity=".6"')+'><path d="'+ring+'Z"'+(on?' fill="'+c+'" fill-opacity=".1"':'')+'/><circle cx="50" cy="50" r="38" stroke-width="1.4"/>'+(on?s.art(c):lgTxt('?',61,32,c))+'</g></svg>'; }
+/* what a saved game may hold for the logbook; anything odd is dropped, and older saves migrate cleanly */
+function lgClean(o){ const n=lgFresh(); if(!o||typeof o!=='object') return n; const ints=(a,max)=>Array.isArray(a)?[...new Set(a.map(v=>v|0).filter(v=>v>=0&&v<max))]:[];
+  n.m=clamp(+o.m||0,0,1e9); n.st=ints(o.st,ST.length); n.sky=ints(o.sky,SKY.names.length); n.bp=ints(o.bp,LOCOS.length); n.eng=ints(o.eng,LOCOS.length); n.wh=clamp(o.wh|0,0,1e6); n.best=clamp(o.best|0,0,1e6);
+  if(Array.isArray(o.del)) for(let i=0;i<ST.length;i++) n.del[i]=clamp(o.del[i]|0,0,1e6);
+  if(Array.isArray(o.ev)) n.ev=LG_EV.filter(k=>o.ev.includes(k));
+  if(o.q&&typeof o.q==='object') for(const s of SUBJ_BAG){ const v=o.q[s]; if(Array.isArray(v)){ const t=clamp(v[1]|0,0,1e6); n.q[s]=[clamp(v[0]|0,0,t),t]; } }
+  if(Array.isArray(o.got)) n.got=STAMPS.map(s=>s.id).filter(k=>o.got.includes(k)); return n; }
+let lgOn=false, lgS=null, lgT=0, lgDel=-1, lgWh=false, lgQuiet=true; const lgNews=[]; let lgNewsAt=0;
+function lgArm(){ lgS=null; lgDel=-1; lgWh=false; lgQuiet=true; lgNews.length=0; }
+/* four times a second: add up the distance, track events, engines and stations, and hand out stamps. Stamps a loaded save has already earned are given without a message. */
+function lgTick(){ const now=performance.now(), el=Math.min(2,(now-lgT)/1000), g=P.log; lgT=now; if(!G.started||!g){ lgS=null; return; }
+  if((bpOn||lgOn)&&LIM.locked){ bpClose(); lgClose(); }
+  let dirty=false;
+  if(lgS!==null){ const d=Math.abs(wrap(G.s-lgS)); if(d>0&&d<=Math.abs(G.v)*el*1.5+2) g.m+=d; } lgS=G.s;
+  if(!g.eng.includes(P.sel.loco)){ g.eng.push(P.sel.loco); dirty=true; }
+  if((P.streak|0)>(g.best|0)){ g.best=P.streak|0; dirty=true; }
+  if(Math.abs(G.v)<.3) for(let i=0;i<ST.length;i++) if(!g.st.includes(i)&&Math.abs(wrap(G.s-ST[i].s))<=32){ g.st.push(i); dirty=true; }
+  if(WHIS.done&&!lgWh){ g.wh++; dirty=true; } lgWh=WHIS.done;
+  if(TUNNEL.echoDone&&!g.ev.includes('tunnel')){ g.ev.push('tunnel'); dirty=true; }
+  if(AI_TRAIN.greeted&&!g.ev.includes('wave77')){ g.ev.push('wave77'); dirty=true; }
+  if(BR.on&&!g.ev.includes('bridge')){ g.ev.push('bridge'); dirty=true; }
+  if(MT.on&&!g.ev.includes('mtn')){ g.ev.push('mtn'); dirty=true; }
+  if(lgDel<0||G.deliveries<lgDel) lgDel=G.deliveries; else if(G.deliveries>lgDel){ lgDel=G.deliveries; if(!g.sky.includes(SKY.mode)){ g.sky.push(SKY.mode); dirty=true; } }
+  for(const s of STAMPS) if(!g.got.includes(s.id)&&s.ok()){ g.got.push(s.id); dirty=true; if(!lgQuiet) lgNews.push([s.name,now+1400]); }
+  lgQuiet=false;
+  if(dirty&&!G.anim) saveGame();
+  if(lgNews.length&&now>lgNewsAt&&now>lgNews[0][1]&&!G.busy&&!G.menu&&!document.body.classList.contains('quizzing')){ lgNewsAt=now+3600; toast('New logbook stamp: '+lgNews.shift()[0]); if(!calm) ding(); } }
+setInterval(lgTick,250);
+function lgRender(){ const g=P.log, rk=rankOf(P.total); $('lgRank').textContent=RANKS[rk][1]; const rows=$('lgRows'); rows.textContent='';
+  const mi=lgMiles(), km=lgKm(), add=(k,v)=>{ const d=document.createElement('div'), dt=document.createElement('dt'), dd=document.createElement('dd'); dt.textContent=k; dd.textContent=v; d.append(dt,dd); rows.append(d); };
+  add('Distance driven',(mi<10?mi.toFixed(1):Math.round(mi))+(mi.toFixed(1)==='1.0'?' mile':' miles')+' ('+(km<10?km.toFixed(1):Math.round(km))+' km)');
+  add('Loads delivered',G.deliveries); add('Best answer streak',Math.max(P.streak|0,g.best|0));
+  add('Fleet driven',g.eng.length+' of '+LOCOS.length+' engines'); add('Blueprints inspected',g.bp.length+' of '+LOCOS.length);
+  add('Perfect crossing whistles',g.wh); add('Questions answered',P.qn|0);
+  const stBox=$('lgStations'); stBox.textContent=''; const stDone=g.del.filter(c=>c>0).length;
+  $('lgStHead').textContent='Station stamps: '+stDone+' of '+ST.length;
+  ST.forEach((st,i)=>{ const cnt=g.del[i]|0, on=cnt>0, sp=ST_STAMPS[i]||ST_STAMPS[0], d=document.createElement('div'), nm=document.createElement('b'), how=document.createElement('small');
+    d.className='stamp'+(on?'':' no'); d.innerHTML=lgStampSvg(sp,on,st.name); nm.textContent=st.name; how.textContent=on?(cnt===1?'1 delivery':cnt+' deliveries'):'Deliver a load here'; d.append(nm,how); stBox.append(d); });
+  const sj=$('lgSubj'); sj.textContent=''; for(const s of SUBJ_BAG){ const v=g.q[s]; if(!v&&!LG_CORE.includes(s)) continue; const d=document.createElement('div'), nm=document.createElement('span'), b=document.createElement('b'), sm=document.createElement('small'); nm.textContent=s; b.textContent=v?v[0]:0; sm.textContent='of '+(v?v[1]:0); d.append(nm,b,sm); sj.append(d); }
+  const box=$('lgStamps'); box.textContent=''; $('lgStampHead').textContent='Railroad milestones: '+g.got.length+' of '+STAMPS.length;
+  for(const s of STAMPS){ const on=g.got.includes(s.id), d=document.createElement('div'), nm=document.createElement('b'), how=document.createElement('small'); d.className='stamp'+(on?'':' no'); d.innerHTML=lgStampSvg(s,on,s.id); nm.textContent=s.name; how.textContent=s.how; d.append(nm,how); box.append(d); } }
+function lgOpen(){ if(!G.started||G.busy||shopOpen||LIM.locked||bpOn) return; if(pickOpen) closeTrainPick(); menuShow(false); lgOn=true; G.menu=true; lgRender(); $('lgVeil').hidden=false; $('lgBody').scrollTop=0; $('lgClose').focus(); }
+function lgClose(){ if(!lgOn) return; lgOn=false; G.menu=false; $('lgVeil').hidden=true; }
+$('lgClose').addEventListener('click',lgClose); $('lgVeil').addEventListener('click',e=>{ if(e.target===$('lgVeil')) lgClose(); }); $('lgBtn').addEventListener('click',lgOpen);
+/* while either card is open the keys belong to it: Escape closes, the left and right arrows turn blueprint pages, and nothing reaches the train */
+addEventListener('keydown',e=>{ if(!bpOn&&!lgOn) return; if(e.code==='Tab'||e.code==='Enter'||e.code==='Space') return; e.stopPropagation();
+  if(e.code==='Escape'){ bpClose(); lgClose(); } else if(bpOn&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){ e.preventDefault(); bpShow(bpI+(e.code==='ArrowLeft'?-1:1)); } },true);
+/* the joins to the rest of the game */
+P.log=lgFresh();
+{ const reset0=resetP, load0=loadP, snap0=snapshot, out0=qOutcome, pick0=renderTrainPick, anim0=animDone;
+  resetP=function(){ reset0(); P.log=lgFresh(); lgArm(); };
+  loadP=function(o){ load0(o); P.log=lgClean(o&&(o.log||o.logbook)); lgArm(); };
+  snapshot=function(){ const o=snap0(); o.P.log=P.log; return o; };
+  qOutcome=function(q,ok){ if(q&&q.who!==1&&!q.out1&&q.subject&&P.log){ const v=P.log.q[q.subject]||(P.log.q[q.subject]=[0,0]); v[1]++; if(ok) v[0]++; if((P.streak|0)>(P.log.best|0)) P.log.best=P.streak|0; } return out0(q,ok); };
+  renderTrainPick=function(){ pick0(); const b=document.createElement('button'); b.type='button'; b.className='tpBlue'; b.id='tpBlue'; b.textContent='📐 See the blueprint'; b.addEventListener('click',()=>bpOpen(P.sel.loco)); $('tpBody').prepend(b); };
+  animDone=function(type){ if(type==='unload'&&P.log){ const si=clamp(G.target|0,0,ST.length-1); P.log.del[si]=(P.log.del[si]|0)+1; if(!P.log.sky.includes(SKY.mode)) P.log.sky.push(SKY.mode); } return anim0(type); }; }
+Object.assign(window.__game,{bpOpen,bpClose,bpShow,lgOpen,lgClose,lgTick,lgRender,lgFresh,lgClean,STAMPS,ST_STAMPS,BPS,animDone});
+/* ====================== end of LEARN ====================== */
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot) hot.snapshot(()=>snapshot());
 applyHelp();
