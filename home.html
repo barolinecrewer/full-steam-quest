@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Full Steam Quest: a free 3D train learning game for kids</title>
+<title>Full Steam Quest: a free 3D train learning game, built by a dad</title>
 <meta name="description" content="{{DESC}}">
 <link rel="canonical" href="{{BASE}}">
 <meta name="theme-color" content="#0d0f10">
@@ -18,7 +18,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%82%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="image" href="img/hero.jpg">
 <link rel="stylesheet" href="fonts.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Full Steam Quest","url":"{{BASE}}","description":"{{DESC}}","genre":["Educational","Simulation"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","audience":{"@type":"PeopleAudience","suggestedMinAge":8,"suggestedMaxAge":10},"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"{{BASE}}og.png"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Full Steam Quest","url":"{{BASE}}","description":"{{DESC}}","genre":["Educational","Simulation"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":9},"author":{"@type":"Person","name":"Nick Murphy"},"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"{{BASE}}og.png"}</script>
 {{ANALYTICS}}<style>
 :root{color-scheme:dark;--bg:#0d0f10;--panel:#16191b;--ink:#ece8df;--dim:#a9a498;--line:rgba(236,232,223,.14);--amber:#f0b03c;--go:#73c079;
   --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--body:'Barlow','Helvetica Neue',Arial,sans-serif}
@@ -87,6 +87,17 @@ footer{border-top:1px solid var(--line);padding:26px 0 calc(34px + env(safe-area
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center}
 footer a{color:var(--ink);padding:12px 0;display:inline-block;margin-right:20px;min-width:44px}
 .more{display:inline-block;padding:11px 0}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(236,232,223,.1);padding:1px 5px;border-radius:4px;color:var(--ink)}
+.story p{font-size:18px} .story .sig{font:600 22px var(--display);letter-spacing:.06em;text-transform:uppercase;margin:18px 0 0}
+.aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 26px 14px}
+.aside ul{margin:10px 0 8px;padding-left:1.1em;color:var(--dim);font-size:16px} .aside li{margin:8px 0}
+.check{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px;counter-reset:chk}
+.check li{counter-increment:chk;position:relative;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;padding:12px 16px 12px 46px;font-size:16px;color:var(--dim)}
+.check li::before{content:counter(chk);position:absolute;left:16px;top:9px;font:700 22px var(--display);color:var(--amber)}
+.check b{color:var(--ink);font-weight:600}
+.ways{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.way{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 20px 10px}
+.way p{color:var(--dim);font-size:16px;margin-bottom:4px}
 @media (max-width:1000px){
   /* picture on top, words underneath it */
   .hero{--hh:clamp(250px,46vw,430px);min-height:0;background:var(--bg)}
@@ -106,12 +117,13 @@ footer a{color:var(--ink);padding:12px 0;display:inline-block;margin-right:20px;
   .lede{font-size:16px;line-height:1.4;max-width:48ch;margin-bottom:12px}
 }
 @media (max-width:860px){
-  .facts{grid-template-columns:1fr 1fr} .steps{grid-template-columns:1fr;gap:18px} .shots,.two,.grown{grid-template-columns:1fr;gap:26px}
-  .engines{grid-template-columns:1fr 1fr} section{padding-top:56px} .grown{padding:22px 20px}
+  .facts{grid-template-columns:1fr 1fr} .steps{grid-template-columns:1fr;gap:18px} .shots,.two,.grown{grid-template-columns:1fr;gap:26px} .ways{grid-template-columns:1fr 1fr}
+  .engines{grid-template-columns:1fr 1fr} section{padding-top:56px} .grown{padding:22px 20px} .aside{padding:22px 20px 10px}
+  header nav .n1{display:none}
   .subj li{grid-template-columns:1fr;gap:2px}
 }
 @media (max-width:520px){
-  .wrap{padding:0 16px} .engines{grid-template-columns:1fr} .btn{width:100%} header nav a:first-child{display:none}
+  .wrap{padding:0 16px} .engines,.ways{grid-template-columns:1fr} .btn{width:100%} header nav .n2{display:none} .wrap.last{padding:64px 16px 56px}
   .mark{font-size:19px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
@@ -119,23 +131,23 @@ footer a{color:var(--ink);padding:12px 0;display:inline-block;margin-right:20px;
 </head><body>
 <header><div class="wrap">
   <a class="mark" href="./"><i></i>Full Steam Quest</a>
-  <nav aria-label="Site"><a href="#how">How it works</a><a href="parents.html">For grown-ups</a></nav>
+  <nav aria-label="Site"><a class="n1" href="#how">How it works</a><a class="n2" href="#story">The story</a><a class="n2" href="parents.html">For grown-ups</a><a href="https://github.com/nicholaskmurphy/full-steam-quest" rel="noopener">GitHub</a></nav>
 </div></header>
 
 <main>
 <div class="hero"><div class="wrap">
-  <p class="eyebrow">Free, open-source 3D train game &middot; ages 8 to 10</p>
+  <p class="eyebrow">Free, open-source 3D train game &middot; ages 7 to 9</p>
   <h1>Drive the train. Earn the freight.</h1>
-  <p class="lede">Run a real-feeling steam or diesel train between five stations. Every load of freight takes one right answer in math, reading, science, history or reasoning.</p>
+  <p class="lede">I'm a dad. My second grader loves trains and wanted screen time, so I built him this. One rule: nothing gets loaded until you answer the question.</p>
   <div class="cta"><a class="btn" href="play.html">Play now</a><a class="btn ghost" href="parents.html">For grown-ups</a></div>
 </div></div>
 
 <div class="wrap" style="margin-top:8px">
   <ul class="facts">
-    <li><b>Free, no ads</b>Nothing to buy, now or later.</li>
+    <li><b>Free, no ads</b>Nothing to buy, now or later. I have nothing to sell you.</li>
     <li><b>No tracking</b>No account, no cookies, no analytics. The game sends nothing anywhere.</li>
-    <li><b>Open source</b>All the code is public. See exactly what your kid is playing.</li>
-    <li><b>10-minute sessions</b>Play pauses until a grown-up unlocks more.</li>
+    <li><b>One file, all public</b>Every question your kid can be asked is in it as plain text.</li>
+    <li><b>10-minute timer</b>Then it stops until a grown-up unlocks more.</li>
   </ul>
 </div>
 
@@ -153,17 +165,41 @@ footer a{color:var(--ink);padding:12px 0;display:inline-block;margin-right:20px;
   </div>
 </div></section>
 
+<section id="story"><div class="wrap two">
+  <div class="story">
+    <p class="eyebrow">The story</p>
+    <h2>I built this for one kid</h2>
+    <p>My son is in second grade. He loves trains, and he wanted screen time. I was tired of kids' games that wind a kid up and teach him nothing.</p>
+    <p>I still remember Conjunction Junction from Schoolhouse Rock, so I know a screen can teach a kid something and he can like it anyway. I wanted that, with trains.</p>
+    <p>So the deal is built into the game. You drive to the platform and stop. Nothing gets loaded until you answer a question. Get it wrong and you get a hint and another try. Then you haul the freight to the next station.</p>
+    <p>It was supposed to be a small thing for one kid. It grew. There are 23 engines now, signals that work like real ones, a crossing whistle you sound in the real pattern, and a steam engine that loses pressure if you stop stoking the fire. The questions cover math, reading, science, history and geography, and logic. Yes, there are conjunction questions.</p>
+    <p>I built it with a lot of help from AI coding tools (Claude). I'd rather say that plainly than have you wonder. I decided what goes in it, and I'm the one who answers for it.</p>
+    <p>I'm sharing it because if it works for my kid it might work for yours. There are no ads and nothing to buy. All the code is public, so you don't have to take my word for any of this.</p>
+    <p class="sig">Nick Murphy</p>
+  </div>
+  <div class="aside">
+    <h3>If you write code</h3>
+    <ul>
+      <li>The game is one HTML file, about 8,000 lines of plain JavaScript on top of three.js r128. No framework, no bundler, no package manager.</li>
+      <li>Every engine is built from shapes in code and every sound is synthesized with the Web Audio API. There are no model files and no audio files.</li>
+      <li><code>python3 build.py</code> writes the site. Two Node scripts drive headless Chrome through the game at seven screen sizes.</li>
+      <li>MIT licensed. Pull requests are welcome, and so is telling me what I got wrong.</li>
+    </ul>
+    <p><a class="more" href="https://github.com/nicholaskmurphy/full-steam-quest/blob/main/game.html" rel="noopener">Read game.html on GitHub</a></p>
+  </div>
+</div></section>
+
 <section><div class="wrap two">
   <div>
     <p class="eyebrow">What kids practice</p>
     <h2>Five subjects, three levels</h2>
-    <p class="dim">Pick Starter, Middle or Challenger to begin. Each subject then moves up or down by itself, and the ones a player misses come up more often.</p>
+    <p class="dim">Pick Starter, Middle or Challenger to begin. Starter is second grade work and Challenger is third grade. Each subject then moves up or down by itself, and the ones a player misses come up more often.</p>
     <ul class="subj">
       <li><b>Math</b>Mental math, place value, multiplying and dividing, fractions, area and perimeter, time and money, word problems.</li>
       <li><b>Reading</b>Short passages, spelling, vocabulary, word parts and grammar.</li>
       <li><b>Science</b>Matter and heat, forces and simple machines, magnets, weather, Earth and space.</li>
       <li><b>History and geography</b>Maps and compass directions, continents, United States history and the ancient world.</li>
-      <li><b>Reasoning</b>Patterns, sequences, analogies and working things out step by step.</li>
+      <li><b>Logic</b>Patterns, sequences, analogies and working things out step by step.</li>
     </ul>
   </div>
   <div>
@@ -202,37 +238,55 @@ footer a{color:var(--ink);padding:12px 0;display:inline-block;margin-right:20px;
     <p><a class="more" href="parents.html">Read the grown-up guide: timer, privacy, devices and settings</a></p>
   </div>
   <ul>
-    <li>Play stops after 10 minutes until a grown-up unlocks more.</li>
+    <li>Play stops after 10 minutes. Unlocking more takes a multiplication problem, so a kid can't tap past it.</li>
     <li>Calm mode, bigger text and fewer choices for kids who need them.</li>
-    <li>Two-player mode: a kid and a grown-up take turns.</li>
+    <li>Two-player mode: a kid and a grown-up take turns. The grown-up gets 8th grade questions, so brace yourself.</li>
     <li>Progress saves on the device, with nothing to log in to.</li>
   </ul>
 </div></div></section>
 
-<section id="open"><div class="wrap"><div class="grown">
-  <div>
-    <p class="eyebrow">Open source, no tracking</p>
-    <h2>See exactly what your kid is playing</h2>
-    <p class="dim">Most kids' games are a black box. This one is a single file of code that anyone can read, with every question, every rule and every setting in it. You do not have to take a privacy promise on trust.</p>
-    <p><a class="more" href="https://github.com/nicholaskmurphy/full-steam-quest" rel="noopener">Read the source on GitHub</a></p>
+<section id="open"><div class="wrap">
+  <p class="eyebrow">Check it yourself</p>
+  <h2>Don't take my word for it</h2>
+  <p class="dim">Every kids' app says it respects your privacy. This one you can check. It takes about 30 seconds on a laptop.</p>
+  <div class="two" style="margin-top:6px">
+    <ol class="check">
+      <li><b>Open the game and view the page source.</b> Ctrl+U on Windows or a Chromebook, Cmd+Option+U on a Mac. That one page is the whole game, apart from the open-source 3D library it draws with.</li>
+      <li><b>Search it for the word <code>fetch</code>.</b> That is how a web page sends data somewhere. You get zero results. Same for <code>XMLHttpRequest</code>, <code>sendBeacon</code> and <code>WebSocket</code>.</li>
+      <li><b>Search it for <code>cookie</code>.</b> The hits are a code comment saying there aren't any, and a few questions about the kind you eat.</li>
+      <li><b>Or watch it run.</b> Open the developer tools, click Network and play. Every request goes to this site: the page, the 3D library, the fonts. Nothing goes anywhere else.</li>
+    </ol>
+    <ul class="rules">
+      <li><b>Every question is in that file as plain text.</b> If you want to know what your kid will be asked, you can read all of it. That includes the Bible verse questions, which stay off unless you turn them on.</li>
+      <li><b>The source is <a href="https://github.com/nicholaskmurphy/full-steam-quest/blob/main/game.html" rel="noopener">game.html</a> on GitHub.</b> The build script turns it into the page you play, and swaps its two outside links (a font and the 3D library) for copies served from here.</li>
+      <li><b>One switch, and it is off.</b> The build script can turn on cookie-free, anonymous play counts. I have it off. The README lists exactly what it would send.</li>
+      <li><b>The tests enforce it.</b> They fail if the built site sets a cookie or makes a request to any other site.</li>
+      <li><b>MIT licensed.</b> Copy it, change it, host it yourself.</li>
+    </ul>
   </div>
-  <ul>
-    <li>The game code makes no network requests, and this site runs it with analytics switched off. Nothing about your kid leaves the device.</li>
-    <li>Every question your kid can be asked is in the source, in plain text.</li>
-    <li>No ads, no purchases, no chat and no links out of the game.</li>
-    <li>MIT licensed: free to copy, change and host yourself.</li>
-  </ul>
-</div></div></section>
+</div></section>
+
+<section id="help"><div class="wrap">
+  <p class="eyebrow">Help out</p>
+  <h2>Four ways to make it better</h2>
+  <p class="dim">I'm one person, so help is welcome. The first three need a free GitHub account. None of them needs you to be a programmer.</p>
+  <div class="ways">
+    <div class="way"><h3>Add a question</h3><p>A question is a row of plain text: the question, the right answer, three wrong ones, a hint and a one-line why. Write one and send it in.</p><a class="more" href="https://github.com/nicholaskmurphy/full-steam-quest/blob/main/CONTRIBUTING.md" rel="noopener">How to add a question</a></div>
+    <div class="way"><h3>Report a wrong answer</h3><p>If a question is wrong, confusing or too hard for its level, tell me. A kid shouldn't be marked wrong because of my mistake.</p><a class="more" href="https://github.com/nicholaskmurphy/full-steam-quest/issues/new/choose" rel="noopener">Report it on GitHub</a></div>
+    <div class="way"><h3>Star the repo</h3><p>A star helps other people find this. That is the entire marketing plan.</p><a class="more" href="https://github.com/nicholaskmurphy/full-steam-quest" rel="noopener">Star it on GitHub</a></div>
+    <div class="way"><h3>Tell another parent</h3><p>Or your kid's teacher. Send them fullsteamquest.com. There is no referral code, because there is nothing to sign up for.</p></div>
+  </div>
+</div></section>
 
 <div class="wrap last">
   <h2>All aboard</h2>
-  <p>Runs in a browser on a Chromebook, laptop, iPad or phone. Nothing to install, and about a minute to learn the controls.</p>
+  <p>Runs in a browser tab on a Chromebook, laptop, tablet or phone. Nothing to install.</p>
   <a class="btn" href="play.html">Play Full Steam Quest</a>
 </div>
 </main>
 
 <footer><div class="wrap">
-  <span>The railroads and engines in the game are made up. Made by a dad for his kid.</span>
-  <span><a href="play.html">Play</a><a href="parents.html">For grown-ups</a><a href="https://github.com/nicholaskmurphy/full-steam-quest" rel="noopener">Source on GitHub</a></span>
+  <span>The railroads and engines in the game are made up. The dad is real.</span>
+  <span><a href="play.html">Play</a><a href="parents.html">For grown-ups</a><a href="#story">The story</a><a href="https://github.com/nicholaskmurphy/full-steam-quest" rel="noopener">Source on GitHub</a></span>
 </div></footer>
 </body></html>

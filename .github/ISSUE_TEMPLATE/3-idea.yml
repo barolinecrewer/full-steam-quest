@@ -1,0 +1,20 @@
+name: Idea
+description: Something the game should do, a setting you wish it had, or a railroad detail I got wrong.
+title: "Idea: "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What is the idea?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What happened that made you want it?
+      description: What your kid did, said or got stuck on is more useful to me than the feature itself.
+  - type: markdown
+    attributes:
+      value: |
+        Things I will not add, so you do not spend time on them: ads, accounts, purchases, chat, links out of the game, or anything that sends data from the game.

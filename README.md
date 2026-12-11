@@ -1,20 +1,48 @@
 # Full Steam Quest
 
-A free, open-source 3D train learning game for kids aged 8 to 10. Drive to the platform, answer a question to load freight, deliver it, earn upgrades.
+A free 3D train game I built for my second grader. You drive to the platform, answer a question to load the freight, and deliver it. Nothing gets loaded until you answer the question.
 
 **Play it:** https://fullsteamquest.com/ · **For grown-ups:** https://fullsteamquest.com/parents.html
 
-## Open source, no tracking
+It runs in a browser tab on a phone, tablet, Chromebook or laptop. There is nothing to install and nothing to sign up for.
 
-The point of publishing the code is that a parent can see exactly what their kid is playing.
+## Why this exists
 
-- The whole game is one file, `game.html`. Every question a kid can be asked is in it as plain text, along with every rule and setting.
-- The game code makes no network requests: no `fetch`, no `XMLHttpRequest`, no `sendBeacon`, no sockets, no cookies. Search the file to check.
-- The site is built with analytics off (see "Anonymous play counts" below for the one optional switch and exactly what it would send). `node test-devices.mjs` fails if the built site sets a cookie or makes any request to another site.
+I'm Nick, a dad. My son is in second grade, loves trains, and wanted screen time. I was tired of kids' games that wind a kid up and teach him nothing, and I still remember Conjunction Junction from Schoolhouse Rock, so I know a screen can do better than that.
+
+It was supposed to be a small thing for one kid. It grew:
+
+- 23 engines to earn, from an 1830s teakettle to a bullet train.
+- Questions in math, reading, science, history and geography, and logic, at three levels. Level 1 is second grade work and level 3 is third grade, so it suits roughly ages 7 to 9.
+- Real railroad rules: three-light signals, the long-long-short-long crossing whistle, loaded trains that brake slower, steam engines that need firing.
+- A 10-minute play timer that only a grown-up can unlock, and focus settings like calm mode, bigger text and fewer choices.
+
+I built it with a lot of help from AI coding tools (Claude). I decided what goes in it and I'm the one who answers for it, so if something is wrong, [tell me](https://github.com/nicholaskmurphy/full-steam-quest/issues/new/choose).
+
+## You can read all of it
+
+The reason the code is public is so a parent can see exactly what their kid is playing.
+
+- The whole game is one file, [`game.html`](game.html). Every question a kid can be asked is in it as plain text, along with every rule and setting.
+- The game code makes no network requests. Search the file for `fetch`, `XMLHttpRequest`, `sendBeacon` or `WebSocket` and you get nothing.
+- `game.html` has two outside links, to Google Fonts and a CDN copy of three.js, because it also runs as a standalone preview. `build.py` swaps both for copies in `docs/`, so the site you play on loads everything from itself.
+- No cookies. Progress is saved in the browser's local storage on the device and goes nowhere.
+- All sound is synthesized in code. Every engine is built from shapes in code. There are no audio files and no model files.
+- The site is built with analytics off. There is one optional switch, described under "Anonymous play counts" below along with exactly what it would send. `node test-devices.mjs` fails if the built site sets a cookie or makes any request to another site.
 - No ads, no purchases, no accounts, no chat, and no links out of the game except the one to the grown-ups page.
 - Core subjects are on by default. One Helpers switch ("Traditional core subjects") can be turned off to also mix in Bible verses. Those are in the source too.
 
 Licensed under the [MIT License](LICENSE): free to read, copy, change and host yourself. The bundled `docs/three.min.js` is three.js r128 (MIT, © three.js authors) and the fonts in `docs/fonts/` are Barlow and Barlow Condensed (SIL Open Font License).
+
+## Helping
+
+You do not need to be a programmer. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
+
+- A question is wrong or confusing: [open an issue](https://github.com/nicholaskmurphy/full-steam-quest/issues/new/choose). This is the report I care about most.
+- You have a question to add: use the "suggest a new question" issue, or add a row to `game.html` yourself.
+- Something is broken on your device: tell me the device and the browser.
+- You write code: pull requests are welcome. Read "What I will and will not merge" in CONTRIBUTING.md first.
+- Or star the repo, or send the link to another parent or a teacher.
 
 ## Working on it
 
