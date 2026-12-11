@@ -1094,6 +1094,9 @@ const MT={a:150+2*L/5+110,b:150+4*L/5-260,H:48,nq:0,on:false,want:false,zone:fal
   Object.assign(MT,{N,P,Tn,x0,x1,z0,z1,pathLen:pl,miss:Math.hypot(res[0],res[1]),sayAt:MT.a+len*.3}); }
 /* rail height along the pass: level beside the main line at each end, then a smooth climb to the summit in the middle */
 MT.y=f=>{ const u=clamp((.5-Math.abs(f-.5)-.14)/.36,0,1); return MT.H*(.5-.5*Math.cos(PI*u)); };
+/* The pass climbs, so a metre of s (flat distance) is a little more than a metre of rail there. MT.ex(s) is how much extra rail there is from the start of the pass to s. */
+{ const E=new Float32Array(MT.N+1), ds=(MT.b-MT.a)/MT.N; for(let i=1;i<=MT.N;i++) E[i]=E[i-1]+Math.hypot(ds,MT.y(i/MT.N)-MT.y((i-1)/MT.N))-ds; MT.E=E; }
+MT.ex=s=>{ const f=clamp((s-MT.a)/(MT.b-MT.a),0,1)*MT.N, i=Math.min(MT.N-1,Math.floor(f)); return lerp(MT.E[i],MT.E[i+1],f-i); };
 /* distance from a ground point to the mountain track; also leaves the rail height at that nearest spot in MT.ny */
 /* These nearest-point lookups are asked for hundreds of thousands of times while the land is built, and once a frame for the camera. A coarse grid over each branch remembers, for every cell, the only track points that could
    be nearest to anywhere inside that cell (any point within the nearest one's distance from the cell centre plus the cell's diagonal). Each lookup then checks that short list in the same order as before, so the answer is exactly the same. */
@@ -3677,6 +3680,35 @@ function placePassVehicle(o,s,half){
   o.rotation.z=0;
   const bg=o.userData.bogies; if(bg){ for(let i=0;i<bg.length;i++){ const b=bg[i]; framePass(s-b.x,F3); const by=Math.atan2(F3.t.z,-F3.t.x), dy=Math.atan2(Math.sin(by-o.rotation.y),Math.cos(by-o.rotation.y)); b.g.rotation.y=dy; } }
 }
+/* ---------- interlocking: one train at a time over each diamond ----------
+   Each branch crosses the passing track twice: on a diamond just after it leaves the main line, and on another just before it rejoins. Each diamond is a block with one owner.
+   The player's train asks for a diamond when its route is set over it (the switch is thrown, or it is on the branch with the diamond ahead of the way it is heading) and
+   keeps it until its last car is clear. The freight asks when it reaches the last place it could still brake to a stand at its stop board, and keeps it until its last car is clear.
+   Whoever asks first gets it. If the player has it, the freight brakes to its stop board and waits. If the freight has it, the switch stays locked for the main line, so the player is
+   never stopped on the way in. A train already on the branch is held short of a diamond the freight is using; that only happens when backing up towards one. The stretch each train must stay out of is
+   measured from the tracks themselves: wherever the two centre lines are less than CLR metres apart, plus M metres at each end. Stop boards sit short of any road crossing. */
+const IXL=(()=>{ const D=[], Fm=mkF(), CLR=6, M=3, HEAD=10.8, TAIL=90.6, AB=.9, AP=3;   // HEAD and TAIL: from the freight's s to its nose and to the back of its caboose
+  for(const br of [BR,MT]){ const len=br.b-br.a; for(const end of [0,1]){ let pLo=1e9, pHi=-1e9, aLo=1e9, aHi=-1e9;
+      for(let k=0;k<=200&&k<=br.N;k++){ const i=end?br.N-k:k, x=br.P[i*2], z=br.P[i*2+1], sb=br.a+len*i/br.N; let sg=sb; for(let it=0;it<5;it++){ framePass(sg,Fm); sg+=(x-Fm.p.x)*Fm.t.x+(z-Fm.p.z)*Fm.t.z; } framePass(sg,Fm);
+        if(Math.hypot(x-Fm.p.x,z-Fm.p.z)<CLR){ pLo=Math.min(pLo,sb); pHi=Math.max(pHi,sb); aLo=Math.min(aLo,sg); aHi=Math.max(aHi,sg); } }
+      let hold=aHi+M+12; for(const cr of CROSSINGS) if(cr.s>hold-9&&cr.s<hold+HEAD+TAIL+9) hold=cr.s+9;   // hold: where the freight's nose waits
+      D.push({br,end,pLo:pLo-M,pHi:pHi+M,aLo:aLo-M,aHi:aHi+M,hold,span:hold-(aLo-M)+HEAD+TAIL,rem:0,owner:null}); } }
+  const X={D,HEAD,TAIL,vLo:-1e9,vHi:1e9,aiCap:1e9,red:null,
+    reset(){ for(const d of D) d.owner=null; X.vLo=-1e9; X.vHi=1e9; X.aiCap=1e9; X.red=null; },
+    /* The switch is locked while the freight has the first diamond of the branch, or has the far one and still has more than 90 m (about 6 seconds) to run to clear it: any less and it is gone before even the fastest train gets near. */
+    locked:br=>D.some(d=>d.br===br&&d.owner==='A'&&(!d.end||d.rem>90)),
+    /* once a frame, before either train moves. head and tail: from the player's s to the front of the engine and to the back of the last car */
+    tick(ai,head,tail){ const s=G.s, v=G.busy&&G.holdV?G.holdV:G.v, fwd=G.dir>0||v>.05, bwd=G.dir<0||v<-.05, sp=Math.abs(ai.v), bd=sp*sp/(2*AB)+10; X.vLo=-1e9; X.vHi=1e9; X.aiCap=1e9; X.red=null;
+      for(let k=0;k<D.length;k++){ const d=D[k], br=d.br, on=br.on, occ=on&&s+head>d.pLo&&s-tail<d.pHi, need=occ||(on&&((fwd&&s+head<=d.pLo)||(bwd&&s-tail>=d.pHi)))||(br.want&&br.zone);
+        const f=(((ai.s-HEAD-d.hold)%L)+L)%L, inside=f>L-d.span;   // f: how far the freight's nose still is from its stop board; inside: past the board and not yet clear of the diamond
+        d.rem=inside?d.span-(L-f):f+d.span;   // how far the freight has to run before its last car is clear of this diamond
+        if(d.owner==='A'&&!inside&&f>L/2) d.owner=null;
+        if(d.owner==='P'&&!need) d.owner=null;
+        if(need&&!d.owner) d.owner='P';
+        if(!d.owner&&(inside||f<bd)) d.owner='A';
+        if(d.owner==='P'&&(inside||f<L/2)) X.aiCap=Math.min(X.aiCap,inside?0:Math.sqrt(2*AB*Math.max(0,f-.3)));
+        if(on&&d.owner!=='P'&&!occ){ if(s+head<=d.pLo){ const c=Math.sqrt(2*AP*Math.max(0,d.pLo-s-head-.5)); if(c<X.vHi){ X.vHi=c; X.red=d; } } else { const c=-Math.sqrt(2*AP*Math.max(0,s-tail-d.pHi-.5)); if(c>X.vLo){ X.vLo=c; X.red=d; } } } } } };
+  return X; })();
 
 function syncUnits(){ const n=nUnits(), l=LC;
   if(n>1){ if(!l.ul){ const g=l.grp, bx=new T.Box3(), b2=new T.Box3(); g.updateMatrixWorld(true); const inv=new T.Matrix4().copy(g.matrixWorld).invert();
@@ -7628,7 +7660,7 @@ function openFix(key){ const pool=FIX.filter(f=>!P.fixed.includes(f.key)), r=(ke
   $('fixStage').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" font-family="Arial,sans-serif">'+r.svg()+'</svg>'; fixS.root=$('fixStage').firstChild;
   document.body.classList.add('quizzing'); $('fix').hidden=false; fixPhase('learn'); cancelAnimationFrame(fixS.raf); fixS.raf=requestAnimationFrame(fixLoop); $('fixNext').focus(); }
 function closeFix(){ cancelAnimationFrame(fixS.raf); fixS.r=null; try{ if(canSpeak) speechSynthesis.cancel(); }catch(_){} $('fix').hidden=true; document.body.classList.remove('quizzing'); G.busy=false; G.holdV=0; lastQuizT=G.time; saveGame(); if(fixS.auto) toast('Repaired. Back on the road!'); fixS.auto=false; }
-function breakdown(){ G.busy=true; G.v=0; G.holdV=0; fixS.auto=true; burst('lowpass',180,.5,.5); burst('highpass',2400,1.4,.12); setTimeout(()=>openFix(),1100); }
+function breakdown(){ G.busy=true; G.estop=8; G.holdV=0;   /* the brakes go into emergency: a hard stop, not a freeze */ fixS.auto=true; burst('lowpass',180,.5,.5); burst('highpass',2400,1.4,.12); setTimeout(()=>openFix(),1100); }
 $('fixNow').addEventListener('click',()=>{ $('helpers').hidden=true; G.menu=false; fixS.auto=false; openFix(); });
 function afterDelivery(){ if(H.breaks&&(G.playT||0)>600) setTimeout(()=>showBreak(()=>openQuiz('load')),1800); else setTimeout(()=>openQuiz('load'),1800); }
 /* ---------- cargo flow ---------- */
@@ -7670,16 +7702,17 @@ function updateCargo(dt){ const a=G.anim, baseY=1.25, n=nCars(); if(a) a.t+=dt; 
 /* ---------- the switch: offer the lake bridge before the junction, then hold that route until the whole train is back on the main ---------- */
 Object.assign(BR,{name:'Lake bridge',skip:[0,1],hello:'Crossing the lake bridge!',sayAt:BR.s0-30});
 const BRS=[BR,MT]; let SW=BR;
-function switchUI(){ $('swMain').classList.toggle('on',!SW.want); $('swBridge').classList.toggle('on',SW.want); $('swBridge').textContent=SW.name; $('swCue').textContent=SW.want?'Switch set for the '+SW.name.toLowerCase():'Switch set for the main line'; }
-function switchSet(w){ if(!SW.zone) return; SW.want=w; switchUI(); tone(w?880:660,0,.12,'square',.05); }
+function switchUI(){ $('swMain').classList.toggle('on',!SW.want); $('swBridge').classList.toggle('on',SW.want); $('swBridge').textContent=SW.name; $('swCue').textContent=SW.lk?(SW.ask?'Freight train on the crossing ahead. The switch will throw when it clears.':'Freight train on the crossing ahead. The switch is locked for now.'):SW.want?'Switch set for the '+SW.name.toLowerCase():'Switch set for the main line'; }
+function switchSet(w){ if(!SW.zone) return; SW.ask=w&&IXL.locked(SW); SW.want=w&&!SW.ask; switchUI(); tone(SW.ask?440:w?880:660,0,.12,'square',.05); }   /* asked for while the freight has the crossing: the request is kept, and the switch throws by itself if the freight clears in time */
 function switchTick(){ const s=G.s;
-  for(const br of BRS){ const ahead=wrap(br.a-s);
+  for(const br of BRS){ const ahead=wrap(br.a-s), lk=IXL.locked(br);
+    if(lk!==!!br.lk){ br.lk=lk; if(lk&&br.want){ br.want=false; br.ask=true; } else if(!lk&&br.ask&&br.zone){ br.ask=false; br.want=true; tone(880,0,.12,'square',.05); } if(SW===br&&br.zone) switchUI(); }   // the freight has the diamond: the switch cannot be thrown under it
     if(br.on&&(s<br.a-30||s>br.b+260)) br.on=false;
     // not offered when the next stop is one the branch goes around
     const zone=G.started&&!br.on&&!G.busy&&!shopOpen&&!G.menu&&!LIM.locked&&G.dir>0&&ahead>25&&ahead<300&&!br.skip.includes(G.target);
     if(zone!==br.zone){ br.zone=zone;
-      if(zone){ SW=br; br.want=false; $('switch').hidden=false; switchUI(); }
-      else { if(SW===br) $('switch').hidden=true; if(br.want&&ahead<=25&&ahead>0&&G.dir>0){ br.on=true; br.said=false; toast('Switch thrown. Taking the '+br.name.toLowerCase()+'.'); } br.want=false; } }
+      if(zone){ SW=br; br.want=false; br.ask=false; $('switch').hidden=false; switchUI(); }
+      else { if(SW===br) $('switch').hidden=true; if(br.want&&!lk&&ahead<=25&&ahead>0&&G.dir>0){ br.on=true; br.said=false; toast('Switch thrown. Taking the '+br.name.toLowerCase()+'.'); } else if(br.ask&&ahead<=25&&ahead>0) toast('The freight train still has the crossing. Staying on the main line this time.'); br.want=false; br.ask=false; } }
     if(br.on&&!br.said&&s>br.sayAt){ br.said=true; toast(br.hello); launchFireworks(4); if(br===BR) KID_FX.whaleT=0; } } }
 $('swMain').addEventListener('click',()=>switchSet(false)); $('swBridge').addEventListener('click',()=>switchSet(true));
 addEventListener('keydown',e=>{ if(e.code==='KeyB'&&SW.zone&&!e.repeat) switchSet(!SW.want); });
@@ -7707,7 +7740,7 @@ $('locoPrev').addEventListener('click',()=>{ cycleLoco(-1); $('locoPrev').blur()
 $('locoNext').addEventListener('click',()=>{ cycleLoco(1); $('locoNext').blur(); });
 $('locoNow').addEventListener('click',()=>{ openTrainPick(); $('locoNow').blur(); });
 $('tpClose').addEventListener('click',closeTrainPick);
-$('tpToShop').addEventListener('click',()=>{ closeTrainPick(); openShop(); });
+$('tpToShop').addEventListener('click',()=>{ closeTrainPick(); if(Math.abs(G.v)>.05){ G.estop=8; shopWant=true; } else openShop(); });   /* still rolling: brake hard to a stand first, then the shop opens */
 $('trainPick').addEventListener('click',e=>{ if(e.target===$('trainPick')) closeTrainPick(); });
 $('skyBtn').addEventListener('click',()=>{ setSky(SKY.mode+1); $('skyBtn').blur(); });
 let freshGame=false, startLvl=2;
@@ -7831,10 +7864,14 @@ function shadowTick(){
   }
   const s=Math.round(G.s*50)+P.sel.loco*1e5+(G.anim?G.anim.t*20:0);
   if(shDirty||s!==shSig||shN>=90){ shDirty=false; shSig=s; shN=0; renderer.shadowMap.needsUpdate=true; } }
+/* the place d metres of rail behind the engine. On the mountain climb that is a little less than d metres of s, so the couplings stay the same length on the grade */
+function behind(d){ let s=G.s-d; if(MT.on){ const e=MT.ex(G.s); for(let k=0;k<3;k++) s=G.s-d+e-MT.ex(s); } return s; }
 function step(dt){
   G.time+=dt; G.cheer=Math.max(0,(G.cheer||0)-dt);
-  switchTick(); if(shopWant){ if(G.busy||G.menu||LIM.locked||!G.started) shopWant=false; else if(Math.abs(G.v)<=.3) openShop(); }
+  switchTick(); if(shopWant){ if(G.busy||G.menu||LIM.locked||!G.started) shopWant=false; else if(Math.abs(G.v)<=.05) openShop(); }
   const locked=G.busy||!G.started||shopOpen||shopWant||!!G.menu||LIM.locked, wantB=locked||input.brake, wantP=!wantB&&input.power, v0=G.v, isSteam=!!LC.bigSteam, isPump=LC.kind==='pump';
+  const held=G.busy&&G.holdV?Math.abs(G.holdV):0;   /* a signal check freezes the train in mid-run and lets it carry on at the same speed afterwards; while frozen it must not creep, and it keeps the lean and sway it had */
+  IXL.tick(AI_TRAIN,16,Math.max(240,carBase()+nCars()*CARN+7));   /* 240 m: longer than the longest train there is, so swapping to a longer engine or adding cars can never put a car onto a diamond that has already been given to the freight */
   G.power=approach(G.power,wantP?1:0,dt*(wantP?.5:1.1)); G.brake=approach(G.brake,wantB?1:0,dt*(wantB?1.6:2.2));   /* air brakes take a moment to set and to let go */
   const steamK=LC.kind==='steam', brakeMax=G.loaded?1.95:2.5, steamF=steamK?.75+.31*(G.psi===undefined?.8:G.psi):1;   /* a loaded train has more weight to stop; a steam engine pulls with whatever pressure the fireman has kept up */
   const nearStop=Math.abs(wrap(G.s-ST[G.target].s))<88;
@@ -7843,10 +7880,12 @@ function step(dt){
   else { G.turbo=approach(G.turbo,0,dt*4); G.turboCharge=Math.min(1,G.turboCharge+dt/5.5); }
   { const tf=$('turboFill'), tb=$('bTurbo'); if(tf) tf.style.width=Math.round(G.turboCharge*100)+'%'; if(tb) tb.classList.toggle('hot',G.turbo>.1); }
   const sp=Math.abs(G.v), vmax=(G.dir>0?(isPump?11:LC.vmaxBase!==undefined?LC.vmaxBase+P.sel.eng*(LC.vmaxStep||1):[27.5,29.9,32.3,35.8,40.3][P.sel.eng]+(isSteam?2:0)+(LC.vmaxBonus||0)):(isPump?5:7))+(G.turbo>.1?10.8:0);
-  G.v+=G.dir*G.power*(G.loaded?1.0:1.25)*(isPump?1.1:(1+P.sel.eng*.22)*(1+(nUnits()-1)*.3))*(G.turbo>.1?2.15:1)*steamF*Math.max(0,1-sp/vmax)*dt;
+  if(!held) G.v+=G.dir*G.power*(G.loaded?1.0:1.25)*(isPump?1.1:(1+P.sel.eng*.22)*(1+(nUnits()-1)*.3))*(G.turbo>.1?2.15:1)*steamF*Math.max(0,1-sp/vmax)*dt;
   if(G.turbo>.1&&LC.stack){ turboT-=dt; if(turboT<=0){ turboT=.028; emit(LC.stack[0],LC.stack[1],LC.stack[2],TURBOK,-G.dir*4+(Math.random()-.5)*1.6,4.5+Math.random()*2,(Math.random()-.5)*1.4,.9); emit(-LC.half,1.6,(Math.random()-.5)*1.4,TURBOK,-G.dir*8,.8+(Math.random()-.5),0,.7); } }
   if(Math.abs(G.v)>.5) G.v-=9.8*Math.sin(loco.userData.pitch||0)*.3*dt;
-  const dec=(.03+.0005*sp*sp+G.brake*brakeMax)*dt; if(Math.abs(G.v)<=dec) G.v=0; else G.v-=Math.sign(G.v)*dec;
+  const dec=(.03+.0005*sp*sp+G.brake*brakeMax+(G.estop||0))*dt; if(Math.abs(G.v)<=dec){ G.v=0; G.estop=0; } else G.v-=Math.sign(G.v)*dec;
+  /* a diamond the freight is using: the train is brought to a stand short of it, however the controls are held */
+  if(G.v>IXL.vHi||G.v<IXL.vLo){ G.v=clamp(G.v,IXL.vLo,IXL.vHi); if(IXL.red&&G.time-(IXL.saidT||-99)>20&&!locked){ IXL.saidT=G.time; toast('Red signal: the freight train is on the crossing ahead. Wait for it to clear.'); } }
   G.acc+=((G.v-v0)/Math.max(dt,.001)-G.acc)*Math.min(1,dt*3);
   const sPrev=G.s; G.s=((G.s+G.v*dt)%L+L)%L;
   if(!locked){ G.playT=(G.playT||0)+dt;
@@ -7854,23 +7893,23 @@ function step(dt){
     if(H.repairs&&!G.busy&&G.v>5){ G.wear=(G.wear||0)+G.v*dt; if(G.wear>(G.nextBreak||1500)&&G.deliveries>=1&&G.time-lastQuizT>10&&Math.abs(wrap(G.s-ST[G.target].s))>220){ G.wear=0; G.nextBreak=2600+Math.random()*2200; breakdown(); } }
     if(input.power||input.brake||Math.abs(G.v)>.3||Math.abs(wrap(G.s-ST[G.target].s))<=32) G.idle=0; else { G.idle=(G.idle||0)+dt; if(H.nudge&&G.idle>12){ G.idle=0; toast('Hold Power to drive to '+ST[G.target].name+'.'); const b=$('bPower'); b.classList.add('nudge'); setTimeout(()=>b.classList.remove('nudge'),5000); } } }
   if(!locked){ const r=wrap(G.s-ST[G.target].s); if(Math.abs(r)<=32&&Math.abs(G.v)<.02&&!input.power) arrive(); }
-  const n=nCars(), sw=Math.min(1,sp/12), jBump=Math.exp(-(((G.s%11.9)+11.9)%11.9/11.9)*14)*.024*sw;
+  const n=nCars(), sw=Math.min(1,(held||sp)/12), jBump=Math.exp(-(((G.s%11.9)+11.9)%11.9/11.9)*14)*.024*sw;
   placeVehicle(loco,G.s,LC.half);
   { const d=Math.atan2(Math.sin(loco.rotation.y-G.psi0),Math.cos(loco.rotation.y-G.psi0)); G.psi0=loco.rotation.y;
-    const sc2=sp>1?d/(sp*dt):0; G.curv+=(Math.abs(sc2)-G.curv)*Math.min(1,dt*2); G.curvS=(G.curvS||0)+(clamp(sc2,-0.015,0.015)-(G.curvS||0))*Math.min(1,dt*2.4); }
+    const sc2=sp>1?d/(sp*dt):0; if(!held){ G.curv+=(Math.abs(sc2)-G.curv)*Math.min(1,dt*2); G.curvS=(G.curvS||0)+(clamp(sc2,-0.015,0.015)-(G.curvS||0))*Math.min(1,dt*2.4); } }
   const bank=-clamp((G.curvS||0)*3.8,-.045,.045)*sw; // subtle inward superelevation on curves
   loco.position.y-=jBump; loco.rotation.x=bank+(Math.sin(G.time*2.3)*.004+Math.sin(G.time*5.3)*.0015)*sw; loco.rotation.z+=clamp(G.acc,-3,3)*(isSteam?.0015:.0035);
-  if(isSteam){ placeVehicle(steam.tender,G.s-20.65,4.6); steam.tender.rotation.x=bank+Math.sin(G.time*2.5+1)*.005*sw; steam.theta-=G.v*dt/steam.R;
+  if(isSteam){ placeVehicle(steam.tender,behind(20.65),4.6); steam.tender.rotation.x=bank+Math.sin(G.time*2.5+1)*.005*sw; steam.theta-=G.v*dt/steam.R;
     frame(G.s+6.5,F3); const fy=Math.atan2(-F3.t.z,F3.t.x), swing=clamp(Math.atan2(Math.sin(fy-loco.rotation.y),Math.cos(fy-loco.rotation.y)),-.12,.12);
     steam.update(steam.theta,swing); }
   if(loco.userData.anim) loco.userData.anim(G.time,G.s,G.v,input.horn&&!locked,dt);
-  { const nu=nUnits(); for(let u=0;u<nu-1&&u<LC.extra.length;u++){ const e=LC.extra[u], so=G.s-(u+1)*LC.ul; placeVehicle(e.g,so,LC.half); e.g.rotation.x=bank+Math.sin(G.time*2.3+u+1)*.004*sw; if(e.t){ placeVehicle(e.t,so-(LC.tender?LC.tender.off:20.65),LC.tender?LC.tender.half:4.6); e.t.rotation.x=bank+Math.sin(G.time*2.5+u)*.005*sw; } } }
-  if(LC.tender){ placeVehicle(LC.tender.grp,G.s-LC.tender.off,LC.tender.half); LC.tender.grp.rotation.x=bank+Math.sin(G.time*2.5+1)*.005*sw; }
+  { const nu=nUnits(); for(let u=0;u<nu-1&&u<LC.extra.length;u++){ const e=LC.extra[u], uo=(u+1)*LC.ul; placeVehicle(e.g,behind(uo),LC.half); e.g.rotation.x=bank+Math.sin(G.time*2.3+u+1)*.004*sw; if(e.t){ placeVehicle(e.t,behind(uo+(LC.tender?LC.tender.off:20.65)),LC.tender?LC.tender.half:4.6); e.t.rotation.x=bank+Math.sin(G.time*2.5+u)*.005*sw; } } }
+  if(LC.tender){ placeVehicle(LC.tender.grp,behind(LC.tender.off),LC.tender.half); LC.tender.grp.rotation.x=bank+Math.sin(G.time*2.5+1)*.005*sw; }
   // coupler slack run-in / run-out: each trailing car lags acceleration slightly on damped coupler springs
   const slTgt=clamp(G.acc*.11,-.22,.22);
   for(let i=0;i<=n&&i<carSlack.length;i++){ const tgt=i===0?slTgt:carSlack[i-1]*.96+slTgt*.08; carSlack[i]+=(tgt-carSlack[i])*Math.min(1,dt*(5.5-i*.4)); }
-  cars.forEach((c,i)=>{ if(i<n){ const cs=G.s-carBase()-i*CARN-(carSlack[i]||0)*(i+1)*.35, cj=Math.exp(-(((cs%11.9)+11.9)%11.9/11.9)*14)*.022*sw; placeVehicle(c,cs,5.7); c.position.y-=cj; c.rotation.x=bank+Math.sin(G.time*2.7+i*1.9)*.006*sw; } });
-  if(caboose.visible){ const cs=G.s-carBase()-n*CARN+1.1-(carSlack[n]||0)*(n+1)*.35; placeVehicle(caboose,cs,3.9); caboose.rotation.x=bank+Math.sin(G.time*2.8+1.2)*.007*sw;
+  cars.forEach((c,i)=>{ if(i<n){ const cs=behind(carBase()+i*CARN+(carSlack[i]||0)*(i+1)*.35), cj=Math.exp(-(((cs%11.9)+11.9)%11.9/11.9)*14)*.022*sw; placeVehicle(c,cs,5.7); c.position.y-=cj; c.rotation.x=bank+Math.sin(G.time*2.7+i*1.9)*.006*sw; } });
+  if(caboose.visible){ const cs=behind(carBase()+n*CARN-1.1+(carSlack[n]||0)*(n+1)*.35); placeVehicle(caboose,cs,3.9); caboose.rotation.x=bank+Math.sin(G.time*2.8+1.2)*.007*sw;
     if(caboose.userData.fred) caboose.userData.fred.material.opacity=Math.sin(G.time*5.8)>0?.95:.08; }
   // braking wheel sparks when slowing hard
   if(G.brake>.5&&sp>4.5&&!isPump){ sparkT-=dt; if(sparkT<=0){ sparkT=.045; const zs=Math.random()<.5?-1:1, ax=LC.axles||AX_D, wx=ax[Math.floor(Math.random()*ax.length)]; emit(clamp(wx,-8,8),.26,zs*.78,SPARK,(Math.random()-.5)*2-G.dir*sp*.25,.7+Math.random()*1.4,zs*(.6+Math.random()*1.2),.3); } }
@@ -7923,13 +7962,17 @@ function step(dt){
     tmp2.set(f[0]+Math.cos(fy)*cy*20,f[1]+bob+Math.sin(pit)*20,f[2]+swayZ*.4+Math.sin(fy)*cy*20); loco.localToWorld(tmp2); camera.up.set(0,1,0); camera.lookAt(tmp2); camera.rotateZ(Math.sin(G.time*1.45+.6)*.006*sw-cam.look*.05);
     { const fov=66+spd*7; if(Math.abs(camera.fov-fov)>.15){ camera.fov=fov; camera.updateProjectionMatrix(); } }
     if(P.sel.loco!==2){ gaugeT-=dt; if(gaugeT<=0){ gaugeT=.12; drawGauges(); } } if(P.sel.loco===1){ const ud=steam.eng.userData; ud.thr.rotation.z=.25-G.power*.5; ud.brk.rotation.y=-.5+G.brake; } }
-  else { const psi=loco.rotation.y; if(!cam.init){ cam.psi=psi; cam.init=true; }
+  else { const psi=loco.rotation.y; if(!cam.init){ cam.psi=psi; cam.init=true; cam.tx=LC.tgt[0]; cam.ty=LC.tgt[1]; cam.gh=undefined; }
     cam.psi+=Math.atan2(Math.sin(psi-cam.psi),Math.cos(psi-cam.psi))*Math.min(1,dt*2.5);
-    const tm=TUNNEL.mix||0, useYaw=lerp(cam.yaw,.06,tm*.92), usePit=lerp(cam.pitch,.11,tm*.92), tunDist=isSteam?31:22, useDist=lerp(cam.dist,Math.min(cam.dist,tunDist),tm*.9);
+    { const k=Math.min(1,dt*5); cam.tx+=(LC.tgt[0]-cam.tx)*k; cam.ty+=(LC.tgt[1]-cam.ty)*k; }   /* each engine has its own spot the camera looks at; ease over to it on an engine switch */
+    const tm0=TUNNEL.mix||0, tm=tm0*tm0*(3-2*tm0), useYaw=lerp(cam.yaw,.06,tm*.92), usePit=lerp(cam.pitch,.11,tm*.92), tunDist=isSteam?31:22, useDist=lerp(cam.dist,Math.min(cam.dist,tunDist),tm*.9);
     const a=cam.psi+PI+useYaw, cp=Math.cos(usePit);
-    tmp.set(loco.position.x+Math.cos(psi)*LC.tgt[0],loco.position.y+LC.tgt[1]+tm*.9,loco.position.z-Math.sin(psi)*LC.tgt[0]);
-    camera.position.set(tmp.x+Math.cos(a)*cp*useDist,Math.min(tmp.y+Math.sin(usePit)*useDist,tm>.2?8.1:999),tmp.z-Math.sin(a)*cp*useDist);
-    const gh=Math.max(terrainH(camera.position.x,camera.position.z),-2)+2.4; if(camera.position.y<gh) camera.position.y=gh;
+    tmp.set(loco.position.x+Math.cos(psi)*cam.tx,loco.position.y+cam.ty+tm*.9,loco.position.z-Math.sin(psi)*cam.tx);
+    { const cy=tmp.y+Math.sin(usePit)*useDist; camera.position.set(tmp.x+Math.cos(a)*cp*useDist,lerp(cy,Math.min(cy,8.1),clamp(tm*1.5,0,1)),tmp.z-Math.sin(a)*cp*useDist); }   /* under the tunnel roof: the height limit comes in with the tunnel blend (it used to switch on in one frame, which dropped a high camera 30 m at the portal), and the blend itself now starts and ends gently */
+    /* keep the camera above the ground. Beside the mountain line the ground height is worked out in 2 m steps along the track (about half a metre each on the climb), and a camera riding on it jumped at every step.
+       The ground is now read at four spots half a metre apart along the direction of travel and averaged, which turns the steps into a slope, and the result is eased. */
+    { const cx=camera.position.x, cz=camera.position.z, ux=Math.cos(psi), uz=-Math.sin(psi); let gh=0; for(let k=-1.5;k<2;k++) gh+=terrainH(cx+ux*k*.5,cz+uz*k*.5); gh=Math.max(gh/4,-2)+2.4;
+      cam.gh=cam.gh===undefined||Math.abs(gh-cam.gh)>6?gh:cam.gh+(gh-cam.gh)*Math.min(1,dt*12); if(camera.position.y<cam.gh) camera.position.y=cam.gh; }
     camera.up.set(0,1,0); camera.lookAt(tmp); }
   /* ---------- living railroad tick: tunnel, crossings, AI train, switch vanes, wildlife, lights & snow ---------- */
   // 1. Switch target vanes smoothly rotate 90 degrees when thrown
@@ -7946,9 +7989,8 @@ function step(dt){
   }
   // 3. AI Passing Freight Train (with diamond crossing safety yield & friendly horn greeting!)
   { const ai=AI_TRAIN;
-    let yieldStop=false;
-    if(BR.on||MT.on){ for(const ds of ai.diamonds){ const dp=Math.abs(wrap(G.s-ds)), da=wrap(ai.s-ds); if(dp<65&&da>14&&da<75){ yieldStop=true; break; } } }
-    ai.v+=( (yieldStop?0:ai.baseV) - ai.v )*Math.min(1,dt*2.4);
+    /* the freight obeys the interlocking: it brakes like a train (0.9 m/s2) to its stop board when the player has the diamond ahead, and pulls away gently once it is given the road */
+    { const dir=Math.sign(ai.baseV), sp=Math.abs(ai.v), cap=Math.min(Math.abs(ai.baseV),IXL.aiCap); ai.v=dir*approach(sp,cap,dt*(sp>cap?1.3:.45)); }
     ai.s=((ai.s+ai.v*dt)%L+L)%L;
     placePassVehicle(ai.loco,ai.s,6.2);
     for(let i=0;i<ai.cars.length;i++) placePassVehicle(ai.cars[i],ai.s+18.4+i*16.6,5.5);
@@ -7979,7 +8021,7 @@ function step(dt){
     const dMe=(!BR.on&&!MT.on)?wrap(G.s-cr.s):999; // negative = approaching, positive = past
     if(dMe!==999){ if(cr.prevD<0&&dMe>=0&&dMe<30&&G.v>0&&G.run){ G.run.cross++; if(cr.bonusDone||hornNow) G.run.whis++; } cr.prevD=dMe; }
     const dAi=wrap(AI_TRAIN.s-cr.s);
-    const nearMe=(dMe>-175&&dMe<115), nearAi=(dAi>-115&&dAi<175);
+    const nearMe=(dMe>-175&&dMe<115), nearAi=(dAi>-115&&dAi<175)&&(Math.abs(AI_TRAIN.v)>.3||(dAi>-IXL.TAIL-6&&dAi<IXL.HEAD+6));   // a freight standing short of the road (waiting at a diamond) lets the gates go up; they come down again as it starts to move
     cr.active=nearMe||nearAi;
     cr.gate=approach(cr.gate,cr.active?1:0,dt*(cr.active?.75:.55));
     if(Math.abs(dMe)>260) cr.bonusDone=false;
@@ -8250,13 +8292,17 @@ function loop(now){ requestAnimationFrame(loop); if(glLost){ last=now; return; }
   try{ resize(); step(dt); if(!veiled) draw(); else if((veilT+=gap)>=10*FRAME_MS-4){ veilT=0; draw(); } if(loopErr){ loopErr=0; glNote(''); } }
   catch(e){ if(++loopErr===1){ try{ console.error('frame skipped:',e&&e.stack||e); }catch(_){} } if(loopErr===150){ try{ saveGame(); }catch(_){} glNote('Something went wrong with the picture. Your game is saved.',true); } }
   PERF.work+=(performance.now()-w0-PERF.work)*.05; }
-window.__game={SIGNALS,WHIS,H,syncPad,RAIL_FACTS,get glLost(){return glLost},get loopErr(){return loopErr},MT,PERF,renderer,BR,terrainH,LIM,get LIMIT_S(){return LIMIT_S},limitTick,audio:()=>A&&{state:AC.state,keys:Object.keys(A).length,clack:A.clackBuf.duration,joint:A.joint},G,ST,cam,input,L,P,LOCOS,caboose,cars,ensureLoco,addXP,setView,makeQ,QK,openQuiz,step,saveGame,applyLook,steam,answer,SKY,setSky,CROSSINGS,TUNNEL,AI_TRAIN,WILDLIFE,craneRig,launchFireworks,KID_FX,openTrainPick,closeTrainPick,cycleLoco};
+window.__game={SIGNALS,WHIS,H,syncPad,RAIL_FACTS,get glLost(){return glLost},get loopErr(){return loopErr},MT,PERF,renderer,BR,terrainH,LIM,get LIMIT_S(){return LIMIT_S},limitTick,audio:()=>A&&{state:AC.state,keys:Object.keys(A).length,clack:A.clackBuf.duration,joint:A.joint},G,ST,cam,input,L,P,LOCOS,caboose,cars,ensureLoco,addXP,setView,makeQ,QK,openQuiz,step,saveGame,applyLook,steam,answer,SKY,setSky,CROSSINGS,TUNNEL,AI_TRAIN,WILDLIFE,craneRig,launchFireworks,KID_FX,openTrainPick,closeTrainPick,cycleLoco,IXL,frame,framePass};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot) hot.snapshot(()=>snapshot());
 applyHelp();
+/* Draws everything once before play starts: things that are hidden or out of view at the start (the crane, cargo, the far side of the loop) would otherwise have their
+   shaders built and their shapes and textures sent to the graphics card in the middle of a run, each one a dropped frame or several. The picture is drawn again normally straight after, so this frame is never seen. */
+function warmGPU(){ if(glLost) return; const off=[], cull=[]; try{ resize(); scene.traverse(o=>{ if(o.isLight) return; if(!o.visible){ off.push(o); o.visible=true; } if(o.frustumCulled){ cull.push(o); o.frustumCulled=false; } }); shDirty=true; draw(); }catch(_){}
+  for(const o of off) o.visible=false; for(const o of cull) o.frustumCulled=true; shDirty=true; try{ draw(); }catch(_){} }
 function boot(data){ $('boot').hidden=true; $('go').disabled=false; const sv=(data&&data.v?data:null)||readSave(); applyLook();
   if(sv&&applySave(sv)){ applyHelp(); $('go').textContent='Continue your run'; $('newGame').hidden=false; } else { freshGame=true; $('lvlRow').hidden=false; applyHelp(); }
-  requestAnimationFrame(loop); }
+  warmGPU(); requestAnimationFrame(loop); }
 if(hot&&hot.ready) hot.ready(boot); else boot((hot&&hot.data)||{});
 })();
 </script>
