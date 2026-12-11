@@ -50,7 +50,7 @@ You do not need to be a programmer. [CONTRIBUTING.md](CONTRIBUTING.md) has the d
 - `home.html` is the home page source.
 - `python3 build.py [base-url]` writes the site to `docs/`: `index.html` (home page), `play.html` (the game), `404.html`, `robots.txt` and `sitemap.xml`. Screenshots for the home page live in `docs/img/`.
 - `node test.mjs file://$PWD/docs/play.html` runs a headless Chrome smoke test.
-- `node test-devices.mjs [screenshot-dir]` serves `docs/` on a local port and checks it at Chromebook (1366x768), iPad landscape (1024x768), iPad portrait (768x1024), iPhone portrait (390x844), iPhone landscape (844x390), small phone portrait (360x640) and small phone landscape (667x375) sizes with touch input: 0 JS errors, nothing clipped or overlapping on the start, driving and quiz views, 44px touch targets, all 23 engines build, no cookies, and no requests leaving the site. Run both tests after every build.
+- `node test-devices.mjs [screenshot-dir]` serves `docs/` on a local port and checks it at Chromebook (1366x768), iPad landscape (1024x768), iPad portrait (768x1024), iPhone portrait (390x844), iPhone landscape (844x390), small phone portrait (360x640), small phone landscape (667x375), and tiny phone portrait (320x568) sizes with touch input: 0 JS errors, nothing clipped or overlapping on the start, driving and quiz views, 44px touch targets, all 23 engines build, no cookies, and no requests leaving the site. Run both tests after every build.
 - `node test-run.mjs` is the motion soak test. It drives the built game on a virtual clock over the whole loop and both branches, forward and in reverse, at 60 and 30 frames a second and with dropped frames, and starts the passing freight at every spacing so the two trains meet at each diamond. It fails if any vehicle or the camera jumps, cars stretch or bunch, speed snaps, or the player's train comes within 0.25 m of the freight. `--quick` runs a shorter pass and `--full` a denser one.
 - The test scripts use Google Chrome by default. Set `CHROME=/path/to/chrome-headless-shell` to run them in another Chromium build, for example when Chrome is busy.
 - `docs/parents.html` is hand-written. `build.py` only rewrites its privacy paragraph (`<p id="privacy">`) and canonical link.
@@ -79,10 +79,38 @@ Rules that hold either way: no cookies, no local identifiers, no names or typed 
 
 Engine and shop items are saved by position, never by name, so display names can change without touching `dfr-save-v2` saves.
 
+## Controls
+
+**Phones and tablets (touch):**
+
+- **Drive lever (right side):** push up to go, leave in the middle to coast, pull down to brake. It stays where you put it.
+- **Horn (bottom left):** hold to blow the horn or steam whistle. Near a road crossing, the long-long-short-long whistle code appears right beside it.
+- **Top status strip:** shows the next station, distance, signal light, speed, XP, play timer, and the menu button (Shop, Pick a train, View, Sky/weather, Reverse, Sound, Save game, Helpers, Full screen).
+- **Come-and-go buttons:** Reverse appears when stopped past a platform (or while backing up), Stoke fire appears on steam engines when pressure runs low, and Turbo appears when Arcade extras is turned on in Helpers.
+- **Swipe sideways** on the 3D view to switch camera views. A stray tap does not change the view.
+- **Switch bar:** appears ahead of the Lake Bridge and Mountain Pass junctions so you can throw the switch (or wait when Express 77 has the crossing).
+
+**Chromebook, laptop and desktop (keyboard and mouse):**
+
+- `Up` / `W`: Go (power)
+- `Down` / `S` / `Space`: Brake
+- `H`: Horn or whistle
+- `R`: Reverse or Forward (when stopped)
+- `V` or `C` (or click the 3D view): Change camera view
+- `B`: Throw branch switch when approaching a junction
+- `X`: Stoke fire (steam engines)
+- `Z`: Turbo boost (when Arcade extras is on)
+- `L` or `[` / `]`: Pick or cycle trains
+- `T`: Change sky and weather
+- `M`: Mute or unmute sound
+- `F`: Sky fireworks (when Arcade extras is on)
+- `1` to `4`: Pick a quiz answer
+- You can also drag the on-screen drive lever with a mouse.
+
 ## Real-railroad rules in the game
 
-- Three-light signals before each station: red until the signal check is answered, then green (clear) or yellow (be ready to stop at the next station), red again behind the train. Dark when no train is near.
-- Crossing whistle: long, long, short, long, started at the W post. The cab panel shows the code as it is sounded.
+- Three-light signals before each station: red until the signal check is answered, then green (clear) or yellow (be ready to stop at the next station), red again behind the train. Dark when no train is near. When Express 77 holds a diamond crossing ahead, the status strip shows a red signal light and a wait cue until the track clears.
+- Crossing whistle: long, long, short, long, started at the W post. The whistle code appears beside the horn button as it is sounded.
 - A loaded train brakes more slowly than an empty one, and the air brakes take a moment to set and release.
 - Steam engines need firing: Stoke fire raises boiler pressure, pulling uses it, and the safety valve blows off when the boiler is full.
 - A run report after each delivery gives up to three stars and one railroad fact.

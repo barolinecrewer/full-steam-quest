@@ -225,6 +225,10 @@ try{
   // 8. things that happen while moving: view changes, engine switches beside the freight, cab view, signal checks, a breakdown, the shop
   add({name:'view changes and engine switches at speed, freight alongside',loco:0,sel:MAXSEL,s:1700,v:25,ai:1900,frames:60*70,speed:'top',
     events:[{when:'G.time-(st.t||(st.t=G.time))>4',do:"st.t=G.time; st.n=(st.n||0)+1; if(st.n%2) $('bView').click(); else { const o=[1,0,17,3,"+WIDE+",5][(st.n/2|0)%6]; if(!P.own.loco.includes(o)) P.own.loco.push(o); P.sel.loco=o; g.applyLook(); }",cam:true,every:true}],expect:[['st.n>=12','change view and engine many times']]});
+  /* the same, but every 1.3 s and all the way round, so a change lands at every part of the tunnel and of both branches, in every outside view (in the cab an engine change is a cut to the new cab, so there the view is changed instead) */
+  for(const [nm,br] of [['main loop',''],['both branches','BR,MT']])
+    add({name:`engine or view change every 1.3 s, ${nm}`,group:'engine and view changes all round the lap',loco:0,sel:MAXSEL,s:560,v:25,ai:1900,frames:60*(br?170:120),speed:'top',branch:br,
+      events:[{when:'G.time-(st.t||(st.t=G.time))>1.3',do:"st.t=G.time; st.n=(st.n||0)+1; if(st.n%3||G.fp) $('bView').click(); else { const o=[1,0,17,3,"+WIDE+",5,14][(st.n/3|0)%7]; if(!P.own.loco.includes(o)) P.own.loco.push(o); P.sel.loco=o; g.applyLook(); }",cam:true,every:true}],until:'st.dist>'+(L+100),expect:[['st.dist>'+L,'cover the whole loop']]});
   for(const [loco,nm] of [[LONG,'longest steam'],[0,'diesel']]) for(const [n,vw] of [[0,'chase'],[3,'high']])
     add({name:`through the tunnel, ${vw} view, ${nm}`,group:'camera through the tunnel',loco,sel:MAXSEL,s:560,v:25,ai:1900,frames:60*30,speed:'top',events:[{when:'!st.v',do:`st.v=1; for(let i=0;i<${n};i++) $('bView').click()`,cam:true}],until:'G.s>1000',expect:[['G.s>1000','run through the tunnel']]});
   add({name:'cab view round the loop and both branches',loco:LONG,sel:MAXSEL,view:'cab',s:m(BRa-320),ai:BRb+300,frames:lap*1.6,speed:'top',branch:'BR,MT',until:'st.dist>'+(L+100),expect:[['st.dist>'+L,'cover the whole loop']]});
