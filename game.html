@@ -127,7 +127,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important}
 #lockPad .wide{grid-column:span 2}
 #lockPad .ok{grid-column:1/-1;background:var(--amber);border-color:var(--amber);color:#17130a;font-size:20px;letter-spacing:.08em;text-transform:uppercase}
 @media (max-height:600px) and (min-width:600px){#lock .card{width:min(680px,100%);display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:center}#lockPad{margin-top:0}}
-#calm{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);width:min(440px,calc(100% - 32px));padding:14px 18px 16px;text-align:center;border-top:4px solid var(--go);z-index:70;opacity:0;transition:transform .5s cubic-bezier(.2,1.2,.4,1),opacity .4s;pointer-events:none}
+#calm{position:fixed;left:50%;top:calc(84px + env(safe-area-inset-top,0px));transform:translate(-50%,-180%);width:min(440px,calc(100% - 32px));padding:14px 18px 16px;text-align:center;border-top:4px solid var(--go);z-index:70;opacity:0;transition:transform .5s cubic-bezier(.2,1.2,.4,1),opacity .4s;pointer-events:none}
 #calm.show{transform:translate(-50%,0);opacity:1}
 #calm strong{display:block;font:700 clamp(26px,5vw,36px)/1 var(--display);text-transform:uppercase;color:var(--amber);margin:2px 0 6px}
 #calm span{font-size:clamp(16px,2.6vw,19px);line-height:1.35;font-weight:500}
@@ -565,12 +565,12 @@ html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;te
   font:700 15px/1.15 var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s}
 #moreMenu button:hover{background:rgba(255,255,255,.14)}
 #moreMenu button:disabled{opacity:.4;cursor:default}
-#shopBtn{background:rgba(240,176,60,.16);border-color:rgba(240,176,60,.6);color:#ffd98a}
+#moreMenu #shopBtn{background:rgba(240,176,60,.16);border-color:rgba(240,176,60,.6);color:#ffd98a}
 #shopBtn.can::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--amber)}
 #bView.active{border-color:var(--amber)}
 /* menu: Just ride, and the grown-ups' share entry and its fallback card */
 #rideBtn[aria-pressed="true"]{border-color:var(--amber)}
-#tellBtn{color:var(--dim)}
+#moreMenu #tellBtn{color:var(--dim)}
 #tell{background:rgba(8,9,10,.6);z-index:110}
 #tell .card{max-height:calc(100% - 8px);overflow-y:auto;box-sizing:border-box}
 #tell h2{font-family:var(--display);font-weight:700;font-size:30px;text-transform:uppercase;margin:4px 0 8px}
@@ -872,7 +872,7 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
   <div class="card" role="dialog" aria-labelledby="tellTitle">
     <div class="label">For grown-ups</div>
     <h2 id="tellTitle">Tell another parent</h2>
-    <p>If your kid likes this, another kid might too. The game sends nothing. Share opens your own messages, and Copy puts the words below on your clipboard.</p>
+    <p id="tellDesc">If your kid likes this, another kid might too. The game sends nothing. Share opens your own messages, and Copy puts the words below on your clipboard.</p>
     <textarea id="tellText" readonly rows="6" aria-label="Words to share"></textarea>
     <div id="tellRow"><button id="tellShare" class="btn" type="button" hidden>Share</button><button id="tellCopy" class="btn" type="button">Copy</button><button id="tellClose" class="ghost" type="button">Done</button><span id="tellNote" role="status"></span></div>
   </div>
@@ -4392,7 +4392,7 @@ $('go').addEventListener('click',()=>{ musicLabel(); rideLabel(); if(!musT) musT
 /* ---------- Tell another parent ---------- */
 /* Uses navigator.share when available, with a smooth clipboard fallback and a toast. If the browser blocks both, falls back to a copy-by-hand card. Zero tracking, zero network requests. */
 const TELL_URL='https://fullsteamquest.com/', TELL_TEXT='Free train game my kid plays in the browser. Real trains, math and reading, no ads or account, 10 minute timer.', TELL_COPIED='Link copied to share with another parent';
-function tellOpen(){ menuShow(false); G.menu=true; $('tellText').value=TELL_TEXT+' '+TELL_URL; $('tellNote').textContent='Select and copy the words above to share.'; $('tellShare').hidden=typeof navigator.share!=='function'; $('tell').hidden=false; $('tellClose').focus(); }
+function tellOpen(){ const canShare=typeof navigator.share==='function'; menuShow(false); G.menu=true; $('tellText').value=TELL_TEXT+' '+TELL_URL; $('tellDesc').textContent=canShare?'If your kid likes this, another kid might too. The game sends nothing. Share opens your own messages, and Copy puts the words below on your clipboard.':'If your kid likes this, another kid might too. The game sends nothing. Copy puts the words below on your clipboard.'; $('tellNote').textContent='Select and copy the words above to share.'; $('tellShare').hidden=!canShare; $('tell').hidden=false; $('tellClose').focus(); }
 function tellClose(){ if($('tell').hidden) return; $('tell').hidden=true; G.menu=false; }
 function tellConfirm(msg){ toast(msg); if(!$('lock').hidden) $('lockNote').textContent=msg; if(!$('tell').hidden) $('tellNote').textContent=msg; }
 function tellCopyArea(text){ let ok=false; const ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); try{ ta.focus(); ta.select(); ta.setSelectionRange(0,text.length); ok=document.execCommand('copy'); }catch(_){} ta.remove(); return ok; }
@@ -7970,7 +7970,7 @@ function openQuiz(mode){ if(H.justRide&&mode!=='signal'){ startLoad(); return; }
   curQ.choices.forEach((c,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='choice'+(maxLen>16?' xl':maxLen>6?' long':''); b.id='choice'+i; const sm=document.createElement('small'); sm.textContent=i+1; b.append(sm,document.createTextNode(c)); b.addEventListener('click',()=>answer(i)); box.append(b); });
   document.body.classList.add('quizzing'); $('quiz').hidden=false; runGate(); }
 function closeQuiz(){ clearGate(); sayStop(); $('quiz').hidden=true; document.body.classList.remove('quizzing'); lastQuizT=G.time; }
-function resumeDrive(){ closeQuiz(); G.busy=false; G.v=G.holdV||0; G.holdV=0; G.brake=0; }
+function resumeDrive(){ closeQuiz(); qMode='load'; G.busy=false; G.v=G.holdV||0; G.holdV=0; G.brake=0; }
 function signalQuiz(){ if(H.justRide){ rideSignal(); return; } G.busy=true; G.holdV=G.v; G.v=0; openQuiz('signal'); }
 $('qChoices').addEventListener('click',()=>{ if(gateOn) $('qNote').textContent=READ_NOTE; });
 function answer(i){ if(gateOn||qLocked||!curQ||i>=curQ.choices.length) return; const btns=[...$('qChoices').children], q=curQ; if(btns[i].disabled) return; qLocked=true; if(q.who>=0) P.turn=1-q.who; sayStop(); btns.forEach(b=>b.disabled=true);
@@ -8173,10 +8173,10 @@ function startLoad(){ const pool=ST[G.target].cargo, first=pick(pool), pc=CARGO.
 const RAIL_FACTS=['A loaded freight train going 55 mph can need a mile or more to stop.','The crossing whistle is two long blasts, one short and one long. Engineers start it at the whistle post.','Green means clear. Yellow means be ready to stop at the next signal. Red means stop.','Many signals stay dark until a train comes near. That saves power and bulbs.','A train’s brakes work with air. One air line runs the whole length of the train.','On a steam engine the engineer sits on the right side of the cab and the fireman on the left.','The fireman keeps the fire hot and keeps enough water in the boiler. The water must always cover the top of the firebox.','Safety valves open by themselves and let steam out if the boiler pressure gets too high.','The biggest steam engines ran at 300 pounds of boiler pressure on every square inch.','Working hard, a giant steam engine could burn about 11 tons of coal and boil 12,000 gallons of water in one hour.','Engines drop sand on the rails to help the wheels grip on a steep hill.','A steam engine carries its coal and water behind it in a car called the tender.'];
 let factI=Math.floor(Math.random()*RAIL_FACTS.length);
 function runReport(){ const r=G.run||{cross:0,whis:0,perfect:0,over:false}, stop=!r.over, all=r.cross>0&&r.whis>=r.cross, stars=1+(stop?1:0)+(r.cross===0||all?1:0), bonus=H.justRide?0:(stop?5:0)+(all?5:0);
-  const parts=[stop?'Stopped on the mark.':'Rolled past the platform. Brake a little earlier next time.']; if(r.cross>0) parts.push('Whistled at '+r.whis+' of '+r.cross+(r.cross===1?' crossing.':' crossings.')); if(bonus) parts.push('+'+bonus+' XP');
+  const parts=[stop?'Stopped on the mark.':'Rolled past the platform. Brake a little earlier next time.']; if(r.cross>0) parts.push('Whistled at '+r.whis+' of '+r.cross+(r.cross===1?' crossing.':' crossings.')); if(bonus) parts.push('+'+bonus+'\u00a0XP');
   if(bonus) addXP(bonus); factI=(factI+1)%RAIL_FACTS.length; calmNote('★★★',parts.join(' '),{label:'Run report',fact:'Real railroads: '+RAIL_FACTS[factI],ms:7000,report:true});
   { const el=$('calmBig'); el.textContent=''; el.setAttribute('aria-label',stars+' of 3 stars'); for(let i=0;i<3;i++){ const sp=document.createElement('span'); sp.textContent='★'; if(i>=stars) sp.className='off'; el.append(sp); } } G.run=null; }
-function arrive(){ G.busy=true; if(G.phase==='deliver'){ G.anim={type:'unload',t:0}; runReport(); } else setTimeout(()=>openQuiz('load'),500); }
+function arrive(){ G.busy=true; qMode='load'; if(G.phase==='deliver'){ G.anim={type:'unload',t:0}; runReport(); } else setTimeout(()=>openQuiz('load'),500); }
 function animDone(type){ if(type==='load'){ G.loaded=true; G.phase='deliver'; G.run={cross:0,whis:0,perfect:0,over:false}; if(!G.tipHeavy){ G.tipHeavy=true; setTimeout(()=>{ if(!G.busy&&!LIM.locked) calmNote('Heavy train','A loaded train takes longer to stop than an empty one. Start braking earlier.',{label:'Engineer tip',ms:7000,report:true}); },3600); } { const from=G.target; G.target=(G.target+hopsFor(G.deliveries))%ST.length; G.trip=0; const names=[...new Set(G.cargo.slice(0,nCars()).map(i=>CARGO[i][1]))], d=((ST[G.target].s-ST[from].s)%L+L)%L;
       toast('Loaded '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0])+'. Deliver to '+ST[G.target].name+', '+(d>=1000?(d/1000).toFixed(1)+' km':Math.round(d/10)*10+' m')+' away.'); } G.busy=false; saveGame(); }
   else { G.loaded=false; G.deliveries++; trackEvent('delivery_complete',{deliveries:G.deliveries}); G.phase='pickup'; ding(); if(H.justRide) toast('Delivery complete!'); else { addXP(30); toast('Delivery complete! +30 XP'); } confetti(innerWidth/2,innerHeight*.4,110); if(H.arcade){ launchFireworks(7); KID_FX.volcErupt=5; } afterDelivery(); } }
@@ -9041,7 +9041,7 @@ function bpShow(i){ const n=LOCOS.length; i=((i%n)+n)%n; bpI=i; const cv=$('bpCv
   const arrow=(x,y,dx,dy)=>{ c.beginPath(); c.moveTo(x,y); c.lineTo(x+dx*7-dy*3,y+dy*7+dx*3); c.lineTo(x+dx*7+dy*3,y+dy*7-dx*3); c.closePath(); c.fill(); }, tag=(t,x,y,rot)=>{ c.save(); c.translate(x,y); if(rot) c.rotate(-PI/2); c.font='700 13px '+BP_FONT; const w=c.measureText(t).width+10; c.fillStyle=BP_BG; c.fillRect(-w/2,-9,w,18); c.fillStyle=BP_INK; c.fillText(t,0,1); c.restore(); };
   const xa=X(B.min.x), xb=X(B.max.x), yd=yB+r+16, yt=Y(B.max.y), y0=Y(0), xh=Math.min(cw-14,xb+26); c.strokeStyle=BP_INK; c.fillStyle=BP_INK; c.lineWidth=1;
   line(xa,y0+6,xa,yd+5); line(xb,y0+6,xb,yd+5); line(xa,yd,xb,yd); arrow(xa,yd,1,0); arrow(xb,yd,-1,0); tag(info.lenTag,(xa+xb)/2,yd);
-  c.strokeStyle=BP_INK; c.fillStyle=BP_INK; line(xb+5,yt,xh+5,yt); line(xb+5,y0,xh+5,y0); line(xh,yt,xh,y0); arrow(xh,yt,0,1); arrow(xh,y0,0,-1); tag(info.htTag,xh,(yt+y0)/2,y0-yt>72);
+  c.strokeStyle=BP_INK; c.fillStyle=BP_INK; line(xb+5,yt,xh+5,yt); line(xb+5,y0,xh+5,y0); line(xh,yt,xh,y0); arrow(xh,yt,0,1); arrow(xh,y0,0,-1); tag(info.htTag,xh,(yt+y0)/2,true);
   parts.forEach((p,n)=>{ const li=document.createElement('li'), num=document.createElement('i'), tx=document.createElement('span'), nm=document.createElement('b'); num.textContent=n+1; nm.textContent=p[0]; tx.append(nm,p[1]); li.append(num,tx); pl.append(li); });
   $('bpFoot').textContent='Full Steam Quest engine works · orthographic side view · one square is 5 feet'+(cw>availW?' · slide the drawing to see it all':''); wrapEl.scrollLeft=cw;   // start at the front of the engine
   if(G.started&&P.log&&!P.log.bp.includes(i)){ P.log.bp.push(i); saveGame(); } }
