@@ -195,7 +195,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important}
 #qSay:hover,.ghost:hover{border-color:var(--ink)}
 #qWho{display:inline-block;margin:10px 0 0;padding:5px 14px;font:700 clamp(18px,3vw,24px)/1.1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:#17130a;background:var(--amber)}
 #qWho[data-p="1"]{background:#8fc0ee}
-#twoBtn[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+#twoBtn[aria-pressed="true"],#rideStart[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
 .choice.saying{border-color:var(--amber);background:#3d3520;box-shadow:0 0 0 4px rgba(240,176,60,.55)}
 #qChoices.locked .choice.saying{opacity:1;filter:none}
 #quiz .card{max-height:calc(100% - 8px);overflow-y:auto}
@@ -391,7 +391,7 @@ body.big #qText{font-size:clamp(25px,4.2vw,33px)} body.big #qText.short{font-siz
 /* ---------- Launch hardening: touch targets and small-screen HUD (checked by test-devices.mjs) ---------- */
 @media (pointer:coarse){
 
-  #lvlBtns button,#twoBtn,#newGame,#tpClose,#tpToShop{min-height:44px;min-width:44px}
+  #lvlBtns button,#twoBtn,#rideStart,#newGame,#tpClose,#tpToShop{min-height:44px;min-width:44px}
   #start p a{display:inline-block;padding:12px 0}
 }
 body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -501,6 +501,16 @@ html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;te
 #shopBtn{background:rgba(240,176,60,.16);border-color:rgba(240,176,60,.6);color:#ffd98a}
 #shopBtn.can::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--amber)}
 #bView.active{border-color:var(--amber)}
+/* menu: Just ride, and the grown-ups' share entry and its fallback card */
+#rideBtn[aria-pressed="true"]{border-color:var(--amber)}
+#tellBtn{color:var(--dim)}
+#tell{background:rgba(8,9,10,.6);z-index:110}
+#tell .card{max-height:calc(100% - 8px);overflow-y:auto;box-sizing:border-box}
+#tell h2{font-family:var(--display);font-weight:700;font-size:30px;text-transform:uppercase;margin:4px 0 8px}
+#tell p{margin:0 0 10px;color:var(--dim);font-size:15px;line-height:1.4}
+#tellText{display:block;width:100%;box-sizing:border-box;resize:none;margin:0 0 12px;padding:10px 12px;border-radius:0;background:#22262a;border:2px solid var(--line);color:var(--ink);font:500 16px/1.4 var(--body);user-select:text;-webkit-user-select:text}
+#tellRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center} #tellRow .ghost{min-height:48px;padding:10px 18px;font-size:16px}
+#tellNote{flex-basis:100%;min-height:1.3em;color:var(--amber);font:600 15px/1.3 var(--display);letter-spacing:.04em}
 @media (max-height:520px){#mmGrid{grid-template-columns:1fr 1fr 1fr}#moreMenu button{min-height:46px;font-size:14px;padding:6px 10px}#mmHead{margin-bottom:8px}}
 
 /* the drive lever */
@@ -648,10 +658,13 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
     <button id="bView" type="button" title="Change the view (V)">👁 <span id="viewLbl">Chase view</span></button>
     <button id="skyBtn" type="button" title="Change sky and weather (T)">☀️ Day</button>
     <button id="bRev" type="button" title="Change direction (R)">⇄ Reverse</button>
+    <button id="rideBtn" type="button" aria-pressed="false" title="Drive with the questions off">🛤️ Just ride: off</button>
     <button id="mute" type="button">🔊 Sound on</button>
+    <button id="musicBtn" type="button">🎵 Lo-fi: soft</button>
     <button id="saveBtn" type="button">💾 Save game</button>
     <button id="helpBtn" type="button">⚙️ Helpers</button>
     <button id="fsBtn" type="button" hidden>⛶ Full screen</button>
+    <button id="tellBtn" type="button">🔗 Tell a parent</button>
   </div>
 </div>
 <div id="minimap" class="panel" hidden aria-hidden="true">
@@ -747,6 +760,15 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
     <button id="helpClose" class="btn" type="button">Done</button>
   </div>
 </div>
+<div id="tell" class="veil" hidden>
+  <div class="card" role="dialog" aria-labelledby="tellTitle">
+    <div class="label">For grown-ups</div>
+    <h2 id="tellTitle">Tell another parent</h2>
+    <p>If your kid likes this, another kid might too. The game sends nothing. Share opens your own messages, and Copy puts the words below on your clipboard.</p>
+    <textarea id="tellText" readonly rows="6" aria-label="Words to share"></textarea>
+    <div id="tellRow"><button id="tellShare" class="btn" type="button" hidden>Share</button><button id="tellCopy" class="btn" type="button">Copy</button><button id="tellClose" class="ghost" type="button">Done</button><span id="tellNote" role="status"></span></div>
+  </div>
+</div>
 <div id="fix" class="veil" hidden>
   <div class="card" role="dialog" aria-labelledby="fixTitle">
     <div id="fixHead"><div class="label" id="fixLabel">Breakdown</div></div>
@@ -788,7 +810,7 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
     <div id="lvlRow" hidden><div class="label">Question level</div><div id="lvlBtns" role="group" aria-label="Question level"><button type="button" data-l="1" aria-pressed="false">Starter</button><button type="button" data-l="2" class="on" aria-pressed="true">Middle</button><button type="button" data-l="3" aria-pressed="false">Challenger</button></div><small>Pick where to begin. The game moves each subject up or down by itself as you play.</small></div>
     <p id="boot" role="status">Building the railroad…<i></i></p>
     <p id="err" hidden></p>
-    <div class="startBtns"><button id="go" class="btn" type="button" disabled>Start engine</button><button id="newGame" class="ghost" type="button" hidden>New game</button><button id="twoBtn" class="ghost" type="button" aria-pressed="false" title="A kid and a grown-up take turns. The grown-up gets 8th grade questions.">Two players: off</button></div>
+    <div class="startBtns"><button id="go" class="btn" type="button" disabled>Start engine</button><button id="newGame" class="ghost" type="button" hidden>New game</button><button id="twoBtn" class="ghost" type="button" aria-pressed="false" title="A kid and a grown-up take turns. The grown-up gets 8th grade questions.">Two players: off</button><button id="rideStart" class="ghost" type="button" aria-pressed="false" title="Drive freely with no quiz questions.">Just ride: off</button></div>
     </div>
   </div>
 </div>
@@ -805,6 +827,7 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
       <div id="giftRow" hidden></div>
       <div id="minRow" hidden></div>
       <button id="giftCancel" class="ghost" type="button" hidden>Cancel</button>
+      <button id="lockTell" class="ghost" type="button" style="margin-top:8px">🔗 Tell a parent</button>
     </div>
     <div id="lockPad"></div>
   </div>
@@ -3649,7 +3672,7 @@ const SHOP=[
  {key:'driver',tab:'Driver',note:'Rides on the open engines (The Sunbeam, Little Kettle, and T. rex Express).',items:[['Engineer','Striped cap, overalls and a red neckerchief',0],['Steam fireman','Flat cap, goggles and soot. Made for the Titan.',60],['Conductor','Navy coat, gold buttons and a moustache. Made for the Northern Star.',60],['Zombie driver','Green skin and a wild eye. Made for the Zombie Freight.',80],['Sparkle knight','Shining helmet with a rainbow plume. Made for the Unicorn Express.',80],['Army sergeant','Steel helmet and olive uniform. Made for the Army Transport.',80],['Dino explorer','Safari hat, binoculars and a tooth necklace. Made for the T. rex Express.',80],['Top hat engineer','Tall hat, side whiskers and a bow tie, from 1829. Made for the Sunbeam.',60]]}
 ];
 const P={xp:0,own:{},sel:{}};
-const H={readFirst:true,autoRead:false,fewer:false,bigText:false,calm:false,breaks:true,nudge:true,repairs:false,twoP:false,thanks:false,focusGoal:true,tapContinue:true,three:false,keepStreak:true,autoLong:false,pauseClock:false,coolMac:false,arcade:false};
+const H={readFirst:true,autoRead:false,fewer:false,bigText:false,calm:false,breaks:true,nudge:true,repairs:false,twoP:false,thanks:false,focusGoal:true,tapContinue:true,three:false,keepStreak:true,autoLong:false,pauseClock:false,coolMac:false,arcade:false,musicOff:false,musicLoud:false,justRide:false};
 function resetP(){ P.xp=0; P.total=0; P.streak=0; P.meter=0; P.turn=0; P.fixed=[]; P.adapt={}; P.srs=[]; P.qn=0;   /* adapt: level per subject; srs: review queue; qn: how many questions he has answered */ SHOP.forEach(c=>{ P.own[c.key]=[0]; P.sel[c.key]=0; }); P.own.loco=[0,1]; P.sel.loco=1; }   // every game starts on the Titan steam engine, already owned
 resetP();
 function loadP(o){ resetP(); if(!o||typeof o!=='object') return; const bbNew=!o.bb, bbPaid=bbNew&&o.own&&Array.isArray(o.own.loco)&&o.own.loco.includes(1); P.xp=Math.max(0,o.xp|0); P.total=Math.max(P.xp,o.total|0); P.streak=Math.max(0,o.streak|0); P.meter=clamp(o.meter|0,0,4); P.turn=o.turn===1?1:0; if(Array.isArray(o.fixed)) P.fixed=[...new Set(o.fixed.filter(k=>typeof k==='string'))].slice(0,12); P.adapt=cleanAdapt(o.adapt); P.srs=cleanSrs(o.srs); P.qn=Math.max(0,o.qn|0);   /* a save from before these existed simply starts at level 1 with an empty review list */ if(o.help&&typeof o.help==='object') for(const k in H) if(typeof o.help[k]==='boolean') H[k]=o.help[k]; if(!o.help||typeof o.help.arcade!=='boolean') H.arcade=true;   /* a game saved before the real-railroad change keeps its turbo, dinosaur and volcano until someone turns them off */ if(!o.rp) H.repairs=false; /* breakdowns are off unless turned back on in Helpers */
@@ -4159,6 +4182,118 @@ function updateAudio(dt){ if(!A) return; const t=AT=AC.currentTime, sp=Math.abs(
 function aiToot(){ if(!AC||!A||A.parked) return; A.aiT=.72; }
 function tunnelEcho(){ if(!AC||!A||A.parked) return; A.echoT=1.8; }   // the tunnel throws the horn back: for a moment the horn is sent much harder into the echo
 const bellOn=()=>G.started&&!G.busy&&Math.abs(G.v)>.6&&ST.some(st=>Math.abs(wrap(G.s-st.s))<130);
+
+/* ---------- music: a quiet lo-fi beat, made up as it goes ---------- */
+/* Nothing here is a recording. The chords, bass, drums and the odd melody note are built from oscillators and the same noise the engine sounds use, and each note is timed on the sound clock a little ahead of now.
+   The sky picks the key, the speed and the set of chord runs, and the runs take turns so it does not repeat the same eight bars. The menu button goes Soft, On, Off.
+   It plays into the same master volume as everything else, so Sound off and the play-time lock silence it too. It drops back under the horn and while a question is up, and goes dull in the tunnel. */
+/* Chord shapes as steps above the chord's root (the bass plays the root). Then one row per sky: key note, beats a minute, swing, how dull the tape is, the five melody notes, how often a melody turns up, and the chord runs as [root, shape]. */
+const LOFI_Q={M9:[4,7,11,14],M7:[4,7,11],m9:[3,7,10,14],m7:[3,7,10],m11:[3,10,14,17],d9:[4,10,14],d13:[4,10,14,21],sus:[5,7,10,14],s9:[4,7,9,14],h7:[3,6,10],b9:[4,10,13]};
+const LOFI_MOODS=[
+  {key:53,bpm:78,sw:.2,cut:2700,pent:[0,2,4,7,9],mel:1,prog:[[[0,'M9'],[9,'m9'],[2,'m9'],[7,'d9']],[[5,'M9'],[4,'m7'],[2,'m9'],[7,'d13']],[[0,'M9'],[0,'d9'],[5,'M9'],[5,'m9']],[[2,'m9'],[7,'d9'],[4,'m7'],[9,'m9']],[[0,'s9'],[4,'m7'],[5,'M9'],[7,'sus']]]},   // day: F major, the brightest
+  {key:51,bpm:74,sw:.24,cut:2300,pent:[0,2,4,7,9],mel:1,prog:[[[5,'M9'],[7,'sus'],[4,'m7'],[9,'m9']],[[2,'m9'],[7,'d13'],[0,'M9'],[0,'s9']],[[5,'M9'],[10,'d9'],[0,'M9'],[9,'m9']],[[2,'m9'],[4,'m7'],[5,'M9'],[7,'d9']]]},   // sunset: E flat major, slower and warmer
+  {key:48,bpm:70,sw:.27,cut:1800,pent:[0,3,5,7,10],mel:.8,prog:[[[0,'m9'],[5,'m9'],[10,'d9'],[3,'M9']],[[8,'M9'],[7,'m7'],[0,'m9'],[0,'m11']],[[0,'m9'],[8,'M9'],[2,'h7'],[7,'b9']],[[5,'m9'],[10,'d13'],[3,'M9'],[8,'M7']]]},   // night: C minor, slowest and darkest
+  {key:50,bpm:72,sw:.22,cut:2500,pent:[0,2,4,7,9],mel:1.4,prog:[[[0,'M9'],[5,'M9'],[9,'m9'],[5,'s9']],[[5,'M9'],[4,'m7'],[2,'m9'],[7,'sus']],[[9,'m9'],[5,'M9'],[0,'M9'],[7,'sus']],[[0,'M9'],[4,'m7'],[5,'M9'],[5,'m9']]]}];   // snow: D major, gentle, more melody
+/* One player. It is given the sound engine, where to send its sound, a noise buffer and a function that says which sky is up. run(until) writes the notes that fall before that time, ctl sets its level and tunnel dullness, stop takes it all down. */
+function lofiMake(ctx,dest,nb,moodOf){
+  const sr=ctx.sampleRate, R=Math.random, hz=m=>440*Math.pow(2,(m-69)/12), keep=[], live=[]; let made=0, dead=false;
+  const gain=(v,to)=>{ const g=ctx.createGain(); g.gain.value=v; if(to) g.connect(to); keep.push(g); return g; };
+  const filt=(type,f,q,to)=>{ const b=ctx.createBiquadFilter(); b.type=type; b.frequency.value=f; b.Q.value=q; if(to) b.connect(to); keep.push(b); return b; };
+  const lfo=(f,to)=>{ const o=ctx.createOscillator(); o.frequency.value=f; o.connect(to); o.start(); keep.push(o); return o; };
+  const wave=a=>{ const re=new Float32Array(a.length+1), im=new Float32Array(a.length+1); for(let i=0;i<a.length;i++) im[i+1]=a[i]; return ctx.createPeriodicWave(re,im); };
+  const epW=wave([1,.32,.1,.05,.012,.02]), bassW=wave([1,.42,.14,.05]);   // an electric piano is nearly a pure tone with a little bell on top; the bass has enough above its low note to be heard on a small speaker
+  // everything but the hats and the crackle goes through "tape": a low-pass filter that drifts up and down slowly, the way a worn cassette does. "pump" dips the chords and bass a little on each kick.
+  const bus=gain(0,dest), tape=filt('lowpass',2400,.5,bus), pump=gain(1,tape), drums=gain(1,tape), hats=filt('lowpass',6500,.4,bus);
+  lfo(.09,gain(170,tape.detune));
+  const wow=gain(1); lfo(.31,gain(5,wow)); lfo(2.7,gain(1.2,wow));   // the tape's speed wanders too: every note is bent a few hundredths of a semitone, slowly, with a faint flutter
+  let cL=pump, cR=pump; if(ctx.createStereoPanner){ cL=ctx.createStereoPanner(); cR=ctx.createStereoPanner(); cL.pan.value=-.35; cR.pan.value=.35; cL.connect(pump); cR.connect(pump); keep.push(cL,cR); }   // the two halves of each piano note sit a little left and right
+  const mIn=gain(1,tape), dl=ctx.createDelay(1.5), dOut=gain(.45,tape); dl.delayTime.value=.6; keep.push(dl); mIn.connect(dl); dl.connect(dOut); dl.connect(filt('lowpass',1500,.5,gain(.36,dl)));   // the melody has an echo that comes round a few times, duller each time
+  { const cb=ctx.createBuffer(1,Math.floor(sr*5.3),sr), d=cb.getChannelData(0); let e=0, s=1; for(let i=0;i<d.length;i++){ if(R()<9/sr){ e=.25+R()*R()*.75; s=R()<.5?-1:1; } d[i]=s*e*(.4+R()*.6)+(R()*2-1)*.012; e*=.55; }   // record crackle: a few small pops a second over a very faint hiss
+    const cs=ctx.createBufferSource(); cs.buffer=cb; cs.loop=true; cs.connect(filt('highpass',1100,.5,gain(.045,hats))); cs.start(); keep.push(cs); }
+  /* Notes are not kept track of one by one. Each is told when to stop as it is made, and noted here with the time it will be over; run() unhooks the finished ones. */
+  const V=(tEnd,nodes)=>{ made+=nodes.length; live.push([tEnd,nodes]); };
+  const drop=ns=>{ for(const n of ns){ if(n.stop){ try{ n.stop(); }catch(_){} if(n.frequency){ try{ wow.disconnect(n.detune); }catch(_){} } } try{ n.disconnect(); }catch(_){} } };
+  const sweep=t=>{ for(let i=live.length-1;i>=0;i--) if(live[i][0]<t){ drop(live[i][1]); live.splice(i,1); } };
+  const env=(t,pk,a,hold,tc,to)=>{ const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(pk,t+a); g.gain.setTargetAtTime(0,t+a+hold,tc); g.connect(to); return g; };
+  const tonal=(w,f,cents,t0,t1,to)=>{ const o=ctx.createOscillator(); o.setPeriodicWave(w); o.frequency.value=f; o.detune.value=cents; wow.connect(o.detune); o.connect(to); o.start(t0); o.stop(t1); return o; };
+  const noise=(t,dur,to)=>{ const n=ctx.createBufferSource(); n.buffer=nb; n.connect(to); n.start(t,R()*Math.max(0,nb.duration-dur-.05)); n.stop(t+dur); return n; };
+  const hp=(type,f,q)=>{ const b=ctx.createBiquadFilter(); b.type=type; b.frequency.value=f; b.Q.value=q; return b; };
+  const kick=(t,v)=>{ const g=env(t,.55*v,.004,.05,.07,drums), o=ctx.createOscillator(); o.frequency.setValueAtTime(118,t); o.frequency.exponentialRampToValueAtTime(47,t+.1); o.connect(g); o.start(t); o.stop(t+.5); V(t+.55,[o,g]);
+    pump.gain.setTargetAtTime(.62,t,.006); pump.gain.setTargetAtTime(1,t+.06,.11); };
+  const snare=(t,v)=>{ const f=hp('bandpass',1700,.6), g=env(t,.42*v,.006,.03,.055,drums), g2=env(t,.26*v,.003,.01,.03,drums), o=ctx.createOscillator(); f.connect(g); const n=noise(t,.4,f);   // a brush on the snare: a soft swish of noise and a short low knock
+    o.type='triangle'; o.frequency.setValueAtTime(205,t); o.frequency.exponentialRampToValueAtTime(160,t+.08); o.connect(g2); o.start(t); o.stop(t+.3); V(t+.45,[n,f,g,o,g2]); };
+  const hat=(t,v,open)=>{ const f=hp('highpass',7000,.7), g=env(t,.2*v,.002,open?.03:.004,open?.05:.014,hats); f.connect(g); V(t+.4,[noise(t,open?.35:.12,f),f,g]); };
+  const chord=(t,notes,dur,v)=>{ const mk=to=>{ const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.014); g.gain.setTargetAtTime(v*.4,t+.014,.55); g.gain.setTargetAtTime(0,t+dur,.14); g.connect(to); return g; };
+    const gl=mk(cL), gr=mk(cR), ns=[gl,gr], t1=t+dur+.8; notes.forEach((m,i)=>{ const st=t+i*(.014+R()*.012), f=hz(m); ns.push(tonal(epW,f,-5-R()*3,st,t1,gl),tonal(epW,f,5+R()*3,st,t1,gr)); }); V(t1+.05,ns); };   // the notes are rolled, low to high, a few hundredths of a second apart
+  const bass=(t,m,dur,v)=>{ const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.025); g.gain.setTargetAtTime(v*.7,t+.025,.3); g.gain.setTargetAtTime(0,t+dur,.07); g.connect(pump); V(t+dur+.5,[tonal(bassW,hz(m),0,t,t+dur+.45,g),g]); };
+  const bell=(t,m,v)=>{ const g=env(t,v,.008,.02,.32,mIn); V(t+1.95,[tonal(epW,hz(m),R()*6-3,t,t+1.9,g),g]); };
+  const LV={chord:.03,bass:.2,bell:.07};
+  /* The tune. A section is one chord run played twice, eight bars. Each section picks a new run and its own mix: drums or none, hats or none, how busy the melody is, how high the piano sits. Each bar is then planned one bar ahead, sixteen steps to the bar. */
+  let mood=-1, MD=null, prog=null, lastP=-1, bar=8, bars=0, sec=0, barT=ctx.currentTime+.12, step=0, sd=.2, sw=.2, plan=null, arr=null, mi=4;
+  const fold=(m,lo)=>{ while(m<lo) m+=12; while(m>=lo+12) m-=12; return m; };
+  function newSection(){ const m=moodOf()&3; if(m!==mood){ mood=m; MD=LOFI_MOODS[m]; lastP=-1; cf=-1; } let p; do{ p=Math.floor(R()*MD.prog.length); }while(p===lastP); lastP=p; prog=MD.prog[p]; bar=0; sec++;
+    arr={drums:R()<(arr&&!arr.drums?1:.88),hats:R()<.8,bass:sec>1||R()<.5,mel:[0,.3,.5,.6][Math.floor(R()*4)]*MD.mel,kick:[[0,10],[0,7,10],[0,3,10],[0,8,11]][Math.floor(R()*4)],lo:53+Math.floor(R()*5),top:R()<.5}; }
+  function planBar(){ if(bar>=8||(moodOf()&3)!==mood) newSection(); const c=prog[bar&3], q=LOFI_Q[c[1]], root=MD.key+c[0], last=bar===7, P=[]; for(let i=0;i<16;i++) P.push([]);
+    sd=15/MD.bpm; sw=MD.sw; dl.delayTime.setTargetAtTime(sd*3,barT,.4);
+    let notes=q.map(iv=>fold(root+iv,arr.lo)); if(arr.top) notes[notes.length-1]=fold(root+q[q.length-1],arr.lo+9); notes=[...new Set(notes)].sort((a,b)=>a-b);
+    const again=R()<.35; P[0].push(t=>chord(t,notes,sd*(again?9.5:14.5),LV.chord)); if(again) P[10].push(t=>chord(t,notes,sd*5,LV.chord*.6));
+    if(arr.bass){ const b=fold(root,33); P[0].push(t=>bass(t,b,sd*6,LV.bass)); if(R()<.55){ const b2=R()<.3?b+7:b; P[10].push(t=>bass(t,b2,sd*3,LV.bass*.8)); } if(R()<.3) P[14].push(t=>bass(t,b+12,sd*1.5,LV.bass*.45)); }
+    if(arr.drums&&bars>=2){ const fill=last&&R()<.5;   // the first two bars of all are piano alone; the last bar of a section sometimes thins out and ends on two soft brush strokes
+      for(const k of arr.kick) if(!(fill&&k>=10)) P[k].push(t=>kick(t,k?.8:1)); for(const s of [4,12]) P[s].push(t=>snare(t+.012,.8+R()*.2)); if(R()<.25) P[R()<.5?7:15].push(t=>snare(t,.3));
+      if(fill){ P[14].push(t=>snare(t,.4)); P[15].push(t=>snare(t,.55)); }
+      if(arr.hats) for(let s=0;s<(fill?12:16);s++){ if(!(s&1)) P[s].push(t=>hat(t,(s%4===2?.9:.6)*(.7+R()*.3),s===14&&R()<.15)); else if(R()<.18) P[s].push(t=>hat(t,.3,false)); } }
+    // a melody now and then: one to three notes from the five-note scale, never a note that rubs against the chord, each a step or two from the one before
+    if(R()<arr.mel){ const pcs=[0,...q].map(iv=>(root+iv)%12), pool=[]; for(const o of [12,24]) for(const p of MD.pent){ const m=MD.key+o+p; if(m<=84&&pcs.every(pc=>{ const d=((m-pc)%12+12)%12; return d!==1&&d!==11; })) pool.push(m); }
+      let s=[2,4,6,8][Math.floor(R()*4)]; for(let i=1+Math.floor(R()*3);i>0&&s<16&&pool.length;i--){ mi=clamp(mi+Math.floor(R()*5)-2,0,pool.length-1); const m=pool[mi], v=LV.bell*(.6+R()*.4); P[s].push(t=>bell(t,m,v)); s+=R()<.6?2:3; } }
+    plan=P; }
+  function run(until){ if(dead) return; const now=ctx.currentTime; sweep(now-.2); if(!plan) planBar();
+    for(let n=0;n<96;n++){ let ts=barT+step*sd+((step&1)?sw*sd:0); if(ts<now+.01){ barT+=now+.06-ts; ts=now+.06; }   // fell behind (the page was held up): pick up from now, do not play the missed notes in a rush
+      if(ts>=until) break; for(const f of plan[step]) f(ts+R()*.008);
+      if(++step>15){ step=0; barT+=16*sd; bar++; bars++; planBar(); } } }
+  let cg=-1, cf=-1;
+  function ctl(g,tun){ const t=ctx.currentTime, f=(MD?MD.cut:2400)*(1-.55*tun); if(Math.abs(g-cg)>.004){ bus.gain.setTargetAtTime(g,t,g<cg?.07:.45); cg=g; } if(Math.abs(f-cf)>20){ tape.frequency.setTargetAtTime(f,t,.25); cf=f; } }
+  function end(){ for(const v of live) drop(v[1]); live.length=0; drop(keep); keep.length=0; }
+  function stop(now){ if(dead) return; dead=true; try{ bus.gain.setTargetAtTime(0,ctx.currentTime,.06); }catch(_){} if(now) end(); else setTimeout(end,350); }
+  return {run,ctl,stop,live:()=>live.reduce((n,v)=>n+v[1].length,0),made:()=>made,kept:()=>keep.length};
+}
+let MUS=null, musT=0, musBad=false;
+const MUS_LV=[0,.2,.38];   // how loud the whole band is for Off, Soft and On. Set with tools/music-levels.mjs so that On stays well under a working engine.
+const musicLevel=()=>H.musicOff?0:H.musicLoud?2:1;
+/* Runs about eleven times a second once the game has started (so after the first tap). It starts or stops the player to match the menu, Sound off and the play-time lock, pauses scheduling while hidden, ducks under horns and speech, and writes the next half second of notes. */
+function musicTick(){ const lv=musicLevel(), want=!!(A&&AC&&G.started&&lv&&!muted&&!LIM.locked&&!musBad);
+  if(want&&!MUS){ try{ MUS=lofiMake(AC,A.master,A.nb,()=>SKY.mode); }catch(_){ MUS=null; musBad=true; } } else if(!want&&MUS){ MUS.stop(); MUS=null; }
+  if(!MUS||document.hidden||AC.state==='suspended') return;
+  const tun=TUNNEL.mix||0, duck=(input.horn||previewT>0||A.aiT>0?.3:1)*(document.body.classList.contains('quizzing')||sayBusy()?.35:1)*(calm?.55:1);
+  try{ MUS.ctl(MUS_LV[lv]*duck*(1-.3*tun),tun); MUS.run(AC.currentTime+.45); }catch(_){ try{ MUS.stop(); }catch(e){} MUS=null; musBad=true; } }
+const musicLabel=()=>{ $('musicBtn').textContent='🎵 Lo-fi: '+['off','soft','on'][musicLevel()]; };
+$('musicBtn').addEventListener('click',()=>{ const lv=(musicLevel()+1)%3; H.musicOff=lv===0; H.musicLoud=lv===2; musicLabel(); musicTick(); saveGame(); if(lv&&muted) toast('Sound is off. Turn Sound on to hear the music.'); });
+
+/* ---------- Just ride: driving with the questions switched off ---------- */
+/* With it on, no question card comes up. Cargo loads by itself at the platform, signals clear by themselves and there are no breakdowns. Deliveries still count as loads, but they pay no XP,
+   so the things that are earned by answering (XP, rank, streak, levels, the review list) wait where they were until the questions are back on. */
+const rideLabel=()=>{ const b=$('rideBtn'); if(b){ b.textContent='🛤️ Just ride: '+(H.justRide?'on':'off'); b.setAttribute('aria-pressed',String(H.justRide)); }
+  const s=$('rideStart'); if(s){ s.textContent='Just ride: '+(H.justRide?'on':'off'); s.setAttribute('aria-pressed',String(H.justRide)); } };
+const RIDE_ON='Just ride on: questions off, XP paused. Switch back in the menu anytime.';
+$('rideBtn').addEventListener('click',()=>{ H.justRide=!H.justRide; rideLabel(); menuShow(false); saveGame(); toast(H.justRide?RIDE_ON:'Quest mode: questions are back on.'); });
+$('rideStart').addEventListener('click',()=>{ H.justRide=!H.justRide; applyHelp(); if(G.started) saveGame(); });
+function rideSignal(){ const s=curSig; curSig=null; if(s) s.cleared=true; }   // the signal check is skipped: the light simply clears
+$('moreBtn').addEventListener('click',()=>{ musicLabel(); rideLabel(); });
+$('go').addEventListener('click',()=>{ musicLabel(); rideLabel(); if(!musT) musT=setInterval(musicTick,90); if(H.justRide) setTimeout(()=>{ if(H.justRide&&!G.busy) toast(RIDE_ON); },4200); });
+
+/* ---------- Tell another parent ---------- */
+/* Uses navigator.share when available, with a smooth clipboard fallback and a toast. If the browser blocks both, falls back to a copy-by-hand card. Zero tracking, zero network requests. */
+const TELL_URL='https://fullsteamquest.com/', TELL_TEXT='Free train game my kid plays in the browser. Real trains, math and reading, no ads or account, 10 minute timer.', TELL_COPIED='Link copied to share with another parent';
+function tellOpen(){ menuShow(false); G.menu=true; $('tellText').value=TELL_TEXT+' '+TELL_URL; $('tellNote').textContent='Select and copy the words above to share.'; $('tellShare').hidden=typeof navigator.share!=='function'; $('tell').hidden=false; $('tellClose').focus(); }
+function tellClose(){ if($('tell').hidden) return; $('tell').hidden=true; G.menu=false; }
+function tellConfirm(msg){ toast(msg); if(!$('lock').hidden) $('lockNote').textContent=msg; if(!$('tell').hidden) $('tellNote').textContent=msg; }
+function tellCopyArea(text){ let ok=false; const ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); try{ ta.focus(); ta.select(); ta.setSelectionRange(0,text.length); ok=document.execCommand('copy'); }catch(_){} ta.remove(); return ok; }
+function tellByHand(){ const text=TELL_TEXT+' '+TELL_URL; if(tellCopyArea(text)){ tellConfirm(TELL_COPIED); return; } tellOpen(); const b=$('tellText'); try{ b.focus(); b.select(); b.setSelectionRange(0,b.value.length); }catch(_){} }
+function tellCopy(){ const text=TELL_TEXT+' '+TELL_URL; try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(()=>tellConfirm(TELL_COPIED),tellByHand); return; } }catch(_){} tellByHand(); }
+function tellShare(){ menuShow(false); try{ if(typeof navigator.share==='function'){ navigator.share({title:'Full Steam Quest',text:TELL_TEXT,url:TELL_URL}).then(()=>tellConfirm('Thanks for sharing with another parent'),e=>{ if(!e||e.name!=='AbortError') tellCopy(); }); return; } }catch(_){} tellCopy(); }
+$('tellBtn').addEventListener('click',tellShare); $('lockTell').addEventListener('click',tellShare); $('tellClose').addEventListener('click',tellClose); $('tellCopy').addEventListener('click',tellCopy); $('tellShare').addEventListener('click',tellShare);
+$('tell').addEventListener('click',e=>{ if(e.target===$('tell')) tellClose(); }); addEventListener('keydown',e=>{ if(e.code==='Escape') tellClose(); });
+const LOFI_API={make:lofiMake,levels:MUS_LV,tick:musicTick,get on(){return !H.musicOff;},get level(){return musicLevel();},set(lv){ if(typeof lv==='boolean'){ H.musicOff=!lv; if(lv&&H.musicLoud) H.musicLoud=false; } else { const n=clamp(lv|0,0,2); H.musicOff=n===0; H.musicLoud=n===2; } musicLabel(); musicTick(); saveGame(); },toggle(){ const lv=(musicLevel()+1)%3; this.set(lv); return lv; },state:()=>({on:!!MUS,enabled:!H.musicOff,level:musicLevel(),live:MUS?MUS.live():0,made:MUS?MUS.made():0,kept:MUS?MUS.kept():0,bad:musBad})};
+window.__gameMusic=LOFI_API;   // for the tests
 
 /* ---------- questions (2nd grade, with pictures) ---------- */
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -7503,7 +7638,7 @@ function runGate(){ clearGate(); $('qThink').hidden=true; const box=$('qChoices'
   const slow=H.readFirst&&!(curQ&&curQ.who===1); gateOn=true; box.classList.add('locked'); if(slow) $('qNote').textContent=READ_NOTE;
   gate.push(setTimeout(()=>{ box.classList.remove('locked'); gateOn=false; if($('qNote').textContent===READ_NOTE) $('qNote').textContent=''; },slow?1200:600)); }
 const isLong=q=>!!(q.art&&q.art.indexOf('class="passage"')>=0)||q.q.length>90;
-function openQuiz(mode){ if($('calm').classList.contains('report')) $('calm').classList.remove('show'); if(typeof mode==='string') qMode=mode; { const who=H.twoP?(P.turn===1?1:0):-1, w=$('qWho'); curQ=who===1?makeDadQ():makeQ(); curQ.who=who; w.hidden=who<0; if(who>=0){ w.textContent=WHO[who]+'’s turn'+(who===1?' · 8th grade':''); w.dataset.p=who; } } qLocked=false; wordSpans($('qText'),curQ.q); $('qText').classList.toggle('short',curQ.q.length<=26&&!/[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(curQ.q)); { const hb=$('qHintBtn'); hb.hidden=curQ.who===1; hb.disabled=false; hb.textContent='💡 Hint'; } $('qArt').innerHTML=curQ.art||''; const pas=document.querySelector('#qArt .passage'); if(pas) wordSpans(pas,pas.textContent); { const qa=$('qArt'); qa.classList.toggle('top',!!pas); if(pas) $('qText').before(qa); else $('qText').after(qa); }
+function openQuiz(mode){ if(H.justRide&&mode!=='signal'){ startLoad(); return; }   /* Just ride: the cargo loads with no question */ if($('calm').classList.contains('report')) $('calm').classList.remove('show'); if(typeof mode==='string') qMode=mode; { const who=H.twoP?(P.turn===1?1:0):-1, w=$('qWho'); curQ=who===1?makeDadQ():makeQ(); curQ.who=who; w.hidden=who<0; if(who>=0){ w.textContent=WHO[who]+'’s turn'+(who===1?' · 8th grade':''); w.dataset.p=who; } } qLocked=false; wordSpans($('qText'),curQ.q); $('qText').classList.toggle('short',curQ.q.length<=26&&!/[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(curQ.q)); { const hb=$('qHintBtn'); hb.hidden=curQ.who===1; hb.disabled=false; hb.textContent='💡 Hint'; } $('qArt').innerHTML=curQ.art||''; const pas=document.querySelector('#qArt .passage'); if(pas) wordSpans(pas,pas.textContent); { const qa=$('qArt'); qa.classList.toggle('top',!!pas); if(pas) $('qText').before(qa); else $('qText').after(qa); }
   $('qNote').textContent=''; $('qWhy').textContent=''; $('qWhy').classList.remove('hint'); $('qNext').hidden=true; $('quiz').querySelector('.card').classList.remove('good','bad');
   $('qLabel').textContent=(curQ.isReview?'Review · ':'')+(qMode==='signal'?'Signal check · ':'')+curQ.subject+(curQ.bonus?' · Challenge +'+curQ.bonus+' XP':qMode==='signal'?'':' · '+ST[G.target].name);
   const box=$('qChoices'); box.textContent=''; const maxLen=Math.max(...curQ.choices.map(c=>c.length)); box.classList.toggle('stack',maxLen>20);
@@ -7511,7 +7646,7 @@ function openQuiz(mode){ if($('calm').classList.contains('report')) $('calm').cl
   document.body.classList.add('quizzing'); $('quiz').hidden=false; runGate(); }
 function closeQuiz(){ clearGate(); sayStop(); $('quiz').hidden=true; document.body.classList.remove('quizzing'); lastQuizT=G.time; }
 function resumeDrive(){ closeQuiz(); G.busy=false; G.v=G.holdV||0; G.holdV=0; G.brake=0; }
-function signalQuiz(){ G.busy=true; G.holdV=G.v; G.v=0; openQuiz('signal'); }
+function signalQuiz(){ if(H.justRide){ rideSignal(); return; } G.busy=true; G.holdV=G.v; G.v=0; openQuiz('signal'); }
 $('qChoices').addEventListener('click',()=>{ if(gateOn) $('qNote').textContent=READ_NOTE; });
 function answer(i){ if(gateOn||qLocked||!curQ||i>=curQ.choices.length) return; const btns=[...$('qChoices').children], q=curQ; if(btns[i].disabled) return; qLocked=true; if(q.who>=0) P.turn=1-q.who; sayStop(); btns.forEach(b=>b.disabled=true);
   const right=q.choices.indexOf(q.a);
@@ -7566,8 +7701,8 @@ function showWin(){ const before=P.meter, cq=curQ||{}; if(!(cq.miss&&H.keepStrea
 $('winNext').addEventListener('click',()=>{ if(winDone) winDone(); });
 
 /* ---------- focus helpers ---------- */
-const HELP=[['twoP','Two players','A kid and a grown-up take turns. The grown-up gets 8th grade questions.'],['focusGoal','Traditional core subjects','Focus on Math, Reading, Science, History & Geography, and Logic. Off: also mixes in Bible verses.'],['tapContinue','Tap to keep rolling','After a right answer the explanation stays up until the player taps Keep rolling. Off: it closes by itself.'],['keepStreak','Keep the streak on a retry','A wrong first tap does not reset the streak if the player then works it out.'],['readFirst','Read first pause','A short pause before answers unlock to encourage careful reading.'],['fewer','Fewer choices','Three answers to pick from on every card instead of four.'],['bigText','Bigger text','Larger question and answer text.'],['calm','Calm mode','No flashes, confetti or horn toots after answers.'],['pauseClock','Pause the clock on questions','Play time does not run down while a question is open.'],['breaks','Movement breaks','A short stretch every 10 minutes, for bonus XP.'],['nudge','Gentle reminders','A nudge if the train sits still for a while.'],['repairs','Engine repairs','Off by default. When on, the engine breaks down now and then and the player rebuilds a real steam-engine part.'],['coolMac','Cool & quiet mode (30 FPS)','Holds 30 frames a second to save battery and keep fans quiet. Off: smooth 60 FPS while driving, 30 FPS when parked.'],['arcade','Arcade extras','Turbo boost, rolling coal on diesels, sky fireworks, the dinosaur, the smoking volcano and the lake whale. Off: a more real railroad.']];
-function applyHelp(){ document.body.classList.toggle('big',H.bigText); document.body.classList.toggle('calm',H.calm); calm=calmOS||H.calm; const tb=$('twoBtn'); tb.textContent=H.twoP?'Two players: on':'Two players: off'; tb.setAttribute('aria-pressed',String(H.twoP)); if(typeof PERF!=='undefined'){ PERF.auto=!H.coolMac; const want=H.coolMac?30:60; if(PERF.hz!==want){ PERF.hz=want; setBudget(); } } syncPad(); }
+const HELP=[['justRide','Just ride (no questions)','Drive freely with no quiz cards. Cargo loads on its own at each platform, and XP and streaks wait until questions are back on.'],['twoP','Two players','A kid and a grown-up take turns. The grown-up gets 8th grade questions.'],['focusGoal','Traditional core subjects','Focus on Math, Reading, Science, History & Geography, and Logic. Off: also mixes in Bible verses.'],['tapContinue','Tap to keep rolling','After a right answer the explanation stays up until the player taps Keep rolling. Off: it closes by itself.'],['keepStreak','Keep the streak on a retry','A wrong first tap does not reset the streak if the player then works it out.'],['readFirst','Read first pause','A short pause before answers unlock to encourage careful reading.'],['fewer','Fewer choices','Three answers to pick from on every card instead of four.'],['bigText','Bigger text','Larger question and answer text.'],['calm','Calm mode','No flashes, confetti or horn toots after answers.'],['pauseClock','Pause the clock on questions','Play time does not run down while a question is open.'],['breaks','Movement breaks','A short stretch every 10 minutes, for bonus XP.'],['nudge','Gentle reminders','A nudge if the train sits still for a while.'],['repairs','Engine repairs','Off by default. When on, the engine breaks down now and then and the player rebuilds a real steam-engine part.'],['coolMac','Cool & quiet mode (30 FPS)','Holds 30 frames a second to save battery and keep fans quiet. Off: smooth 60 FPS while driving, 30 FPS when parked.'],['arcade','Arcade extras','Turbo boost, rolling coal on diesels, sky fireworks, the dinosaur, the smoking volcano and the lake whale. Off: a more real railroad.']];
+function applyHelp(){ document.body.classList.toggle('big',H.bigText); document.body.classList.toggle('calm',H.calm); calm=calmOS||H.calm; const tb=$('twoBtn'); tb.textContent=H.twoP?'Two players: on':'Two players: off'; tb.setAttribute('aria-pressed',String(H.twoP)); rideLabel(); musicLabel(); if(typeof PERF!=='undefined'){ PERF.auto=!H.coolMac; const want=H.coolMac?30:60; if(PERF.hz!==want){ PERF.hz=want; setBudget(); } } syncPad(); }
 /* The come-and-go buttons beside the horn. Stoke fire is the fireman's job on any steam engine, and it shows up when the steam has dropped enough to matter.
    Roll coal (diesels) and Turbo are arcade extras. The dinosaur and whale follow the same switch. updateHUD() does the showing and hiding. */
 const CTX={coal:false,steam:false,coalOn:false};
@@ -7578,7 +7713,11 @@ function syncPad(){ const bc=$('bCoal'), bt=$('bTurbo'); if(!bc||!bt||typeof LC=
   $('steamUnit').hidden=!steamK; if(!CTX.coal) input.coal=false; if(bt.hidden) input.turbo=false;
   if(typeof KID_FX!=='undefined'){ if(KID_FX.bronto&&KID_FX.bronto.g.visible!==H.arcade){ KID_FX.bronto.g.visible=H.arcade; shDirty=true; } if(!H.arcade&&KID_FX.whale){ KID_FX.whale.g.visible=false; KID_FX.whaleT=-1; } } }
 $('twoBtn').addEventListener('click',()=>{ H.twoP=!H.twoP; applyHelp(); if(G.started) saveGame(); });
-function renderHelp(){ const root=$('helpList'); root.textContent=''; for(const h of HELP){ const b=document.createElement('button'); b.type='button'; b.className='tog'; b.id='help-'+h[0]; b.setAttribute('role','switch'); b.setAttribute('aria-checked',String(H[h[0]]));
+function renderHelp(){ const root=$('helpList'); root.textContent='';
+  { const b=document.createElement('button'); b.type='button'; b.className='tog'; b.id='help-lofi'; b.setAttribute('role','switch'); b.setAttribute('aria-checked',String(!H.musicOff));
+    const sw=document.createElement('i'), tx=document.createElement('span'), nm=document.createElement('strong'), ds=document.createElement('em'); nm.textContent='Lo-fi music'; ds.textContent='Warm synthesized background music that adapts to the sky and ducks under horns and voice. Extra soft in Calm mode.'; tx.append(nm,ds); b.append(sw,tx);
+    b.addEventListener('click',()=>{ H.musicOff=!H.musicOff; musicLabel(); musicTick(); saveGame(); renderHelp(); }); root.append(b); }
+  for(const h of HELP){ const b=document.createElement('button'); b.type='button'; b.className='tog'; b.id='help-'+h[0]; b.setAttribute('role','switch'); b.setAttribute('aria-checked',String(H[h[0]]));
     const sw=document.createElement('i'), tx=document.createElement('span'), nm=document.createElement('strong'), ds=document.createElement('em'); nm.textContent=h[1]; ds.textContent=h[2]; tx.append(nm,ds); b.append(sw,tx);
     b.addEventListener('click',()=>{ H[h[0]]=!H[h[0]]; applyHelp(); saveGame(); renderHelp(); }); root.append(b); }
   { const rows=SUBJ_BAG.map(s=>{ const a=skGet('S:'+s); return [s,a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):-1,need('S:'+s)]; }).sort((a,b)=>b[2]-a[2]), p=document.createElement('p'); p.className='shopNote'; p.id='skillNote'; p.textContent='Right on the first try, last 12 questions per subject. Weakest first; these are asked most and pay a challenge bonus: '+rows.map(r=>r[0]+' '+(r[1]<0?'not asked yet':r[1]+'%')).join(' · ')+'. Levels (1 to 3): '+TIERED.map(s=>s+' '+lvlOf(s)).join(', ')+'. Questions waiting for review: '+P.srs.length+'.'; root.append(p); } }
@@ -7698,7 +7837,7 @@ function openFix(key){ const pool=FIX.filter(f=>!P.fixed.includes(f.key)), r=(ke
   $('fixStage').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" font-family="Arial,sans-serif">'+r.svg()+'</svg>'; fixS.root=$('fixStage').firstChild;
   document.body.classList.add('quizzing'); $('fix').hidden=false; fixPhase('learn'); cancelAnimationFrame(fixS.raf); fixS.raf=requestAnimationFrame(fixLoop); $('fixNext').focus(); }
 function closeFix(){ cancelAnimationFrame(fixS.raf); fixS.r=null; try{ if(canSpeak) speechSynthesis.cancel(); }catch(_){} $('fix').hidden=true; document.body.classList.remove('quizzing'); G.busy=false; G.holdV=0; lastQuizT=G.time; saveGame(); if(fixS.auto) toast('Repaired. Back on the road!'); fixS.auto=false; }
-function breakdown(){ G.busy=true; G.estop=8; G.holdV=0;   /* the brakes go into emergency: a hard stop, not a freeze */ fixS.auto=true; burst('lowpass',180,.5,.5); burst('highpass',2400,1.4,.12); setTimeout(()=>openFix(),1100); }
+function breakdown(){ if(H.justRide) return; G.busy=true; G.estop=8; G.holdV=0;   /* the brakes go into emergency: a hard stop, not a freeze */ fixS.auto=true; burst('lowpass',180,.5,.5); burst('highpass',2400,1.4,.12); setTimeout(()=>openFix(),1100); }
 $('fixNow').addEventListener('click',()=>{ $('helpers').hidden=true; G.menu=false; fixS.auto=false; openFix(); });
 function afterDelivery(){ if(H.breaks&&(G.playT||0)>600) setTimeout(()=>showBreak(()=>openQuiz('load')),1800); else setTimeout(()=>openQuiz('load'),1800); }
 /* ---------- cargo flow ---------- */
@@ -7708,14 +7847,14 @@ function startLoad(){ const pool=ST[G.target].cargo, first=pick(pool), pc=CARGO.
 /* Real-railroad facts shown one at a time under the run report. */
 const RAIL_FACTS=['A loaded freight train going 55 mph can need a mile or more to stop.','The crossing whistle is two long blasts, one short and one long. Engineers start it at the whistle post.','Green means clear. Yellow means be ready to stop at the next signal. Red means stop.','Many signals stay dark until a train comes near. That saves power and bulbs.','A train’s brakes work with air. One air line runs the whole length of the train.','On a steam engine the engineer sits on the right side of the cab and the fireman on the left.','The fireman keeps the fire hot and keeps enough water in the boiler. The water must always cover the top of the firebox.','Safety valves open by themselves and let steam out if the boiler pressure gets too high.','The biggest steam engines ran at 300 pounds of boiler pressure on every square inch.','Working hard, a giant steam engine could burn about 11 tons of coal and boil 12,000 gallons of water in one hour.','Engines drop sand on the rails to help the wheels grip on a steep hill.','A steam engine carries its coal and water behind it in a car called the tender.'];
 let factI=Math.floor(Math.random()*RAIL_FACTS.length);
-function runReport(){ const r=G.run||{cross:0,whis:0,perfect:0,over:false}, stop=!r.over, all=r.cross>0&&r.whis>=r.cross, stars=1+(stop?1:0)+(r.cross===0||all?1:0), bonus=(stop?5:0)+(all?5:0);
+function runReport(){ const r=G.run||{cross:0,whis:0,perfect:0,over:false}, stop=!r.over, all=r.cross>0&&r.whis>=r.cross, stars=1+(stop?1:0)+(r.cross===0||all?1:0), bonus=H.justRide?0:(stop?5:0)+(all?5:0);
   const parts=[stop?'Stopped on the mark.':'Rolled past the platform. Brake a little earlier next time.']; if(r.cross>0) parts.push('Whistled at '+r.whis+' of '+r.cross+(r.cross===1?' crossing.':' crossings.')); if(bonus) parts.push('+'+bonus+' XP');
   if(bonus) addXP(bonus); factI=(factI+1)%RAIL_FACTS.length; calmNote('★★★',parts.join(' '),{label:'Run report',fact:'Real railroads: '+RAIL_FACTS[factI],ms:7000,report:true});
   { const el=$('calmBig'); el.textContent=''; el.setAttribute('aria-label',stars+' of 3 stars'); for(let i=0;i<3;i++){ const sp=document.createElement('span'); sp.textContent='★'; if(i>=stars) sp.className='off'; el.append(sp); } } G.run=null; }
 function arrive(){ G.busy=true; if(G.phase==='deliver'){ G.anim={type:'unload',t:0}; runReport(); } else setTimeout(()=>openQuiz('load'),500); }
 function animDone(type){ if(type==='load'){ G.loaded=true; G.phase='deliver'; G.run={cross:0,whis:0,perfect:0,over:false}; if(!G.tipHeavy){ G.tipHeavy=true; setTimeout(()=>{ if(!G.busy&&!LIM.locked) calmNote('Heavy train','A loaded train takes longer to stop than an empty one. Start braking earlier.',{label:'Engineer tip',ms:7000,report:true}); },3600); } { const from=G.target; G.target=(G.target+hopsFor(G.deliveries))%ST.length; G.trip=0; const names=[...new Set(G.cargo.slice(0,nCars()).map(i=>CARGO[i][1]))], d=((ST[G.target].s-ST[from].s)%L+L)%L;
       toast('Loaded '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0])+'. Deliver to '+ST[G.target].name+', '+(d>=1000?(d/1000).toFixed(1)+' km':Math.round(d/10)*10+' m')+' away.'); } G.busy=false; saveGame(); }
-  else { G.loaded=false; G.deliveries++; trackEvent('delivery_complete',{deliveries:G.deliveries}); G.phase='pickup'; ding(); addXP(30); toast('Delivery complete! +30 XP'); confetti(innerWidth/2,innerHeight*.4,110); if(H.arcade){ launchFireworks(7); KID_FX.volcErupt=5; } afterDelivery(); } }
+  else { G.loaded=false; G.deliveries++; trackEvent('delivery_complete',{deliveries:G.deliveries}); G.phase='pickup'; ding(); if(H.justRide) toast('Delivery complete!'); else { addXP(30); toast('Delivery complete! +30 XP'); } confetti(innerWidth/2,innerHeight*.4,110); if(H.arcade){ launchFireworks(7); KID_FX.volcErupt=5; } afterDelivery(); } }
 function updateCargo(dt){ const a=G.anim, baseY=1.25, n=nCars(); if(a) a.t+=dt; let done=true;
   let activeCar=-1, activeY=7.8;
   cars.forEach((c,i)=>{ const bx=c.userData.cargo, tp=c.userData.types[G.cargo[i]], heap=tp&&tp.userData.heap, pour=tp&&tp.userData.pour; if(i>=n){ bx.visible=false; return; }
@@ -7802,7 +7941,7 @@ addEventListener('contextmenu',e=>{ if(!(e.target.closest&&e.target.closest('a,i
 for(const ev of ['gesturestart','gesturechange']) addEventListener(ev,e=>e.preventDefault(),{passive:false});
 addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
 addEventListener('dblclick',e=>{ if(!(e.target.closest&&e.target.closest('a,input,textarea'))) e.preventDefault(); });
-$('mute').addEventListener('click',()=>{ muted=!muted; $('mute').textContent=muted?'🔇 Sound off':'🔊 Sound on'; audioPark(); if(A) A.master.gain.setTargetAtTime(muted?0:.7,AC.currentTime,.05); menuShow(false); });
+$('mute').addEventListener('click',()=>{ muted=!muted; $('mute').textContent=muted?'🔇 Sound off':'🔊 Sound on'; audioPark(); musicTick(); if(A) A.master.gain.setTargetAtTime(muted?0:.7,AC.currentTime,.05); menuShow(false); });
 $('moreBtn').addEventListener('click',e=>{ e.stopPropagation(); if(!G.started||G.busy) return; menuShow($('moreMenu').hidden); hapt(6); $('moreBtn').blur(); });
 addEventListener('click',e=>{ const mm=$('moreMenu'); if(!mm.hidden&&!mm.contains(e.target)&&!$('moreBtn').contains(e.target)) menuShow(false); });
 addEventListener('keydown',e=>{ if(e.code==='Escape') menuShow(false); });
@@ -7832,8 +7971,8 @@ function updateHUD(){ const sp=Math.abs(G.v), mph=Math.round(sp*2.23694); if(mph
   // the strip: where to stop and how far. Near a station the distance counts down to the platform and the bar shows the train closing on the green stop zone.
   const show=G.started&&!G.busy&&!shopOpen&&(inZ||(r<0&&r>-482)||(r>32&&r<260)); let cls='', cue='', txt, pre, dist;
   if(G.anim){ pre=''; txt=G.anim.type==='load'?'Loading cargo':'Unloading at '+st.name; dist=''; cue='Hold tight'; }
-  else if(G.busy){ pre=''; txt=qMode==='signal'?'Red signal':st.name; dist=''; cue=qMode==='signal'?'Answer to get the light':'Answer to load cargo'; }
-  else { pre=G.phase==='pickup'?'Pick up| at':'Deliver| to'; txt=st.name; dist=fwd>=1000?(fwd/1000).toFixed(1)+' km':Math.round(fwd/10)*10+' m'; }
+  else if(G.busy){ pre=''; txt=qMode==='signal'?'Red signal':st.name; dist=''; cue=H.justRide?'Hold tight':qMode==='signal'?'Answer to get the light':'Answer to load cargo'; }
+  else { pre=H.justRide?(G.phase==='pickup'?'Just ride| ·':'Just ride| to'):(G.phase==='pickup'?'Pick up| at':'Deliver| to'); txt=st.name; dist=fwd>=1000?(fwd/1000).toFixed(1)+' km':Math.round(fwd/10)*10+' m'; }
   if(show){
     if(inZ){ cls='stop'; cue=sp>.05?'Stop here':'Stopped'; dist='Here'; }
     else if(r>0){ cls='brake'; pre=''; cue=sp>.4&&G.v>0?'Too far! Brake':G.dir>0?'Tap Reverse to back up':'Back up to the platform'; dist=Math.round(r-32)+' m past'; if(G.run&&r>35&&G.v>0) G.run.over=true; }
@@ -8279,10 +8418,10 @@ function limitProblem(){ let a=ri(12,29), b=ri(3,9); if(a%10===0) a+=ri(1,9); if
   LIM.ans=a*b; LIM.entry=''; $('lockQ').textContent=(Math.random()<.5?a+' × '+b:b+' × '+a)+' = ?'; $('lockNote').textContent=''; limitShow(); }
 function limitLock(){ if(LIM.gift) giftClose(); lockDefault(); minsView(false); LIM.locked=true; LIM.used=LIMIT_S; limitSave(); input.power=input.brake=input.horn=input.coal=false; drag=null;
   try{ if(canSpeak) speechSynthesis.cancel(); }catch(_){}
-  if(A) A.master.gain.setTargetAtTime(0,AC.currentTime,.3); audioPark();
+  if(A) A.master.gain.setTargetAtTime(0,AC.currentTime,.3); audioPark(); musicTick();
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
   limitProblem(); $('lock').hidden=false; limitHUD(); }
-function limitUnlock(){ LIM.locked=false; LIM.used=0; LIM.warned=false; LIM.warn2=false; LIM.saveT=0; limitSave(); $('lock').hidden=true; limitHUD(); audioPark();
+function limitUnlock(){ LIM.locked=false; LIM.used=0; LIM.warned=false; LIM.warn2=false; LIM.saveT=0; limitSave(); $('lock').hidden=true; limitHUD(); audioPark(); musicTick();
   if(A) A.master.gain.setTargetAtTime(muted?0:.7,AC.currentTime,.05);
   if(G.started){ ding(); toast('Unlocked. '+Math.round(LIMIT_S/60)+' minutes of play time.'); } }
 function limitSubmit(){ if(!/\d/.test(LIM.entry)) return; if(Math.abs(Number(LIM.entry)-LIM.ans)<1e-6){ if(LIM.gift){ LIM.entry=''; giftView(true); $('lockText').textContent='How many points do you want to give?'; } else { LIM.entry=''; minsView(true); lockText('For grown-ups','Unlocked','How many minutes for the next session?'); } return; }
@@ -8372,7 +8511,7 @@ function loop(now){ requestAnimationFrame(loop); if(glLost){ last=now; return; }
   try{ resize(); step(dt); if(!veiled) draw(); else if((veilT+=gap)>=10*FRAME_MS-4){ veilT=0; draw(); } if(loopErr){ loopErr=0; glNote(''); } }
   catch(e){ if(++loopErr===1){ try{ console.error('frame skipped:',e&&e.stack||e); }catch(_){} } if(loopErr===150){ try{ saveGame(); }catch(_){} glNote('Something went wrong with the picture. Your game is saved.',true); } }
   PERF.work+=(performance.now()-w0-PERF.work)*.05; }
-window.__game={SIGNALS,WHIS,H,syncPad,RAIL_FACTS,get glLost(){return glLost},get loopErr(){return loopErr},MT,PERF,renderer,BR,terrainH,LIM,get LIMIT_S(){return LIMIT_S},limitTick,audio:()=>A&&{state:AC.state,keys:Object.keys(A).length,clack:A.clackBuf.duration,joint:A.joint},G,ST,cam,input,L,P,LOCOS,caboose,cars,ensureLoco,addXP,setView,makeQ,QK,openQuiz,step,saveGame,applyLook,steam,answer,SKY,setSky,CROSSINGS,TUNNEL,AI_TRAIN,WILDLIFE,craneRig,launchFireworks,KID_FX,openTrainPick,closeTrainPick,cycleLoco,IXL,frame,framePass};
+window.__game={SIGNALS,WHIS,H,syncPad,RAIL_FACTS,get glLost(){return glLost},get loopErr(){return loopErr},MT,PERF,renderer,BR,terrainH,LIM,get LIMIT_S(){return LIMIT_S},limitTick,lofi:LOFI_API,audio:()=>A&&{state:AC.state,keys:Object.keys(A).length,clack:A.clackBuf.duration,joint:A.joint},G,ST,cam,input,L,P,LOCOS,caboose,cars,ensureLoco,addXP,setView,makeQ,QK,openQuiz,step,saveGame,applyLook,steam,answer,SKY,setSky,CROSSINGS,TUNNEL,AI_TRAIN,WILDLIFE,craneRig,launchFireworks,KID_FX,openTrainPick,closeTrainPick,cycleLoco,IXL,frame,framePass};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot) hot.snapshot(()=>snapshot());
 applyHelp();
