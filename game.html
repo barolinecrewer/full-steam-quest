@@ -324,6 +324,15 @@ body.big #qText{font-size:clamp(25px,4.2vw,33px)} body.big #qText.short{font-siz
 #quiz .card.winning{min-height:min(640px,calc(100vh - 32px))}
 @media (max-height:720px){#qWin{gap:6px;padding:14px}#winStars{height:34px}#winStars i{width:34px;height:34px}#winTitle{font-size:clamp(30px,6vw,44px)}#winBar{height:28px}#winWhy{max-height:26vh;padding:8px 12px}}
 @media (max-width:520px){#quiz .card{padding:16px 14px 18px}.choice{padding:12px 12px}#quiz #qSay,#qHintBtn{padding:10px 12px;font-size:14px}}
+/* The question card never grows past the screen. Its height limit counts the padding (it used to be added on top, which pushed a long story off an iPad),
+   a long story scrolls inside its own box with a soft shadow where more is hidden, and the card itself still scrolls if a small phone runs out of room. */
+#quiz .card{box-sizing:border-box;width:min(670px,100%);max-height:100%;display:flex;flex-direction:column}
+#quiz .card>*{flex:none}
+#qWho{align-self:flex-start}
+#quiz .card>#qArt.top{flex:0 1 auto;min-height:min(9.5em,30vh)}
+#qArt.top .passage{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;
+  background:linear-gradient(#f3f0e8 40%,rgba(243,240,232,0)) top/100% 26px no-repeat local,linear-gradient(rgba(243,240,232,0),#f3f0e8 60%) bottom/100% 26px no-repeat local,
+    radial-gradient(farthest-side at 50% 0,rgba(0,0,0,.4),rgba(0,0,0,0)) top/100% 11px no-repeat scroll,radial-gradient(farthest-side at 50% 100%,rgba(0,0,0,.4),rgba(0,0,0,0)) bottom/100% 11px no-repeat scroll,#f3f0e8}
 #minimap{position:fixed;top:calc(146px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));width:118px;padding:6px 8px 7px;border-radius:10px;pointer-events:none}
 #minimap .label{font-size:10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
 #minimap svg{display:block;width:102px;height:102px;margin:0 auto}
@@ -417,7 +426,13 @@ body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscro
 @media (max-height:520px) and (min-width:521px){
   /* question card: wider and tighter, with a story on the left and its question on the right */
   #quiz{padding:8px max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}
-  #quiz .card{width:min(860px,100%);max-height:100%;box-sizing:border-box;padding:10px 16px 12px}
+  #quiz .card{width:min(860px,100%);max-height:100%;box-sizing:border-box;padding:10px 16px 12px;display:block}
+  /* a story keeps the left half, as tall as the card, and scrolls in its own box; the question and the answers keep the right half */
+  #quiz .card:has(#qArt.top){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-content:start}
+  #quiz .card:has(#qArt.top)>#qHead{grid-area:1/1/2/-1} #quiz .card:has(#qArt.top)>#qWho{grid-area:2/1/3/-1;justify-self:start}
+  #quiz .card:has(#qArt.top)>#qText{grid-area:3/2} #quiz .card:has(#qArt.top)>#qThink{grid-area:4/2} #quiz .card:has(#qArt.top)>#qChoices{grid-area:5/2}
+  #quiz .card:has(#qArt.top)>#qNote{grid-area:6/2} #quiz .card:has(#qArt.top)>#qWhy{grid-area:7/2} #quiz .card:has(#qArt.top)>#qNext{grid-area:8/2;justify-self:start}
+  #quiz .card:has(#qArt.top)>#qArt.top{grid-area:3/1/9/2;float:none;width:auto;margin:6px 0 0;min-height:0;contain:size;position:sticky;top:0;max-height:calc(100vh - 43px)}
   #quiz #qSay,#qHintBtn{min-height:44px;padding:8px 14px}
   #qText{font-size:19px;line-height:1.3;margin:6px 0 10px;max-width:none} #qText.short{font-size:30px}
   /* a picture sits beside the answers, so nothing scrolls on a short screen */
@@ -581,6 +596,7 @@ html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;te
 #viewTag i{display:inline-block;width:5px;height:5px;margin:0 2px 1px;border-radius:50%;background:rgba(236,232,223,.3);vertical-align:middle} #viewTag i.on{background:var(--amber)}
 #viewTag b{margin-right:8px;font-weight:700}
 #switch{position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(10px + var(--st));width:min(330px,calc(100% - 32px));box-sizing:border-box;padding:8px 12px 10px;text-align:center;border-top:3px solid var(--amber)}
+#switch.locked{border-top-color:var(--stop)} #switch.locked #swCue{color:#ff8a7e} #swBridge.wait{border-color:var(--amber);color:var(--amber)}
 #swBtns button{font-size:17px;padding:10px 4px;min-height:44px;border-radius:9px}
 #minimap{top:calc(var(--stripH,60px) + 18px + var(--st));left:var(--sl)}
 @media (max-width:999px){
@@ -1114,7 +1130,7 @@ function groundColor(x,z,h,c,sl){ sl=sl||0; c.copy(gcA).lerp(gcB,sstep(.3,.7,fbm
 
 /* ---------- stations, crossings, tunnel & parallel passing track ---------- */
 const PASS_LAT=8.8;
-const CROSS_S=[405,1480,2505];
+const CROSS_S=[405,1540,2505];
 const TUNNEL={a:810,b:872,name:'Eagle Rock Tunnel',mix:0,echoDone:false};
 const ST_GLOWS=[];
 const nearCross=(s,pad)=>CROSS_S.some(cs=>Math.abs(wrap(s-cs))<(pad||14));
@@ -2018,7 +2034,7 @@ function buildSteam(){
   b.build(eng,true,true);
   /* Running gear. Boxpok drivers: a cast disc centre with oval openings, a crescent counterweight opposite the crank pin, hub, bright tire and flange. One axle is modelled, with its two cranks a quarter turn apart, and cloned eight times. */
   const mBox=std({color:0x25282a,roughness:.55,metalness:.45}), mHollow=std({color:0x030303,roughness:1,metalness:0}), mRod=std({color:0x9da1a4,roughness:.34,metalness:.95}), mRim=std({color:0xa4a7a8,roughness:.4,metalness:.85});
-  const RE=.16, LT=.4, DU=.22, LC=.95, SWK=.45, axles=[], rods=[], axleT=new T.Group();
+  const RE=.16, LT=.4, DU=.22, LC=.95, axles=[], rods=[], axleT=new T.Group();
   { const wb=new Builder(), RW=R-.085, face=new T.Shape(), cw=new T.Shape(); face.absarc(0,0,RW,0,PI*2,false);
     const hole=(a,rad,rx,ry)=>{ const p=new T.Path(); p.absellipse(Math.cos(a)*rad,Math.sin(a)*rad,rx,ry,0,PI*2,false,a); face.holes.push(p); };
     for(const kk of [-3,-2,-1,1,2,3]) hole(kk*.6,.47,.15,.075); for(const kk of [-2.5,-1.5,-.5,.5,1.5,2.5]) hole(kk*.6,.645,.045,.045);
@@ -2060,7 +2076,7 @@ function buildSteam(){
       o.link.position.set(o.ax3+LX,R+LY,zs*1.27); rods.push(o); } });
   /* Walschaerts valve gear, simplified: the return crank rocks the expansion link through the eccentric rod, the radius rod carries that to the top of the combination lever, and the crosshead swings the lever's foot through the union link. */
   const artPivot=HX; let axSwing=0;
-  function update(th,swing){ swing=(swing||0)*SWK; frontArtic.rotation.y=swing;
+  function update(th,swing){ swing=swing||0; frontArtic.rotation.y=swing;   /* swing is the true angle at the hinge, worked out from the track in step() */
     { const fl=eng.userData.flags; if(fl){ fl.rotation.y=swing; fl.position.set(artPivot*(1-Math.cos(swing)),0,artPivot*Math.sin(swing)); } }   // the flags stand on the pilot, so they swing with it
     for(let i=0;i<axles.length;i++){ const g=axles[i]; g.rotation.z=th;
       if(i<4){ const dx=axX[i]-artPivot, cs=Math.cos(swing), sn=Math.sin(swing); g.position.set(artPivot+dx*cs,R,-dx*sn); g.rotation.y=swing; } }
@@ -3149,7 +3165,7 @@ const CROSSINGS=[
     g.rotation.y=ry; g.position.set(dir>0?1.8:-1.8,.08,zPos); return g;
   };
   for(const cr of CROSSINGS){
-    const base=at(cr.s,0), b=new Builder(), k=kit(b,base);
+    const base=at(cr.s,0), b=new Builder(), k=kit(b,base); cr.px=F.p.x; cr.pz=F.p.z;
     // Country road crossing BOTH main track (z=0) and passing track (z=+8.8)
     k.box(mAsph,7.4,.12,70,0,.06,2);
     for(let z=-31;z<=34;z+=4.2) if(Math.abs(z)>2.2&&Math.abs(z-PASS_LAT)>2.2) k.box(mRoadY,.14,.13,2.1,0,.065,z);
@@ -3729,12 +3745,12 @@ const IXL=(()=>{ const D=[], Fm=mkF(), CLR=6, M=3, HEAD=10.8, TAIL=90.6, AB=.9, 
         if(Math.hypot(x-Fm.p.x,z-Fm.p.z)<CLR){ pLo=Math.min(pLo,sb); pHi=Math.max(pHi,sb); aLo=Math.min(aLo,sg); aHi=Math.max(aHi,sg); } }
       let hold=aHi+M+12; for(const cr of CROSSINGS) if(cr.s>hold-9&&cr.s<hold+HEAD+TAIL+9) hold=cr.s+9;   // hold: where the freight's nose waits
       D.push({br,end,pLo:pLo-M,pHi:pHi+M,aLo:aLo-M,aHi:aHi+M,hold,span:hold-(aLo-M)+HEAD+TAIL,rem:0,owner:null}); } }
-  const X={D,HEAD,TAIL,vLo:-1e9,vHi:1e9,aiCap:1e9,red:null,
-    reset(){ for(const d of D) d.owner=null; X.vLo=-1e9; X.vHi=1e9; X.aiCap=1e9; X.red=null; },
+  const X={D,HEAD,TAIL,vLo:-1e9,vHi:1e9,aiCap:1e9,red:null,wait:false,
+    reset(){ for(const d of D) d.owner=null; X.vLo=-1e9; X.vHi=1e9; X.aiCap=1e9; X.red=null; X.wait=false; },
     /* The switch is locked while the freight has the first diamond of the branch, or has the far one and still has more than 90 m (about 6 seconds) to run to clear it: any less and it is gone before even the fastest train gets near. */
     locked:br=>D.some(d=>d.br===br&&d.owner==='A'&&(!d.end||d.rem>90)),
     /* once a frame, before either train moves. head and tail: from the player's s to the front of the engine and to the back of the last car */
-    tick(ai,head,tail){ const s=G.s, v=G.busy&&G.holdV?G.holdV:G.v, fwd=G.dir>0||v>.05, bwd=G.dir<0||v<-.05, sp=Math.abs(ai.v), bd=sp*sp/(2*AB)+10; X.vLo=-1e9; X.vHi=1e9; X.aiCap=1e9; X.red=null;
+    tick(ai,head,tail){ const s=G.s, v=G.busy&&G.holdV?G.holdV:G.v, fwd=G.dir>0||v>.05, bwd=G.dir<0||v<-.05, sp=Math.abs(ai.v), bd=sp*sp/(2*AB)+10; X.vLo=-1e9; X.vHi=1e9; X.aiCap=1e9; X.red=null; X.wait=false;
       for(let k=0;k<D.length;k++){ const d=D[k], br=d.br, on=br.on, occ=on&&s+head>d.pLo&&s-tail<d.pHi, need=occ||(on&&((fwd&&s+head<=d.pLo)||(bwd&&s-tail>=d.pHi)))||(br.want&&br.zone);
         const f=(((ai.s-HEAD-d.hold)%L)+L)%L, inside=f>L-d.span;   // f: how far the freight's nose still is from its stop board; inside: past the board and not yet clear of the diamond
         d.rem=inside?d.span-(L-f):f+d.span;   // how far the freight has to run before its last car is clear of this diamond
@@ -3743,7 +3759,8 @@ const IXL=(()=>{ const D=[], Fm=mkF(), CLR=6, M=3, HEAD=10.8, TAIL=90.6, AB=.9, 
         if(need&&!d.owner) d.owner='P';
         if(!d.owner&&(inside||f<bd)) d.owner='A';
         if(d.owner==='P'&&(inside||f<L/2)) X.aiCap=Math.min(X.aiCap,inside?0:Math.sqrt(2*AB*Math.max(0,f-.3)));
-        if(on&&d.owner!=='P'&&!occ){ if(s+head<=d.pLo){ const c=Math.sqrt(2*AP*Math.max(0,d.pLo-s-head-.5)); if(c<X.vHi){ X.vHi=c; X.red=d; } } else { const c=-Math.sqrt(2*AP*Math.max(0,s-tail-d.pHi-.5)); if(c>X.vLo){ X.vLo=c; X.red=d; } } } } } };
+        if(on&&d.owner!=='P'&&!occ){ if(s+head<=d.pLo){ const c=Math.sqrt(2*AP*Math.max(0,d.pLo-s-head-.5)); if(c<X.vHi){ X.vHi=c; X.red=d; } } else { const c=-Math.sqrt(2*AP*Math.max(0,s-tail-d.pHi-.5)); if(c>X.vLo){ X.vLo=c; X.red=d; } } } }
+      X.wait=!!X.red&&((fwd&&X.vHi<24)||(bwd&&X.vLo>-14)); } };
   return X; })();
 
 function syncUnits(){ const n=nUnits(), l=LC;
@@ -4142,7 +4159,7 @@ function updateAudio(dt){ if(!A) return; const t=AT=AC.currentTime, sp=Math.abs(
   // the engine's bell near a station. A steam engine's bell swings, so the clapper strikes twice a swing, one side a little louder than the other; a diesel's is rung by air at a steady rate
   if(bellOn()){ A.bell-=dt; if(A.bell<=0){ A.bellN^=1; if(isS){ A.bell=A.bellN?.44:.6; sample(A.bellBuf,0,A.bellN?.16:.12,(V.sz<.35?1.5:1)*(A.bellN?1:.985),A.echo); } else { A.bell=.31; sample(A.bellBuf,0,isP?.06:.11,isP?1.9:1.14,A.echo); } } } else A.bell=0;
   // crossing bell, louder as the train gets close
-  if(G.started&&!G.busy&&!shopOpen){ let minD=999; for(const cr of CROSSINGS) if(cr.active){ const d=Math.abs(wrap(G.s-cr.s)); if(d<minD) minD=d; }
+  if(G.started&&!G.busy&&!shopOpen){ let minD=999; for(const cr of CROSSINGS) if(cr.active){ const d=cr.px!==undefined?Math.hypot(loco.position.x-cr.px,loco.position.z-cr.pz):Math.abs(wrap(G.s-cr.s)); if(d<minD) minD=d; }
     if(minD<165){ A.crBell=(A.crBell||0)-dt; if(A.crBell<=0){ A.crBell=.3; sample(A.bellBuf,0,Math.pow(1-minD/165,1.6)*.2,1.62); } } else A.crBell=0; }
   // coupler slack: as the train starts or stops, each car in turn takes up its slack (or runs in) with a clank, a ripple that travels back down the train
   if(!isP){ const n=Math.min(nCars(),carSlack.length-1), SL=A.sl; for(let i=0;i<=n;i++){ const s=carSlack[i], p=SL[i]||0, st=s>.06?1:s<-.06?-1:Math.abs(s)<.03?0:p;
@@ -7466,7 +7483,7 @@ function sayQ(){ if(!canSpeak||!curQ) return; const wasBusy=sayBusy(); sayStop()
   const pas=document.querySelector('#qArt .passage'), pw=pas?[...pas.querySelectorAll('span')]:[], qw=[...$('qText').querySelectorAll('span')], words=[...pw,...qw];
   if(took){ gate.forEach(clearTimeout); gate=[]; $('qThink').hidden=true; }
   words.forEach(w=>w.classList.remove('rd','done'));
-  const mark=i=>words.forEach((w,k)=>{ w.classList.toggle('rd',k===i); if(k<i) w.classList.add('done'); });
+  const mark=i=>{ words.forEach((w,k)=>{ w.classList.toggle('rd',k===i); if(k<i) w.classList.add('done'); }); const w=words[i]; if(w&&w.parentNode===pas&&pas.scrollHeight>pas.clientHeight+2) pas.scrollTop=Math.max(0,w.offsetTop-pas.offsetTop-pas.clientHeight/2); };   /* a story that scrolls in its box follows the voice */
   // when the question has been read aloud: show the reminder, keep the answers locked while they are read out, and open them just after (25 seconds at the very latest)
   const readDone=()=>{ words.forEach(w=>{ w.classList.remove('rd'); w.classList.add('done'); }); if(took&&gateOn){ thinkShow(); gate.forEach(clearTimeout); gate=[]; gate.push(setTimeout(()=>{ if(gateOn) gateFinish(600); },25000)); } };
   const allRead=ms=>{ if(took&&gateOn) gateFinish(ms); };
@@ -7740,7 +7757,7 @@ function updateCargo(dt){ const a=G.anim, baseY=1.25, n=nCars(); if(a) a.t+=dt; 
 /* ---------- the switch: offer the lake bridge before the junction, then hold that route until the whole train is back on the main ---------- */
 Object.assign(BR,{name:'Lake bridge',skip:[0,1],hello:'Crossing the lake bridge!',sayAt:BR.s0-30});
 const BRS=[BR,MT]; let SW=BR;
-function switchUI(){ $('swMain').classList.toggle('on',!SW.want); $('swBridge').classList.toggle('on',SW.want); $('swBridge').textContent=SW.name; $('swCue').textContent=SW.lk?(SW.ask?'Freight train on the crossing ahead. The switch will throw when it clears.':'Freight train on the crossing ahead. The switch is locked for now.'):SW.want?'Switch set for the '+SW.name.toLowerCase():'Switch set for the main line'; }
+function switchUI(){ $('swMain').classList.toggle('on',!SW.want); $('swBridge').classList.toggle('on',SW.want); $('swBridge').classList.toggle('wait',!!(SW.lk&&SW.ask)); $('swBridge').textContent=SW.name; $('switch').classList.toggle('locked',!!SW.lk); $('swCue').textContent=SW.lk?(SW.ask?'Track busy: Express 77 passing. Switch will throw when clear.':'Track busy: Express 77 passing. Wait to switch.'):SW.want?'Switch set for the '+SW.name.toLowerCase():'Switch set for the main line'; }
 function switchSet(w){ if(!SW.zone) return; SW.ask=w&&IXL.locked(SW); SW.want=w&&!SW.ask; switchUI(); tone(SW.ask?440:w?880:660,0,.12,'square',.05); }   /* asked for while the freight has the crossing: the request is kept, and the switch throws by itself if the freight clears in time */
 function switchTick(){ const s=G.s;
   for(const br of BRS){ const ahead=wrap(br.a-s), lk=IXL.locked(br);
@@ -7750,7 +7767,7 @@ function switchTick(){ const s=G.s;
     const zone=G.started&&!br.on&&!G.busy&&!shopOpen&&!G.menu&&!LIM.locked&&G.dir>0&&ahead>25&&ahead<300&&!br.skip.includes(G.target);
     if(zone!==br.zone){ br.zone=zone;
       if(zone){ SW=br; br.want=false; br.ask=false; $('switch').hidden=false; switchUI(); }
-      else { if(SW===br) $('switch').hidden=true; if(br.want&&!lk&&ahead<=25&&ahead>0&&G.dir>0){ br.on=true; br.said=false; toast('Switch thrown. Taking the '+br.name.toLowerCase()+'.'); } else if(br.ask&&ahead<=25&&ahead>0) toast('The freight train still has the crossing. Staying on the main line this time.'); br.want=false; br.ask=false; } }
+      else { if(SW===br) $('switch').hidden=true; if(br.want&&!lk&&ahead<=25&&ahead>0&&G.dir>0){ br.on=true; br.said=false; toast('Switch thrown. Taking the '+br.name.toLowerCase()+'.'); } else if(br.ask&&ahead<=25&&ahead>0) toast('Express 77 still has the crossing. Staying on the main line this time.'); br.want=false; br.ask=false; } }
     if(br.on&&!br.said&&s>br.sayAt){ br.said=true; toast(br.hello); launchFireworks(4); if(br===BR) KID_FX.whaleT=0; } } }
 $('swMain').addEventListener('click',()=>switchSet(false)); $('swBridge').addEventListener('click',()=>switchSet(true));
 addEventListener('keydown',e=>{ if(e.code==='KeyB'&&SW.zone&&!e.repeat) switchSet(!SW.want); });
@@ -7840,6 +7857,9 @@ function updateHUD(){ const sp=Math.abs(G.v), mph=Math.round(sp*2.23694); if(mph
     else { const d0=-r-32, need=G.v>0?sp*.6+sp*sp/(2*(G.loaded?1.75:2.2)):0; cls=need>d0-12?'brake':(need>d0*.45||d0<150)&&sp>4?'slow':''; cue=cls==='brake'?'Brake now':cls==='slow'?'Ease off':'Station ahead'; dist=Math.max(0,Math.round(d0/5)*5)+' m'; }
     { const al=clamp((482+r)/514*100,0,100).toFixed(1)+'%'; if(al!==hud.apL){ hud.apL=al; $('apTrain').style.left=al; } } }
   else { if(!G.trip||fwd>G.trip+40) G.trip=Math.max(fwd,60); const pc=Math.round(clamp(1-fwd/G.trip,0,1)*100); if(pc!==hud.pc){ hud.pc=pc; $('tripFill').style.width=pc+'%'; } }
+  if(G.started&&!G.busy&&!shopOpen&&!G.anim){
+    if(IXL.wait){ cls='brake'; cue='Wait for Express 77'; }
+    else if(!show&&SW.zone&&SW.lk) cue='Express 77 passing'; }
   { const key=pre+'|'+txt; if(key!==hud.txt){ hud.txt=key; const o=$('orderText'); o.textContent=txt; if(pre){ const sm=document.createElement('small'), at=document.createElement('span'), w=pre.split('|'); sm.textContent=w[0]; at.textContent=w[1]; sm.append(at); o.prepend(sm); } } }
   setTxt('apDist','apDist',dist); setTxt('apCue','apCue',cue);
   { const c=(show?'ap ':'')+cls; if(c!==hud.apCls){ hud.apCls=c; $('strip').className='panel '+c; } }
@@ -7877,7 +7897,7 @@ function viewFlags(){ shDirty=true; const fp=G.fp; DRV.visible=!fp&&!!LC.drv;
     if(ud.beams) ud.beams.forEach(b=>{ b.visible=!fp; });
     if(ud.fpOnly) ud.fpOnly.visible=fp&&i===P.sel.loco; }
   mGlass.visible=!(fp&&LC.glass==='D'); mGlassF.visible=!(fp&&LC.glass==='F'); mGlassS.visible=!(fp&&LC.glass==='S'); }
-function setView(fp){ if(!!fp!==!!VIEWS[viewI].fp) viewI=fp?VIEWS.length-1:0; G.fp=!!fp; sky.renderOrder=G.fp?-1:1000; camera.near=G.fp?(LC.bigSteam?.2:.3):1; camera.fov=G.fp?66:48; camera.updateProjectionMatrix(); viewFlags(); $('viewLbl').textContent=VIEWS[viewI].n+' view'; $('bView').classList.toggle('active',G.fp); cam.fy=0; cam.fpit=LC.bigSteam?-.1:LC.kind==='pump'?-.02:-.05; cam.init=false; }
+function setView(fp){ if(!!fp!==!!VIEWS[viewI].fp) viewI=fp?VIEWS.length-1:0; const wasFp=G.fp; G.fp=!!fp; sky.renderOrder=G.fp?-1:1000; camera.near=G.fp?(LC.bigSteam?.2:.3):1; camera.fov=G.fp?66:48; camera.updateProjectionMatrix(); viewFlags(); $('viewLbl').textContent=VIEWS[viewI].n+' view'; $('bView').classList.toggle('active',G.fp); cam.fy=0; cam.fpit=LC.bigSteam?-.1:LC.kind==='pump'?-.02:-.05; if(!!wasFp!==G.fp) cam.init=false; }   /* only a cut into or out of the cab restarts the chase camera. Going from one outside view to the next used to restart it too, which snapped its trailing heading to the engine's and swung the camera up to 6 m in one frame on a curve */
 
 
 /* ---------- live railroad mini-map (built once at boot, updated at ~10 Hz) ---------- */
@@ -7965,7 +7985,7 @@ function step(dt){
   if(Math.abs(G.v)>.5) G.v-=9.8*Math.sin(loco.userData.pitch||0)*.3*dt;
   const dec=(.03+.0005*sp*sp+G.brake*brakeMax+(G.estop||0))*dt; if(Math.abs(G.v)<=dec){ G.v=0; G.estop=0; } else G.v-=Math.sign(G.v)*dec;
   /* a diamond the freight is using: the train is brought to a stand short of it, however the controls are held */
-  if(G.v>IXL.vHi||G.v<IXL.vLo){ G.v=clamp(G.v,IXL.vLo,IXL.vHi); if(IXL.red&&G.time-(IXL.saidT||-99)>20&&!locked){ IXL.saidT=G.time; toast('Red signal: the freight train is on the crossing ahead. Wait for it to clear.'); } }
+  if(G.v>IXL.vHi||G.v<IXL.vLo){ G.v=clamp(G.v,IXL.vLo,IXL.vHi); if(IXL.red&&G.time-(IXL.saidT||-99)>20&&!locked){ IXL.saidT=G.time; toast('Red signal: wait for Express 77 to clear the crossing.'); } }
   G.acc+=((G.v-v0)/Math.max(dt,.001)-G.acc)*Math.min(1,dt*3);
   const sPrev=G.s; G.s=((G.s+G.v*dt)%L+L)%L;
   if(!locked){ G.playT=(G.playT||0)+dt;
@@ -7980,8 +8000,13 @@ function step(dt){
   const bank=-clamp((G.curvS||0)*3.8,-.045,.045)*sw; // subtle inward superelevation on curves
   loco.position.y-=jBump; loco.rotation.x=bank+(Math.sin(G.time*2.3)*.004+Math.sin(G.time*5.3)*.0015)*sw; loco.rotation.z+=clamp(G.acc,-3,3)*(isSteam?.0015:.0035);
   if(isSteam){ placeVehicle(steam.tender,behind(20.65),4.6); steam.tender.rotation.x=bank+Math.sin(G.time*2.5+1)*.005*sw; steam.theta-=G.v*dt/steam.R;
-    frame(G.s+6.5,F3); const fy=Math.atan2(-F3.t.z,F3.t.x), swing=clamp(Math.atan2(Math.sin(fy-loco.rotation.y),Math.cos(fy-loco.rotation.y)),-.12,.12);
-    steam.update(steam.theta,swing); }
+    /* The hinge, by geometry. The boiler, cab and rear engine are one rigid piece, so that piece is set on the rails by the rear engine's own wheelbase (its first and last axles, 0.7 m and 6.265 m behind the
+       engine's centre mark). The front engine pivots on the hinge pin 0.85 m ahead of the mark, and the middle of its wheelbase, 4.5075 m ahead of the pin, is put on the track centreline. The angle between the two is the swing.
+       Both sets of drivers then sit on the rails, and the smokebox hangs out over the outside of a curve as it does on a real articulated. Height and pitch still come from the long chord above. */
+    { frame(G.s-.7,F1); frame(G.s-6.265,F2); const py=Math.atan2(-(F1.p.z-F2.p.z),F1.p.x-F2.p.x), cs=Math.cos(py), sn=Math.sin(py); loco.rotation.y=py; loco.position.x=(F1.p.x+F2.p.x)/2+3.4825*cs; loco.position.z=(F1.p.z+F2.p.z)/2-3.4825*sn;
+      const hx=loco.position.x+.85*cs, hz=loco.position.z-.85*sn; let sf=G.s+5.3575; for(let i=0;i<3;i++){ frame(sf,F3); sf+=4.5075-Math.hypot(F3.p.x-hx,F3.p.z-hz); } frame(sf,F3);
+      const fy=Math.atan2(-(F3.p.z-hz),F3.p.x-hx), swing=clamp(Math.atan2(Math.sin(fy-py),Math.cos(fy-py)),-.3,.3);
+      steam.update(steam.theta,swing); } }
   if(loco.userData.anim) loco.userData.anim(G.time,G.s,G.v,input.horn&&!locked,dt);
   { const nu=nUnits(); for(let u=0;u<nu-1&&u<LC.extra.length;u++){ const e=LC.extra[u], uo=(u+1)*LC.ul; placeVehicle(e.g,behind(uo),LC.half); e.g.rotation.x=bank+Math.sin(G.time*2.3+u+1)*.004*sw; if(e.t){ placeVehicle(e.t,behind(uo+(LC.tender?LC.tender.off:20.65)),LC.tender?LC.tender.half:4.6); e.t.rotation.x=bank+Math.sin(G.time*2.5+u)*.005*sw; } } }
   if(LC.tender){ placeVehicle(LC.tender.grp,behind(LC.tender.off),LC.tender.half); LC.tender.grp.rotation.x=bank+Math.sin(G.time*2.5+1)*.005*sw; }
@@ -8017,14 +8042,14 @@ function step(dt){
       let p=G.psi+(G.fire*(.02+.05*G.power)-.024*G.power-.008)*dt;
       if(p>=1){ p=.9; G.fire*=.7; G.popT=1.5; burst('highpass',2600,1.3,.1); if(!G.popSaid&&!locked){ G.popSaid=true; toast('Safety valve! The boiler is full, so the extra steam blows off. No more coal for now.'); } }
       G.psi=clamp(p,0,1);
-      if(G.popT>0){ G.popT-=dt; whistleT-=dt; if(whistleT<=0){ whistleT=.05; emit(isSteam?-3.2:(LC.stack[0]-3),isSteam?4.75:(LC.stack[1]-.5),0,STEAMK,(Math.random()-.5)*.4,7+Math.random()*2,(Math.random()-.5)*.4,.75); } }
+      if(G.popT>0){ G.popT-=dt; whistleT-=dt; if(whistleT<=0){ whistleT=.05; emit(isSteam?-3.2:(LC.stack[0]-3),isSteam?5.07:(LC.stack[1]-.5),0,STEAMK,(Math.random()-.5)*.4,7+Math.random()*2,(Math.random()-.5)*.4,.75); } }
       if(G.psi<.28&&G.power>.5&&!locked&&(G.lowN||0)<3&&G.time-(G.lowSaid||-99)>45){ G.lowSaid=G.time; G.lowN=(G.lowN||0)+1; toast('Steam is running low. Hold Stoke fire to shovel in coal.'); const b=$('bCoal'); b.classList.add('nudge'); setTimeout(()=>b.classList.remove('nudge'),5000); }
       psiT-=dt; if(psiT<=0){ psiT=.3; const psi=Math.round((.55+.45*G.psi)*(LC.psi||200)/5)*5, w=Math.round(G.psi*100); if(psi!==hud.psi){ hud.psi=psi; $('psiNum').textContent=psi; } if(w!==hud.psiW){ hud.psiW=w; $('psiFill').style.width=w+'%'; } const cls=G.popT>0?'pop':G.psi<.28?'low':''; if(cls!==hud.psiC){ hud.psiC=cls; $('psiBar').className=cls; } } }
     if(G.coal>.05&&LC.stack){ coalT-=dt; while(coalT<=0){ coalT+=.05; emit(LC.stack[0]+(isSteam?(Math.random()<.5?-.4:.4):0),LC.stack[1],LC.stack[2],COAL,(Math.random()-.5)*1.4+.5,(6+Math.random()*5)*G.coal,(Math.random()-.5)*1.4+.3,1); } } }
   // Pressurized white steam whistle plume when blowing horn on ANY steam engine
-  if(LC.kind==='steam'&&(hornNow||previewT>0)){ whistleT-=dt; if(whistleT<=0){ whistleT=.04; const wx=isSteam?-5.0:(LC.stack?LC.stack[0]-2.2:0), wy=isSteam?4.7:(LC.stack?LC.stack[1]-.4:4.2); emit(wx,wy,.35,STEAMK,(Math.random()-.5)*.5,5.8+Math.random()*2,(Math.random()-.5)*.5,.75); } }
+  if(LC.kind==='steam'&&(hornNow||previewT>0)){ whistleT-=dt; if(whistleT<=0){ whistleT=.04; const wx=isSteam?-5.0:(LC.stack?LC.stack[0]-2.2:0), wy=isSteam?4.98:(LC.stack?LC.stack[1]-.4:4.2); emit(wx,wy,.35,STEAMK,(Math.random()-.5)*.5,5.8+Math.random()*2,(Math.random()-.5)*.5,.75); } }
   // Universal cylinder-cock steam blowdown when starting up on ALL steam locomotives
-  if(LC.kind==='steam') for(let b=0;b<beats;b++){ puffT-=bdt; if(puffT<=0&&(G.power>.15&&sp<5.8||Math.random()<.02)){ puffT=.095; const zs=Math.random()<.5?-1:1, fr=isSteam?(Math.random()<.5?10.4:1.3):(LC.half*.78); emit(fr,.68,zs*1.55,STEAMK,(Math.random()-.5)*1.2,.5+Math.random()*.8,zs*(1.8+Math.random()*1.8),.6); } }
+  if(LC.kind==='steam') for(let b=0;b<beats;b++){ puffT-=bdt; if(puffT<=0&&(G.power>.15&&sp<5.8||Math.random()<.02)){ puffT=.095; const zs=Math.random()<.5?-1:1, fr=isSteam?(Math.random()<.5?10.64:.85):(LC.half*.78); emit(fr,.68,zs*1.55,STEAMK,(Math.random()-.5)*1.2,.5+Math.random()*.8,zs*(1.8+Math.random()*1.8),.6); } }
   // Heavy-grade automatic rail sanding when climbing Mountain Pass loaded
   if((loco.userData.pitch||0)>.025&&G.power>.65&&G.loaded&&sp>1&&!isPump){
     sandT-=dt; if(sandT<=0){ sandT=.06; const zs=Math.random()<.5?-1:1; emit(0,.22,zs*.76,SANDP,(Math.random()-.5)*.8,.3+Math.random()*.4,zs*(.3+Math.random()*.5),.4); }
@@ -8045,7 +8070,7 @@ function step(dt){
   else { const psi=loco.rotation.y; if(!cam.init){ cam.psi=psi; cam.init=true; cam.tx=LC.tgt[0]; cam.ty=LC.tgt[1]; cam.gh=undefined; }
     cam.psi+=Math.atan2(Math.sin(psi-cam.psi),Math.cos(psi-cam.psi))*Math.min(1,dt*2.5);
     { const k=Math.min(1,dt*5); cam.tx+=(LC.tgt[0]-cam.tx)*k; cam.ty+=(LC.tgt[1]-cam.ty)*k; }   /* each engine has its own spot the camera looks at; ease over to it on an engine switch */
-    const tm0=TUNNEL.mix||0, tm=tm0*tm0*(3-2*tm0), useYaw=lerp(cam.yaw,.06,tm*.92), usePit=lerp(cam.pitch,.11,tm*.92), tunDist=isSteam?31:22, useDist=lerp(cam.dist,Math.min(cam.dist,tunDist),tm*.9);
+    const tm0=TUNNEL.mix||0, tm=tm0*tm0*(3-2*tm0), useYaw=lerp(cam.yaw,.06,tm*.92), usePit=lerp(cam.pitch,.11,tm*.92), tunDist=cam.td=cam.td===undefined?(isSteam?31:22):cam.td+((isSteam?31:22)-cam.td)*Math.min(1,dt*4), useDist=lerp(cam.dist,Math.min(cam.dist,tunDist),tm*.9);   /* the tunnel distance differs for the big steam engines (31 m, not 22 m); it is eased, because swapping engines inside the tunnel used to move the camera up to 8 m in one frame */
     const a=cam.psi+PI+useYaw, cp=Math.cos(usePit);
     tmp.set(loco.position.x+Math.cos(psi)*cam.tx,loco.position.y+cam.ty+tm*.9,loco.position.z-Math.sin(psi)*cam.tx);
     { const cy=tmp.y+Math.sin(usePit)*useDist; camera.position.set(tmp.x+Math.cos(a)*cp*useDist,lerp(cy,Math.min(cy,8.1),clamp(tm*1.5,0,1)),tmp.z-Math.sin(a)*cp*useDist); }   /* under the tunnel roof: the height limit comes in with the tunnel blend (it used to switch on in one frame, which dropped a high camera 30 m at the portal), and the blend itself now starts and ends gently */
@@ -8086,9 +8111,11 @@ function step(dt){
   }
   // 3b. Signals: dark until the train is near, red until cleared, then green or yellow, red again behind the train
   { const main=!BR.on&&!MT.on&&G.started; let ahead=''; for(const S of SIGNALS){ const d=wrap(G.s-S.s); if(d>4&&S.cleared&&curSig!==S) S.cleared=false; else if(!S.cleared&&d<0&&curSig!==S&&!G.busy&&wrap(G.s-S.trig)>=0) S.cleared=true;   /* already past the point where the check is asked (the start of a game, or backing up): the signal simply clears */ const st=!main?'':d<0&&d>-560?(S.cleared?(S.i===G.target?'Y':'G'):'R'):d>=0&&d<150?'R':''; sigSet(S,st); if(st&&d<0&&d>-330) ahead=st; }
+    if(IXL.wait&&G.started) ahead='R';
     if(ahead!==hud.sig){ hud.sig=ahead; $('sigUnit').hidden=!ahead; $('cabSig').className=ahead; syncCabX(); } }
   // 4a. The crossing whistle: long, long, short, long, started at the whistle post. Each blast is timed when the horn is let go.
-  { const WH=WHIS; let near=null; if(!BR.on&&!MT.on&&G.v>.5) for(const cr of CROSSINGS){ const d=wrap(G.s-cr.s); if(d>cr.w0&&d<14){ near=cr; break; } }
+  const onMain=(!BR.on||G.s<BR.a||G.s>BR.b)&&(!MT.on||G.s<MT.a||G.s>MT.b);
+  { const WH=WHIS; let near=null; if(onMain&&G.v>.5) for(const cr of CROSSINGS){ const d=wrap(G.s-cr.s); if(d>cr.w0&&d<14){ near=cr; break; } }
     if(near!==WH.cr){ WH.cr=near; WH.seq.length=0; WH.hold=0; WH.done=false; WH.k=-1; }
     if(hornNow) WH.hold+=dt; else if(WH.hold>0){ if(WH.hold>=.07){ WH.seq.push(WH.hold>=.5?'L':'S'); if(WH.seq.length>4) WH.seq.shift(); } WH.hold=0; }
     if(near){ let k=0; for(let n=Math.min(3,WH.seq.length);n>0;n--){ if(WH.seq.slice(-n).join('')==='LLSL'.slice(0,n)){ k=n; break; } }
@@ -8097,11 +8124,12 @@ function step(dt){
       const show=WH.done?4:k, key=show+(WH.hold>0?'h':'')+(longNow?'L':''); if(key!==WH.k){ WH.k=key; const els=$('wCode').children; for(let i=0;i<4;i++){ els[i].className=(i===2?'s ':'')+(i<show?'on':i===show?(WH.hold>0&&(i===2||longNow)?'on':'next'):''); } } }
     const showW=!!near&&!locked, nud=showW&&!near.bonusDone&&!WH.done; if(showW!==WH.vis){ WH.vis=showW; $('wUnit').hidden=!showW; syncCabX(); } if(nud!==WH.nOff){ WH.nOff=nud; $('bHorn').classList.toggle('nudge',nud); } }
   // 4. Grade Crossings (gates, flashing red lights, waving railfans, Whistle Bonus!)
+  const meTail=Math.max(115,carBase()+nCars()*CARN+(showCaboose()?18:8));
   for(const cr of CROSSINGS){
-    const dMe=(!BR.on&&!MT.on)?wrap(G.s-cr.s):999; // negative = approaching, positive = past
+    const dMe=onMain?wrap(G.s-cr.s):999; // negative = approaching, positive = past
     if(dMe!==999){ if(cr.prevD<0&&dMe>=0&&dMe<30&&G.v>0&&G.run){ G.run.cross++; if(cr.bonusDone||hornNow) G.run.whis++; } cr.prevD=dMe; }
     const dAi=wrap(AI_TRAIN.s-cr.s);
-    const nearMe=(dMe>-175&&dMe<115), nearAi=(dAi>-115&&dAi<175)&&(Math.abs(AI_TRAIN.v)>.3||(dAi>-IXL.TAIL-6&&dAi<IXL.HEAD+6));   // a freight standing short of the road (waiting at a diamond) lets the gates go up; they come down again as it starts to move
+    const nearMe=(dMe>-175&&dMe<meTail), nearAi=(dAi>-115&&dAi<175)&&(Math.abs(AI_TRAIN.v)>.3||(dAi>-IXL.TAIL-6&&dAi<IXL.HEAD+6));   // a freight standing short of the road (waiting at a diamond) lets the gates go up; they come down again as it starts to move
     cr.active=nearMe||nearAi;
     cr.gate=approach(cr.gate,cr.active?1:0,dt*(cr.active?.75:.55));
     if(Math.abs(dMe)>260) cr.bonusDone=false;
@@ -8110,7 +8138,7 @@ function step(dt){
       if(!calm) starBurst(innerWidth/2,innerHeight*.36,16);
     }
     const flPh=Math.floor(G.time*4.4)%2;
-    for(const g of cr.gates){ g.piv.rotation.z=-cr.gate*(PI/2-.04); for(let i=0;i<g.glArm.length;i++) g.glArm[i].material.opacity=cr.active?(i===1||flPh?.95:.15):0; }
+    for(const g of cr.gates){ g.piv.rotation.z=cr.gate*(PI/2-.04); for(let i=0;i<g.glArm.length;i++) g.glArm[i].material.opacity=cr.active?(i===1||flPh?.95:.15):0; }
     for(const gl of cr.glows) gl.sp.material.opacity=cr.active?(gl.ph===flPh?1:.08):0;
     if(Math.abs(dMe)<220||Math.abs(dAi)<220){
       const hype=cr.bonusDone||hornNow?2.2:cr.active?1.35:.35;
@@ -8372,7 +8400,7 @@ function loop(now){ requestAnimationFrame(loop); if(glLost){ last=now; return; }
   try{ resize(); step(dt); if(!veiled) draw(); else if((veilT+=gap)>=10*FRAME_MS-4){ veilT=0; draw(); } if(loopErr){ loopErr=0; glNote(''); } }
   catch(e){ if(++loopErr===1){ try{ console.error('frame skipped:',e&&e.stack||e); }catch(_){} } if(loopErr===150){ try{ saveGame(); }catch(_){} glNote('Something went wrong with the picture. Your game is saved.',true); } }
   PERF.work+=(performance.now()-w0-PERF.work)*.05; }
-window.__game={SIGNALS,WHIS,H,syncPad,RAIL_FACTS,get glLost(){return glLost},get loopErr(){return loopErr},MT,PERF,renderer,BR,terrainH,LIM,get LIMIT_S(){return LIMIT_S},limitTick,audio:()=>A&&{state:AC.state,keys:Object.keys(A).length,clack:A.clackBuf.duration,joint:A.joint},G,ST,cam,input,L,P,LOCOS,caboose,cars,ensureLoco,addXP,setView,makeQ,QK,openQuiz,step,saveGame,applyLook,steam,answer,SKY,setSky,CROSSINGS,TUNNEL,AI_TRAIN,WILDLIFE,craneRig,launchFireworks,KID_FX,openTrainPick,closeTrainPick,cycleLoco,IXL,frame,framePass};
+window.__game={SIGNALS,WHIS,H,syncPad,RAIL_FACTS,get glLost(){return glLost},get loopErr(){return loopErr},MT,PERF,renderer,BR,terrainH,LIM,get LIMIT_S(){return LIMIT_S},limitTick,audio:()=>A&&{state:AC.state,keys:Object.keys(A).length,clack:A.clackBuf.duration,joint:A.joint},G,ST,cam,input,L,P,LOCOS,LOCO_META,caboose,cars,ensureLoco,addXP,setView,makeQ,QK,openQuiz,step,saveGame,applyLook,steam,answer,SKY,setSky,CROSSINGS,TUNNEL,AI_TRAIN,WILDLIFE,craneRig,launchFireworks,KID_FX,openTrainPick,closeTrainPick,cycleLoco,IXL,frame,framePass};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot) hot.snapshot(()=>snapshot());
 applyHelp();
