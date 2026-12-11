@@ -31,7 +31,7 @@ def analytics_head():
             f'window.FSQ_ANALYTICS={_json.dumps({"provider":p})};{stub}'
             f'var s=document.createElement("script"),a={_json.dumps(attrs)};s.defer=true;s.src={_json.dumps(src)};'
             'for(var k in a)s.setAttribute(k,a[k]);document.head.appendChild(s);})();</script>\n')
-PRIVACY_OFF='No accounts, no ads, no chat, no cookies, and the game sends nothing anywhere. It never asks for a name, an email or a birthday. Fonts and the 3D library are served from this site, with no third-party trackers. Progress saves in the browser on the device being used, so clearing site data resets it.'
+PRIVACY_OFF='No accounts, no ads, no chat and no cookies. The game sends nothing anywhere, and it never asks for a name, an email or a birthday. The fonts and the 3D library are served from this site, so there are no third-party trackers. The site is plain files on GitHub Pages, so GitHub sees what any web host sees when a page loads, and that is all. Progress saves in the browser on the device being used, so clearing site data resets it.'
 PRIVACY_ON='No accounts, no ads, no chat and no cookies. It never asks for a name, an email or a birthday. The site keeps anonymous totals only, such as how many games were started and how many deliveries were made, with nothing that identifies a player or a device. Browsers set to Do Not Track or Global Privacy Control are not counted at all. Progress saves in the browser on the device being used, so clearing site data resets it.'
 g=open('game.html',encoding='utf8').read()
 for drop in ['<meta charset="utf-8">\n','<title>Full Steam Quest</title>\n','<meta name="claude:viewport-fit-sides" content="cover">\n']:
@@ -39,7 +39,7 @@ for drop in ['<meta charset="utf-8">\n','<title>Full Steam Quest</title>\n','<me
     g=g.replace(drop,'',1)
 import re as _re
 g,_n=_re.subn(r'<meta name="claude:search" content="[^"]*">\n','',g,count=1); assert _n==1
-DESC='Drive a 3D steam train, answer a question to load your freight, and deliver it to earn upgrades. A free learning game for ages 8 to 10 with real railroad signals and whistle codes, and adjustable focus settings. Open source, with no ads, no accounts and no tracking.'
+DESC='A free 3D train game a dad built for his second grader. Drive to the platform, answer a question to load the freight, and deliver it. For ages 7 to 9, with real railroad signals and whistle codes. Open source, one file, no ads, no accounts and no tracking.'
 head=f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">

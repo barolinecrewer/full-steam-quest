@@ -8,7 +8,7 @@
 <meta property="og:type" content="article">
 <meta name="theme-color" content="#0d0f10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%82%3C/text%3E%3C/svg%3E">
-<meta name="description" content="A grown-up guide to Full Steam Quest: what it is, what kids practice, privacy, the 10-minute play timer, which devices work, and a short pilot checklist.">
+<meta name="description" content="A grown-up guide to Full Steam Quest: what it is, who made it, what kids practice, privacy, the 10-minute play timer, which devices work, and a short checklist for a first session.">
 <style>
 :root{color-scheme:dark;--bg:#0d0f10;--ink:#ece8df;--dim:#a9a498;--amber:#f0b03c;--line:rgba(236,232,223,.16)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
@@ -29,12 +29,13 @@ dt{font-weight:700;margin-top:12px} dd{margin:2px 0 0;color:var(--dim)}
 li{margin:4px 0} a{padding:2px 0}
 nav{font-size:15px;margin:14px 0 0} nav a{display:inline-block;padding:12px 14px 12px 0}
 @media print{:root{color-scheme:light;--bg:#fff;--ink:#111;--dim:#444;--amber:#8a5a00;--line:#bbb}.btn,nav,.home{display:none}}
+.lnk{display:inline-block;padding:12px 0}
 .home{display:inline-block;padding:12px 0;font-weight:600;text-decoration:none;letter-spacing:.04em}
 </style></head><body><main>
 <a class="home" href="./">&larr; Full Steam Quest home</a>
 <img src="og.png" alt="A black steam locomotive pulling into Cedar Mill station in the game" width="1200" height="630">
 <h1>Full Steam Quest: a guide for grown-ups</h1>
-<p>Full Steam Quest is a free 3D train game for kids aged 8 to 10. Your kid drives a train between five stations. To load freight they stop at the platform and answer one question. Deliveries earn XP for new engines, paint, horns and smoke.</p>
+<p>I'm Nick, a dad. I built Full Steam Quest for my second grader, who loves trains and wanted screen time. It is a free 3D train game for kids about 7 to 9. Your kid drives a train between five stations. To load freight they stop at the platform and answer one question. Deliveries earn XP for new engines, paint, horns and smoke.</p>
 <ul class="facts">
 <li><b>Free, with no ads</b>Nothing to buy, now or later.</li>
 <li><b>No sign-up</b>No account, name, email or chat.</li>
@@ -42,10 +43,10 @@ nav{font-size:15px;margin:14px 0 0} nav a{display:inline-block;padding:12px 14px
 <li><b>Runs in a browser</b>Nothing to install.</li>
 </ul>
 <a class="btn" href="play.html">Play the game</a>
-<nav aria-label="On this page"><a href="#timer">Play timer</a><a href="#privacy-h">Privacy</a><a href="#devices">Devices</a><a href="#settings">Settings</a><a href="#pilot">Pilot checklist</a></nav>
+<nav aria-label="On this page"><a href="#timer">Play timer</a><a href="#privacy-h">Privacy</a><a href="#devices">Devices</a><a href="#settings">Settings</a><a href="#pilot">First session checklist</a></nav>
 
 <h2>What they practice</h2>
-<p>Math, reading, science, history and geography, and logic, aimed at roughly ages 8 to 10. A new game starts at the level you pick (Starter, Middle or Challenger), and each subject then moves up or down by itself. Subjects a player misses come up more often, and a wrong answer gets a hint and another try before the answer is shown.</p>
+<p>Math, reading, science, history and geography, and logic, written for second and third grade, so roughly ages 7 to 9. A new game starts at the level you pick: Starter is second grade work, Challenger is third grade, and Middle is in between. Each subject then moves up or down by itself. Subjects a player misses come up more often, and a wrong answer gets a hint and another try before the answer is shown.</p>
 
 <h2 id="timer">The 10-minute play timer</h2>
 <p>Play stops after 10 minutes and the screen asks for a grown-up. You unlock more time by solving a multiplication problem (two digits times one digit) on a keypad, so a kid cannot tap past it. The time left shows in the top corner the whole time, so the stop is not a surprise.</p>
@@ -62,10 +63,10 @@ nav{font-size:15px;margin:14px 0 0} nav a{display:inline-block;padding:12px 14px
 </ul>
 
 <h2 id="privacy-h">Privacy</h2>
-<p id="privacy">No accounts, no ads, no chat, no cookies, and the game sends nothing anywhere. It never asks for a name, an email or a birthday. Fonts and the 3D library are served from this site, with no third-party trackers. Progress saves in the browser on the device being used, so clearing site data resets it.</p>
+<p id="privacy">No accounts, no ads, no chat and no cookies. The game sends nothing anywhere, and it never asks for a name, an email or a birthday. The fonts and the 3D library are served from this site, so there are no third-party trackers. The site is plain files on GitHub Pages, so GitHub sees what any web host sees when a page loads, and that is all. Progress saves in the browser on the device being used, so clearing site data resets it.</p>
 <p>There are no links out of the game except the one to this page.</p>
-<p>The game is open source, so none of this has to be taken on trust. All of its code, including every question your kid can be asked, is public on GitHub under the MIT license. The game code makes no network requests.</p>
-<p><a href="https://github.com/nicholaskmurphy/full-steam-quest" rel="noopener" style="display:inline-block;padding:12px 0">Read the source on GitHub</a></p>
+<p>You don't have to take my word for any of this. The game is open source under the MIT license. All of it is one file, and every question your kid can be asked is in that file as plain text. The game code makes no network requests, and you can check that yourself in about 30 seconds.</p>
+<p><a class="lnk" href="./#open">How to check it yourself</a><br><a class="lnk" href="https://github.com/nicholaskmurphy/full-steam-quest" rel="noopener">Read the source on GitHub</a></p>
 
 <h2 id="devices">Works on</h2>
 <ul>
@@ -91,8 +92,8 @@ nav{font-size:15px;margin:14px 0 0} nav a{display:inline-block;padding:12px 14px
 <dt>Cool and quiet mode</dt><dd>Holds the picture at 30 frames a second to save battery and keep a laptop cool.</dd>
 </dl>
 
-<h2 id="pilot">Pilot family checklist</h2>
-<p>Thank you for trying an early version. One or two sessions is plenty. Sit nearby for the first one, help as little as you can, and jot down what you see. You can print this page.</p>
+<h2 id="pilot">First session checklist</h2>
+<p>If you want to help me make this better, here is what I would like to know. One or two sessions is plenty. Sit nearby for the first one, help as little as you can, and jot down what you see. You can print this page.</p>
 <ul class="check">
 <li>Which device and browser did you use?</li>
 <li>Could your kid start the train and stop at the first platform without help?</li>
@@ -104,7 +105,12 @@ nav{font-size:15px;margin:14px 0 0} nav a{display:inline-block;padding:12px 14px
 <li>What was their favorite part, and what confused or bored them?</li>
 <li>Is there anything you would want changed before you shared it with another family?</li>
 </ul>
-<p>Send your notes back the same way the link reached you. Short and blunt is the most useful.</p>
+<p>Short and blunt is the most useful. If a question was wrong or confusing, that is the thing I most want to hear about.</p>
+<p><a class="lnk" href="https://github.com/nicholaskmurphy/full-steam-quest/issues/new/choose" rel="noopener">Send notes or report a question on GitHub</a></p>
 
-<p class="dim">The railroads and engines in the game are made up. Made by a dad for his kid.</p>
+<h2 id="who">Who made this</h2>
+<p>Me. I'm one dad, not a company. I was tired of kids' games that wind a kid up and teach him nothing, so I built one for my own son with a rule I could live with: nothing gets loaded until you answer the question. It grew from there. There is nothing to buy and nobody to sell your kid's attention to.</p>
+<p><a class="lnk" href="./#story">Read the whole story</a></p>
+
+<p class="dim">The railroads and engines in the game are made up. The dad is real.</p>
 </main></body></html>

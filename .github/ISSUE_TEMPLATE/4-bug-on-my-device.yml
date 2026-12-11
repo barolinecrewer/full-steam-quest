@@ -1,0 +1,51 @@
+name: Bug on my device
+description: Something is cut off, too small to tap, slow, silent or broken.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: For example an iPad (9th generation), a school Chromebook, a Pixel 7, a 2019 MacBook Air.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: Chrome, Safari, Edge, Firefox or something else. The version if you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you were doing, what you saw, and what you expected. A screenshot or a photo of the screen helps a lot.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where in the game?
+      options:
+        - The start screen
+        - Driving
+        - A question
+        - The train shop
+        - The play timer or the grown-up unlock
+        - Helpers (settings)
+        - The home page or the grown-ups page
+        - Somewhere else
+  - type: dropdown
+    id: again
+    attributes:
+      label: Does it happen every time?
+      options:
+        - Every time
+        - Sometimes
+        - It happened once
+  - type: input
+    id: orientation
+    attributes:
+      label: On a phone or tablet, was it upright or on its side?

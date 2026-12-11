@@ -1,0 +1,51 @@
+name: A question is wrong or confusing
+description: A wrong answer, a typo, a question that is too hard for its level, or one a kid could not make sense of.
+title: "Question: "
+labels: ["question-fix"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling me. This is the report I care about most. A kid should not be marked wrong because of my mistake.
+        Fill in what you can. A photo of the screen is fine.
+  - type: textarea
+    id: question
+    attributes:
+      label: The question
+      description: Type it as close to how it appeared as you can, or attach a photo of the screen.
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What is wrong with it?
+      options:
+        - The answer the game calls right is wrong
+        - More than one answer could be right
+        - It has a typo or reads badly
+        - It is too hard for the level
+        - It is too easy for the level
+        - The hint or the explanation is wrong or unhelpful
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What should it say?
+      description: The right answer, a better wording, or just what confused your kid. If it is a fact, where did you check it?
+  - type: dropdown
+    id: level
+    attributes:
+      label: Which level was the game on?
+      options:
+        - Starter
+        - Middle
+        - Challenger
+        - Two players (the grown-up's question)
+        - Not sure
+  - type: input
+    id: subject
+    attributes:
+      label: Subject
+      description: Math, reading, science, history and geography, or logic. It is printed at the top of the question card.

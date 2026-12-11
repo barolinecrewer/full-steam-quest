@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to add a question or send code
+    url: https://github.com/nicholaskmurphy/full-steam-quest/blob/main/CONTRIBUTING.md
+    about: You do not need to be a programmer to add a question.

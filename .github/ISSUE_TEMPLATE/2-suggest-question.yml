@@ -1,0 +1,67 @@
+name: Suggest a new question
+description: Write a question for the game. No programming needed. I will put it in.
+title: "New question: "
+labels: ["new-question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. The questions are for second and third graders, roughly ages 7 to 9, so keep the reading simple and the answers short.
+        One question per issue is easiest, but paste several if you have them.
+  - type: dropdown
+    id: subject
+    attributes:
+      label: Subject
+      options:
+        - Math
+        - Reading
+        - Science
+        - History and geography
+        - Logic
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Level
+      description: A guess is fine.
+      options:
+        - 1 (second grade)
+        - 2 (in between)
+        - 3 (third grade)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: The question
+    validations:
+      required: true
+  - type: input
+    id: right
+    attributes:
+      label: The right answer
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Three wrong answers
+      description: Things a kid might really pick, not jokes. One per line.
+    validations:
+      required: true
+  - type: input
+    id: why
+    attributes:
+      label: Why it is right, in one sentence
+      description: The game shows this after the answer.
+  - type: input
+    id: hint
+    attributes:
+      label: A hint that does not give the answer away
+  - type: input
+    id: source
+    attributes:
+      label: Where did you check it?
+      description: For facts in science, history and geography. A textbook, a museum page, anything I can look at.
