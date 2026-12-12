@@ -34,6 +34,7 @@ def analytics_head():
 PRIVACY_OFF='No accounts, no ads, no chat and no cookies. The game sends nothing anywhere, and it never asks for a name, an email or a birthday. The fonts and the 3D library are served from this site, so there are no third-party trackers. The site is plain files on GitHub Pages, so GitHub sees what any web host sees when a page loads, and that is all. Progress saves in the browser on the device being used, so clearing site data resets it.'
 PRIVACY_ON='No accounts, no ads, no chat and no cookies. It never asks for a name, an email or a birthday. The site keeps anonymous totals only, such as how many games were started and how many deliveries were made, with nothing that identifies a player or a device. Browsers set to Do Not Track or Global Privacy Control are not counted at all. Progress saves in the browser on the device being used, so clearing site data resets it.'
 g=open('game.html',encoding='utf8').read()
+g=g.replace('url(docs/img/summit.jpg)','url(img/summit.jpg)')
 for drop in ['<meta charset="utf-8">\n','<title>Full Steam Quest</title>\n','<meta name="claude:viewport-fit-sides" content="cover">\n']:
     assert drop in g, drop
     g=g.replace(drop,'',1)
@@ -70,7 +71,7 @@ for a,b in [('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?fam
     assert a in g, a
     g=g.replace(a,b,1)
 import re
-g,n=re.subn(r'<p id="siteLink">.*?</p>','<p><a href="parents.html" style="color:var(--amber)">For grown-ups: how it works and what the settings do</a></p>',g,count=1)
+g,n=re.subn(r'<p id="siteLink">.*?</p>','<p><a href="parents.html" style="color:var(--amber)">Grown-ups guide</a></p>',g,count=1)
 assert n==1
 open('docs/play.html','w',encoding='utf8').write(head+g+'\n</body></html>\n')
 # The grown-ups page is hand-written in docs/parents.html. Only its privacy paragraph follows the ANALYTICS switch.

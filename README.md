@@ -14,6 +14,7 @@ It was supposed to be a small thing for one kid. It grew:
 
 - 23 engines to earn, from an 1830s teakettle to a bullet train.
 - Questions in math, reading, science, history and geography, and logic, with a K to 8 grade picker on the start screen and in Helpers (Kindergarten counting and phonics up through 8th grade algebra, slope, chemistry, and civics).
+- Dispatch questions use the station you are headed to. Count freight cars, work out a missing load or use a clue from a station diary. The diagrams and numbers change as you play.
 - Real railroad rules: three-light signals, the long-long-short-long crossing whistle, loaded trains that brake slower, steam engines that need firing.
 - A 10-minute play timer that only a grown-up can unlock, and focus settings like calm mode, bigger text and fewer choices.
 
@@ -49,7 +50,7 @@ You do not need to be a programmer. [CONTRIBUTING.md](CONTRIBUTING.md) has the d
 - `game.html` is the game source (also published as a Claude artifact).
 - `home.html` is the home page source.
 - `python3 build.py [base-url]` writes the site to `docs/`: `index.html` (home page), `play.html` (the game), `404.html`, `robots.txt` and `sitemap.xml`. Screenshots for the home page live in `docs/img/`.
-- `node test.mjs file://$PWD/docs/play.html` runs a headless Chrome smoke test.
+- `node test.mjs file://$PWD/docs/play.html` runs a headless Chrome smoke test, checks that the simulation waits at the title and samples 300 questions per grade.
 - `node test-devices.mjs [screenshot-dir]` serves `docs/` on a local port and checks it at Chromebook (1366x768), iPad landscape (1024x768), iPad portrait (768x1024), iPhone portrait (390x844), iPhone landscape (844x390), small phone portrait (360x640), small phone landscape (667x375), and tiny phone portrait (320x568) sizes with touch input: 0 JS errors, nothing clipped or overlapping on the start, driving and quiz views, 44px touch targets, all 23 engines build, no cookies, and no requests leaving the site. Run both tests after every build.
 - `node test-run.mjs` is the motion soak test. It drives the built game on a virtual clock over the whole loop and both branches, forward and in reverse, at 60 and 30 frames a second and with dropped frames, and starts the passing freight at every spacing so the two trains meet at each diamond. It fails if any vehicle or the camera jumps, cars stretch or bunch, speed snaps, or the player's train comes within 0.25 m of the freight. `--quick` runs a shorter pass and `--full` a denser one.
 - The test scripts use Google Chrome by default. Set `CHROME=/path/to/chrome-headless-shell` to run them in another Chromium build, for example when Chrome is busy.
@@ -107,11 +108,15 @@ Engine and shop items are saved by position, never by name, so display names can
 - `1` to `4`: Pick a quiz answer
 - You can also drag the on-screen drive lever with a mouse.
 
+## Rendering and the title screen
+
+The title illustration in `docs/img/summit.jpg` is AI-generated key art. Gameplay uses the 3D models. The game warms up the GPU during loading, then waits for Start or Continue before running the simulation. The main line stores positions and directions about every 25 cm. Cars and cameras interpolate between those samples. The motion test independently reconstructs the curve.
+
 ## Real-railroad rules in the game
 
 - Three-light signals before each station: red until the signal check is answered, then green (clear) or yellow (be ready to stop at the next station), red again behind the train. Dark when no train is near. When Express 77 holds a diamond crossing ahead, the status strip shows a red signal light and a wait cue until the track clears.
 - Crossing whistle: long, long, short, long, started at the W post. The whistle code appears beside the horn button as it is sounded.
-- A loaded train brakes more slowly than an empty one, and the air brakes take a moment to set and release.
+- A loaded train brakes more slowly than an empty one. Extra cars lengthen the air brake response, and curves add rolling resistance.
 - Steam engines need firing: Stoke fire raises boiler pressure, pulling uses it, and the safety valve blows off when the boiler is full.
 - A run report after each delivery gives up to three stars and one railroad fact.
 - Helpers has an "Arcade extras" switch for the turbo boost, sky fireworks, dinosaur, volcano and whale. It is off in a new game and stays on for saves made before this change.

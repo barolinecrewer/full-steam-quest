@@ -96,16 +96,18 @@ try{
     let p=await layout(['#start .card'],{need:['#start .card'],targets:d.touch?['#go','#start button','#start a']:['#go']});
     check(!p.length,'start view fits'+(p.length?': '+p.join('; '):'')); await shot(tag+'-1-start');
 
+    check(await ev("getComputedStyle(document.getElementById('start')).backgroundImage.includes('summit.jpg')&&performance.getEntriesByType('resource').some(r=>r.name.endsWith('/img/summit.jpg')&&r.decodedBodySize>0)"),'title art loaded');
     // driving view, started with a real tap
     await press('#go',60,d.touch); await sleep(1200);
     check(await ev('window.__game.G.started'),(d.touch?'tap':'click')+' on Start begins the game');
-    const HUD=['#strip','#bPower','#bHorn','#minimap','#switch','#toast','#cRev','#bCoal','#bTurbo','#wUnit'], phone=d.touch&&(d.w<700||d.h<520);
+    const HUD=['#dial','#strip','#bPower','#bHorn','#minimap','#switch','#toast','#cRev','#bCoal','#bTurbo','#wUnit'], phone=d.touch&&(d.w<700||d.h<520);
     p=await layout(HUD,{need:['#strip','#bPower','#bHorn'],targets:['#moreBtn','#bHorn','#bPower','.cbtn']});
     check(!p.length,'driving view fits, nothing clipped or overlapping'+(p.length?': '+p.join('; '):''));
     const cover=await ev(`(${COVER})()`), budget=!phone?.2:d.h>d.w?.2:.15;
     check(cover<budget,`controls cover ${(cover*100).toFixed(1)}% of the driving picture (budget ${budget*100}%)`);
     check(await ev("(()=>{const x=innerWidth*.5,y=innerHeight*.5,el=document.elementFromPoint(x,y);return el&&el.id==='c'})()"),'the middle of the screen is clear');
     check(await until("document.getElementById('bPower').classList.contains('hGo')",3000),'the lever shows which way to push, with no reading needed'); await shot(tag+'-2-driving');
+    check(!(await layout(['#lvTip','#dial'])).length,'lever prompt clears the dial');
     const G='window.__game.G', IN='window.__game.input';
     if(!d.touch){
       // keyboard and mouse: the up arrow drives and moves the on-screen lever with it, and the mouse can drag the lever too

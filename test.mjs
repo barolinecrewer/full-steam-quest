@@ -17,6 +17,10 @@ try{
   const t0=Date.now(); await send('Page.navigate',{url});
   let ready=false; for(let i=0;i<120&&!ready;i++){ await sleep(250); ready=await ev("!!document.getElementById('go')&&!document.getElementById('go').disabled&&!!window.__game"); }
   console.log('ready',ready,'in',Date.now()-t0,'ms');
+  if(!ready) throw new Error('Game did not boot: '+errs.join(' '));
+  const titleTime=await ev('window.__game.G.time');
+  await sleep(350);
+  if(await ev('window.__game.G.time')!==titleTime) throw new Error('Simulation running under title screen');
   console.log('start card:',await ev("document.querySelector('#start .label').textContent+' | '+document.getElementById('twoBtn').title+' | boot hidden='+document.getElementById('boot').hidden"));
   await ev("document.getElementById('go').click()"); await sleep(2500);
   console.log('loco:',await ev("(()=>{const g=window.__game,m=g.LOCO_META&&g.LOCO_META[g.P.sel.loco];return m?m[1]:String(g.P.sel.loco)})()"),'| started',await ev('window.__game.G.started'));
@@ -24,9 +28,26 @@ try{
   console.log('locos built:',names);
   const q=await ev("(()=>{const g=window.__game; let bad=0,txt=''; for(let i=0;i<1500;i++){ const q=g.makeQ(); const s=JSON.stringify(q); if(!q||!q.q) bad++; txt+=s; } return JSON.stringify({bad,oldBrand:/Big Boy(?! 4014)|Union Pacific|Shinkansen|N700|Cass|The General|Tom Thumb|The Rocket/.test(txt+JSON.stringify(g.LOCO_META||'')+document.body.textContent),milo:(txt.match(/Milo/g)||[]).length,titan:(txt.match(/Titan/g)||[]).length}) })()");
   console.log('questions:',q);
+  const sample=await ev(`(()=>{
+    const g=window.__game, initial=g.P.grade, result=[];
+    for(let grade=0;grade<=8;grade++){
+      g.setGrade(grade,false);
+      let jobs=0;
+      for(let i=0;i<300;i++){
+        const q=g.makeQ(), choices=q.choices.map(x=>String(x).replace(/−/g,'-'));
+        if(!q.q||!q.choices.includes(q.a)||choices.length!==new Set(choices).size||/NaN|undefined/.test(JSON.stringify(q))) return q;
+        if(q.kind==='dispatch') jobs++;
+      }
+      result.push(jobs);
+    }
+    g.setGrade(initial,false); return result;
+  })()`);
+  console.log('Dispatch jobs in 300 questions per grade:',sample);
+  if(!Array.isArray(sample)||sample.length!==9||sample.some(n=>n<1)||JSON.parse(q).bad||JSON.parse(q).oldBrand) throw new Error('Question validation failed');
   await ev("window.__game.openQuiz&&window.__game.openQuiz()"); await sleep(600);
   console.log('quiz open:',await ev("document.body.classList.contains('quizzing')+' | '+document.getElementById('qText').textContent.slice(0,80)"));
   if(shot){ await ev("location.reload()"); await sleep(4000); await ev("document.getElementById('go').click()"); await sleep(3500);
     const r=await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(shot,Buffer.from(r.data,'base64')); console.log('shot',shot); }
   console.log('errors:',errs.length,errs.slice(0,8));
+  if(errs.length||names!==Array.from({length:23},(_,i)=>i).join(',')) process.exitCode=1;
 } finally { chrome.kill(); }

@@ -725,10 +725,99 @@ html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;te
 body.quizzing #strip{z-index:auto}
 body.quizzing #bPower,body.quizzing #bHorn,body.quizzing #ctx,body.quizzing #toast,body.quizzing #viewTag,body.quizzing #minimap,body.quizzing #cabWipers,body.quizzing #moreMenu{visibility:hidden}
 body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #ctx,body.shopping #toast,body.shopping #viewTag,body.shopping #minimap,body.shopping #cabWipers,body.shopping #moreMenu{display:none}
+/* Summit title and cab instruments */
+:root{--amber:#ffbf57;--ink:#fff5e1;--dim:#bdcccf;--go:#7ce3ba;--panel-solid:#0c1c25;--line:#b8dce333;--glass:#081b26ed}
+#start{justify-content:flex-start;padding: max(14px,var(--st)) var(--sr) max(14px,var(--sb)) max(5vw,var(--sl));background:linear-gradient(90deg,#031019fa 0%,#061620dc 25%,#07182270 48%,transparent 73%),linear-gradient(0deg,#030e18ad,transparent 43%),#0a1923 url(img/summit.jpg) 77% center/cover no-repeat}
+#start .card{display:block;width:min(480px,100%);box-sizing:border-box;background:none;border:none;box-shadow:none;padding:2px 4px;max-height:100%;color:var(--ink);text-align:left}
+#start .sA .label{display:flex;gap:12px;align-items:center;font:600 14px var(--display);letter-spacing:.22em;color:var(--amber)}
+#start .sA .label:before{content:"";width:44px;height:12px;transform:skewX(-30deg);background:repeating-linear-gradient(90deg,var(--amber) 0 9px,transparent 9px 14px)}
+#start h1{font:700 clamp(62px,min(7.9vw,12vh),106px)/.87 var(--display);letter-spacing:-.022em;margin:18px 0;color:#fff5df;text-shadow:0 4px 16px #00101e99}
+#start h1 span{display:block;color:var(--amber);letter-spacing:.045em}
+#start .intro{display:block;max-width:39ch;font:500 18px/1.35 var(--body);color:#e1edf0;margin:0 0 24px;text-shadow:0 1px 4px #000}
+#start .sB{display:flex;flex-direction:column}
+#start .sB>p:first-child{order:4;margin:4px 0 0}
+#start .sB a{display:inline-flex;align-items:center;min-height:44px;font:600 15px var(--body);color:#d4e4e8!important;padding:0;text-underline-offset:4px}
+#lvlRow .label{font:600 14px var(--display);color:#c7d9df;letter-spacing:.14em}
+#lvlBtns{gap:5px;margin:8px 0}
+#lvlBtns button,#start .ghost{min-height:44px;border-radius:5px;border:1px solid #98c1cf55;background:#0b202deb;color:#f4f7ed;font:600 18px var(--display);cursor:pointer}
+#lvlBtns button.on,#start .ghost[aria-pressed=true]{color:#ffe5ac;background:#49321a;border-color:var(--amber);box-shadow:inset 0 -3px var(--amber)}
+#start #lvlNote{font-size:14px;min-height:2.6em;color:#d4e2e7}
+#start .startBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;position:static;padding:0;margin:0}
+#start #go,#start #newGame{grid-column:1/-1}
+#start #go{display:flex;align-items:center;justify-content:space-between;border:0;border-radius:5px;padding:0 20px;min-height:58px;font:700 23px var(--display);letter-spacing:.09em;color:#121e25;background:linear-gradient(110deg,#ffd287,#ffac39);box-shadow:inset 0 -3px #d58523}
+#start #go::after{content:"";width:23px;height:16px;transform:skewX(-28deg);background:repeating-linear-gradient(90deg,#362509 0 6px,transparent 6px 9px)}
+#start .ghost{font-size:15px;letter-spacing:.06em;padding:4px}
+#start #newGame{order:3;background:#06141bd6;font-size:14px}
+#start button:hover{border-color:var(--amber);filter:brightness(1.16)}
+#start button:active{transform:translateY(1px)}
+@media(max-width:900px) and (min-height:521px){
+ #start{align-items:flex-end;justify-content:center;padding:10px var(--sr) max(5px,var(--sb)) var(--sl);background:linear-gradient(0deg,#05131d 0%,#05131dfc 33%,#05131db0 58%,transparent 83%),#05131d url(img/summit.jpg) 86% top/auto 64% no-repeat}
+ #start .card{width:min(476px,100%)} #start h1{font-size:clamp(38px,10vw,68px);margin:10px 0} #start h1 span{display:inline;letter-spacing:inherit}
+ #start .intro{font-size:16px;margin-bottom:14px} #start .sA .label{font-size:12px} #start #go{min-height:50px}
+}
+@media(max-width:500px){#lvlBtns{grid-template-columns:repeat(5,1fr)} #start #lvlNote{min-height:0} #start .sA .label{letter-spacing:.15em}}
+@media(max-height:700px){#start .intro,#start #lvlNote{display:none} #start h1{margin:10px 0 18px} #start .sB>p:first-child{margin:0}}
+@media(max-height:520px) and (min-width:600px){
+ #start{padding:6px var(--sr) 6px var(--sl);background:linear-gradient(90deg,#06141ee0,#06141e85 40%,#06141ef2 79%),#06141e url(img/summit.jpg) center/cover}
+ #start .card{display:grid;grid-template-columns:1fr minmax(290px,46%);width:100%;gap:16px;align-items:center}
+ #start h1{font-size:clamp(46px,8vw,80px)} #start .sA .label{font-size:11px} #start .intro{display:block;font-size:15px}
+ #lvlBtns{grid-template-columns:repeat(5,1fr);margin:4px 0} #lvlRow{margin-bottom:4px}
+ #start #go{min-height:46px;font-size:19px} #start .sB a{font-size:13px} #start .startBtns{gap:5px}
+}
+@media(max-width:360px){#start h1{font-size:34px} #start .sB a{font-size:13px} #start .ghost{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){#start .sA{animation:arrive .55s ease-out} @keyframes arrive{from{opacity:0;transform:translateY(12px)}}}
+#strip,#moreMenu,#minimap,#quiz .card,#shop .card,#helpers .card,#trainPick .card,#lock .card,#brk .card{background:linear-gradient(130deg,#162e3afa,#081821f7 75%);border:1px solid #98b9c54a;box-shadow:0 8px 24px #0005,inset 0 1px #ffffff13;border-radius:9px}
+#strip{background:linear-gradient(110deg,#091b27f7,#122a36ee);border-radius:7px}
+#moreBtn,#mmGrid button,#mmGrid #shopBtn,#mmGrid #tellBtn{background:#213947;border:1px solid #aacdd632;border-radius:5px}
+#mmGrid button:hover,#moreBtn:hover{background:#305064;border-color:var(--amber)}
+#stMeta{border-left:1px solid #bfdde433;padding-left:8px}
+#orderText small,#timeLeft{color:#bacfd6}
+#apDist,#speed{color:#ffcf77}
+#strip.stop #apDist{color:var(--go)}
+#strip.brake #apDist{color:#ff9788}
+#lvKnob,#bHorn i{border:2px solid #b8cbd2;background:radial-gradient(circle at 48% 28%,#385260,#132938 68%);box-shadow:0 5px 12px #0008,inset 0 0 0 3px #07151d,inset 0 0 0 4px #66818b}
+#lvTrack{background:#04111a;border-color:#91adb9;box-shadow:0 0 0 5px #091822d9}
+#lvBody:before{content:"";position:absolute;inset:15% 0;background:repeating-linear-gradient(#ffefc6 0 2px,transparent 2px 10%);clip-path:polygon(0 0,14% 0,14% 100%,0 100%,0 0,86% 0,100% 0,100% 100%,86% 100%,86% 0);filter:drop-shadow(0 1px 1px black)}
+#bPower[data-s="1"] #lvKnob,#bHorn.down i{background:#135544}
+#bPower[data-s="-1"] #lvKnob{background:#71352e}
+#quiz{background:#020b1380} #quiz .card{border-top:3px solid var(--amber)}
+#qLabel{color:#ffcf77} #qArt svg{border-radius:7px}
+.choice:not(.right):not(.wrong):not(.saying){background:linear-gradient(115deg,#254151,#1b3341);border:1px solid #68838e;color:#fff9ea;border-radius:7px}
+.choice:not(.right):not(.wrong):hover:not(:disabled){border-color:var(--amber);background:#354953}
+.choice small{color:#ffce79}
+#dial{display:none}
+@media(min-width:980px) and (min-height:620px){
+ #lvTip{top:auto;bottom:174px;transform:none}
+ #dial{display:grid;position:fixed;bottom:var(--lvBot);right:calc(var(--sr) + var(--knob) + 62px);width:124px;height:124px;place-content:center;text-align:center;border-radius:50%;background:radial-gradient(#152f40,#06141bf7 68%);box-shadow:0 5px 16px #0007,inset 0 0 0 2px #aec2cb77;pointer-events:none;color:var(--ink);font:600 12px var(--display);letter-spacing:.12em}
+ #dial:before,#dial:after{content:"";position:absolute;inset:7px;border-radius:50%;background:repeating-conic-gradient(from 225deg,#90adb9 0 1deg,transparent 1deg 9deg);mask:radial-gradient(transparent 61%,black 62%)}
+ #dial:after{inset:14px;background:conic-gradient(from 225deg,var(--amber) var(--arc,0deg),#406072 0 270deg,transparent 0);mask:radial-gradient(transparent 62%,black 63%)}
+ #dial b{font:700 38px/1 var(--display);letter-spacing:0;font-variant-numeric:tabular-nums} #dial span{color:#ffc669}
+}
+body.quizzing #dial,body.shopping #dial{display:none}
+#mmGrid button::before{content:"";display:inline-block;vertical-align:middle;margin:-3px 9px 0 0;width:19px;height:19px;background:#ffcb79;mask:var(--symbol) center/contain no-repeat}
+#mmGrid button{letter-spacing:.04em}
+#mmGrid #rideBtn[aria-pressed=true],#mmGrid #shopBtn.can{border-color:#ffc56e}
+@media(max-width:380px){#mmGrid button{font-size:13px;padding:5px}#mmGrid button::before{margin-right:5px;width:16px}}
+@media(max-height:520px){#mmGrid button{font-size:13px;padding:4px}#mmGrid button::before{margin-right:5px;width:16px}}
+#mmGrid #shopBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M2 4h3l3 12h10l3-9H6M10 20h.1M17 20h.1'/%3E%3C/svg%3E")}
+#mmGrid #locoNow{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M5 16V6q0-3 3-3h8q3 0 3 3v10H5ZM5 10h14M12 3v7M8 16l-4 5m12-5 4 5M8 13h.1m8 0h.1M7 19h10'/%3E%3C/svg%3E")}
+#mmGrid #bView{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M2 7h5l2-3h6l2 3h5v13H2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0'/%3E%3C/svg%3E")}
+#mmGrid #skyBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1'/%3E%3C/svg%3E")}
+#mmGrid #bRev{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M3 8h18l-5-5M21 16H3l5 5'/%3E%3C/svg%3E")}
+#mmGrid #rideBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M9 3 4 21M15 3l5 18M6 6h12M5 11h14M3 17h18'/%3E%3C/svg%3E")}
+#mmGrid #mute{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M3 9v6h4l6 5V4L7 9ZM16 9q3 3 0 6M19 6q6 6 0 12'/%3E%3C/svg%3E")}
+#mmGrid #musicBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M9 17V6l11-3v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0'/%3E%3C/svg%3E")}
+#mmGrid #saveBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M3 3h14l4 4v14H3ZM7 3v6h9V3M7 21v-8h10v8'/%3E%3C/svg%3E")}
+#mmGrid #helpBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M3 7h5m4 0h9M8 4v6h4V4ZM3 17h10m4 0h4m-8-3v6h4v-6Z'/%3E%3C/svg%3E")}
+#mmGrid #bpBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M3 3h18v18H3ZM3 9h18M9 3v18m6-9v6m-3-3h6'/%3E%3C/svg%3E")}
+#mmGrid #lgBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 5v15'/%3E%3C/svg%3E")}
+#mmGrid #fsBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6'/%3E%3C/svg%3E")}
+#mmGrid #tellBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M12 15V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2'/%3E%3C/svg%3E")}
 </style>
 
 <canvas id="c" aria-label="3D view of the freight train"></canvas>
 
+<div id="dial" hidden aria-hidden="true"><b id="dialSpeed">0</b><span>MPH</span></div>
 <div id="strip" class="panel" hidden>
   <div id="stMain">
     <div id="stA"><div id="orderText"></div><div id="apDist"></div></div>
@@ -745,20 +834,20 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
 <div id="moreMenu" hidden>
   <div id="mmHead"><span class="label" id="rankName">Trainee</span><span class="bar"><i id="rankFill"></i></span><span class="loads"><b id="tallyNum">0</b> loads</span></div>
   <div id="mmGrid">
-    <button id="shopBtn" type="button">🛒 Shop</button>
-    <button id="locoNow" type="button" title="Pick any train (L)"><span id="locoIc">🚂</span> Pick a train</button>
-    <button id="bView" type="button" title="Change the view (V)">👁 <span id="viewLbl">Chase view</span></button>
-    <button id="skyBtn" type="button" title="Change sky and weather (T)">☀️ Day</button>
-    <button id="bRev" type="button" title="Change direction (R)">⇄ Reverse</button>
-    <button id="rideBtn" type="button" aria-pressed="false" title="Drive with the questions off">🛤️ Just ride: off</button>
-    <button id="mute" type="button">🔊 Sound on</button>
-    <button id="musicBtn" type="button">🎵 Lo-fi: soft</button>
-    <button id="saveBtn" type="button">💾 Save game</button>
-    <button id="helpBtn" type="button">⚙️ Helpers</button>
-    <button id="bpBtn" type="button">📐 Blueprint</button>
-    <button id="lgBtn" type="button">📒 Logbook</button>
-    <button id="fsBtn" type="button" hidden>⛶ Full screen</button>
-    <button id="tellBtn" type="button">🔗 Tell a parent</button>
+    <button id="shopBtn" type="button">Shop</button>
+    <button id="locoNow" type="button" title="Pick any train (L)">Pick a train</button>
+    <button id="bView" type="button" title="Change the view (V)"><span id="viewLbl">Chase view</span></button>
+    <button id="skyBtn" type="button" title="Change sky and weather (T)">Day</button>
+    <button id="bRev" type="button" title="Change direction (R)">Reverse</button>
+    <button id="rideBtn" type="button" aria-pressed="false" title="Drive with the questions off">Just ride: off</button>
+    <button id="mute" type="button">Sound on</button>
+    <button id="musicBtn" type="button">Lo-fi: soft</button>
+    <button id="saveBtn" type="button">Save game</button>
+    <button id="helpBtn" type="button">Helpers</button>
+    <button id="bpBtn" type="button">Blueprint</button>
+    <button id="lgBtn" type="button">Logbook</button>
+    <button id="fsBtn" type="button" hidden>Full screen</button>
+    <button id="tellBtn" type="button">Tell a parent</button>
   </div>
 </div>
 <div id="minimap" class="panel" hidden aria-hidden="true">
@@ -926,20 +1015,13 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
 <div id="start" class="veil">
   <div class="card">
     <div class="sA">
-    <div class="label">Unit 8884 · five-station freight line</div>
-    <h1>Full Steam Quest</h1>
-    <p class="intro">You are the engineer. Haul lumber, logs, steel, tractors and more between five stations. Trips start short and get longer.</p>
-    <ol>
-      <li>Drive to the platform and brake to a full stop.</li>
-      <li>Answer the dock question to load your cargo.</li>
-      <li>Deliver it to the other station.</li>
-    </ol>
-    <p class="more">Run it like a real railroad: watch the signals, sound the horn long, long, short, long at road crossings, and brake early when the train is loaded.</p>
-    <p class="more">Right answers and deliveries earn XP for paint, horns and more engines in the Train shop. <span class="keys">Press V to change the view. </span>Your progress saves by itself.</p>
+      <div class="label">Five stations · Freight division</div>
+      <h1>Full Steam <span>Quest</span></h1>
+      <p class="intro" id="briefing">Stop at the platform. Solve a challenge to load your train, then deliver the freight.</p>
     </div>
     <div class="sB">
-    <p><a href="parents.html" style="color:var(--amber)">For grown-ups: how it works and what the settings do</a></p>
-    <div id="lvlRow"><div class="label">What grade questions do you want?</div><div id="lvlBtns" role="group" aria-label="Grade level (K to 8)"><button type="button" data-g="0" aria-pressed="false">K</button><button type="button" data-g="1" aria-pressed="false">1</button><button type="button" data-g="2" class="on" aria-pressed="true">2</button><button type="button" data-g="3" aria-pressed="false">3</button><button type="button" data-g="4" aria-pressed="false">4</button><button type="button" data-g="5" aria-pressed="false">5</button><button type="button" data-g="6" aria-pressed="false">6</button><button type="button" data-g="7" aria-pressed="false">7</button><button type="button" data-g="8" aria-pressed="false">8</button></div><small id="lvlNote">2nd grade: place value, time &amp; money, reading passages, matter, and logic.</small></div>
+    <p><a href="parents.html" style="color:var(--amber)">Grown-ups guide</a></p>
+    <div id="lvlRow"><div class="label">Question grade</div><div id="lvlBtns" role="group" aria-label="Grade level (K to 8)"><button type="button" data-g="0" aria-pressed="false">K</button><button type="button" data-g="1" aria-pressed="false">1</button><button type="button" data-g="2" class="on" aria-pressed="true">2</button><button type="button" data-g="3" aria-pressed="false">3</button><button type="button" data-g="4" aria-pressed="false">4</button><button type="button" data-g="5" aria-pressed="false">5</button><button type="button" data-g="6" aria-pressed="false">6</button><button type="button" data-g="7" aria-pressed="false">7</button><button type="button" data-g="8" aria-pressed="false">8</button></div><small id="lvlNote">2nd grade: place value, time &amp; money, reading passages, matter, and logic.</small></div>
     <p id="boot" role="status">Building the railroad…<i></i></p>
     <p id="err" hidden></p>
     <div class="startBtns"><button id="go" class="btn" type="button" disabled>Start engine</button><button id="newGame" class="ghost" type="button" hidden>New game</button><button id="twoBtn" class="ghost" type="button" aria-pressed="false" title="A kid and a grown-up take turns. The grown-up gets 8th grade questions.">Two players: off</button><button id="rideStart" class="ghost" type="button" aria-pressed="false" title="Drive freely with no quiz questions.">Just ride: off</button></div>
@@ -1056,11 +1138,11 @@ const ballastTex=canvasTex(512,512,(c,w,h)=>{ speckle(c,w,h,116,44,[1,.97,.93]);
   const og=c.createLinearGradient(0,0,0,h); og.addColorStop(0,'rgba(22,18,15,.16)'); og.addColorStop(.5,'rgba(22,18,15,.04)'); og.addColorStop(1,'rgba(22,18,15,.16)');
   c.fillStyle=og; c.fillRect(0,0,w,h); },{repeat:[1,1]});
 const groundTex=canvasTex(1024,1024,(c,w,h)=>{ speckle(c,w,h,200,46,[1,1,1]);
-  for(let i=0;i<520;i++){ c.fillStyle='rgba(38,48,20,'+(.08+rnd()*.18)+')'; c.beginPath(); c.ellipse(rnd()*w,rnd()*h,10+rnd()*46,8+rnd()*30,rnd()*3,0,7); c.fill(); }
-  for(let i=0;i<300;i++){ c.fillStyle='rgba(238,228,172,'+(.06+rnd()*.16)+')'; c.beginPath(); c.ellipse(rnd()*w,rnd()*h,8+rnd()*40,6+rnd()*26,rnd()*3,0,7); c.fill(); }
+  for(let i=0;i<520;i++){ c.fillStyle='rgba(38,48,20,'+(.035+rnd()*.08)+')'; c.beginPath(); c.ellipse(rnd()*w,rnd()*h,10+rnd()*46,8+rnd()*30,rnd()*3,0,7); c.fill(); }
+  for(let i=0;i<300;i++){ c.fillStyle='rgba(238,228,172,'+(.03+rnd()*.08)+')'; c.beginPath(); c.ellipse(rnd()*w,rnd()*h,8+rnd()*40,6+rnd()*26,rnd()*3,0,7); c.fill(); }
   for(let i=0;i<180;i++){ c.fillStyle='rgba(96,74,50,'+(.1+rnd()*.25)+')'; c.beginPath(); c.ellipse(rnd()*w,rnd()*h,4+rnd()*16,3+rnd()*12,rnd()*3,0,7); c.fill(); }
   for(let i=0;i<11000;i++){ c.strokeStyle='rgba('+(rnd()<.55?'48,60,26':'232,226,170')+','+(.1+rnd()*.25)+')'; c.lineWidth=1; const x=rnd()*w,y=rnd()*h; c.beginPath(); c.moveTo(x,y); c.lineTo(x+(rnd()-.5)*6,y-3-rnd()*8); c.stroke(); }
-  for(let i=0;i<700;i++){ const x=rnd()*w,y=rnd()*h,r=1+rnd()*3; c.fillStyle='rgba(0,0,0,.3)'; c.beginPath(); c.arc(x+1,y+1,r,0,7); c.fill(); c.fillStyle='rgba(236,232,222,'+(.4+rnd()*.4)+')'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); } },{repeat:[560,560]});
+  for(let i=0;i<700;i++){ const x=rnd()*w,y=rnd()*h,r=1+rnd()*3; c.fillStyle='rgba(0,0,0,.3)'; c.beginPath(); c.arc(x+1,y+1,r,0,7); c.fill(); c.fillStyle='rgba(236,232,222,'+(.4+rnd()*.4)+')'; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); } },{repeat:[390,390]});
 const concreteTex=canvasTex(512,512,(c,w,h)=>{ speckle(c,w,h,196,22,[1,.99,.96]);
   for(let i=0;i<26;i++){ c.fillStyle='rgba(60,55,48,'+(0.04+rnd()*.07)+')'; c.beginPath(); c.ellipse(rnd()*w,rnd()*h,20+rnd()*70,10+rnd()*40,rnd()*3,0,7); c.fill(); }
   c.strokeStyle='rgba(40,38,34,.5)'; c.lineWidth=2; c.strokeRect(1,1,w-2,h-2); },{repeat:[1,1]});
@@ -1071,7 +1153,16 @@ const corrTex=canvasTex(256,256,corrCanvas,{repeat:[6,1]});
 const corrWallTex=canvasTex(256,256,corrCanvas,{repeat:[14,1]});
 const grilleTex=canvasTex(64,64,(c,w,h)=>{ c.fillStyle='#0c0c0c'; c.fillRect(0,0,w,h); c.fillStyle='#6d6a64'; for(let y=0;y<h;y+=6) c.fillRect(0,y,w,2); c.fillStyle='#3a3936'; for(let x=0;x<w;x+=16) c.fillRect(x,0,2,h); },{repeat:[3,4]});
 function softDot(inner,outer){ return canvasTex(128,128,(c,w,h)=>{ const g=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); g.addColorStop(0,inner); g.addColorStop(.35,outer); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=g; c.fillRect(0,0,w,h); }); }
-const smokeTex=softDot('rgba(255,255,255,.75)','rgba(255,255,255,.32)');
+const snowTex=softDot('rgba(255,255,255,.75)','rgba(255,255,255,.32)');
+// Bake irregular eddies into one sprite instead of sampling noise in every fragment.
+const smokeTex=canvasTex(128,128,(ctx,w,h)=>{
+  for(let i=0;i<54;i++){
+    const t=i*2.4,d=36*Math.sqrt(i/54),x=64+Math.cos(t)*d,y=64+Math.sin(t)*d;
+    const g=ctx.createRadialGradient(x,y,0,x,y,26);
+    g.addColorStop(0,'rgba(255,255,255,.25)'); g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=g; ctx.fillRect(x-26,y-26,52,52);
+  }
+});
 const glowTex=softDot('rgba(255,255,255,1)','rgba(255,240,200,.35)');
 function textTex(text,w,h,o){ return canvasTex(w,h,(c)=>{ if(o.bg){ c.fillStyle=o.bg; c.fillRect(0,0,w,h); }
     if(o.border){ c.strokeStyle=o.fg; c.lineWidth=o.border; c.strokeRect(o.border*1.5,o.border*1.5,w-o.border*3,h-o.border*3); }
@@ -1159,7 +1250,24 @@ const cpts=[]; for(let i=0;i<120;i++){ const th=i/120*PI*2; cpts.push(new V3(Rt(
 const curve=new T.CatmullRomCurve3(cpts,true,'centripetal'); curve.arcLengthDivisions=3600;
 const L=curve.getLength();
 const mkF=()=>({p:new V3(),t:new V3(),n:new V3()});
-function frameMain(s,o){ const u=(((s%L)+L)%L)/L; curve.getPointAt(u,o.p); curve.getTangentAt(u,o.t); o.t.y=0; o.t.normalize(); o.n.set(-o.t.z,0,o.t.x); return o; }
+// Sample the fixed main line once. Shared by wheelsets, the camera and passing freight.
+// The repeated endpoint keeps position and heading continuous through station zero.
+const railN=Math.ceil(L*4), railSamples=new Float32Array((railN+1)*4);
+{
+  const p=new V3(),t=new V3();
+  for(let i=0;i<railN;i++){
+    curve.getPointAt(i/railN,p); curve.getTangentAt(i/railN,t);
+    const j=i*4; railSamples[j]=p.x; railSamples[j+1]=p.z;
+    railSamples[j+2]=t.x; railSamples[j+3]=t.z;
+  }
+  railSamples.copyWithin(railN*4,0,4);
+}
+function frameMain(s,o){
+  const f=((s%L+L)%L)*(railN/L), i=Math.min(railN-1,Math.floor(f)), j=i*4, u=f-i, a=railSamples;
+  o.p.set(lerp(a[j],a[j+4],u),0,lerp(a[j+1],a[j+5],u));
+  o.t.set(lerp(a[j+2],a[j+6],u),0,lerp(a[j+3],a[j+7],u)).normalize();
+  o.n.set(-o.t.z,0,o.t.x); return o;
+}
 /* ---------- branch line ----------
    A switch after Cedar Mill leads to a second track that swings inside the loop, crosses a lake inlet on a truss bridge and rejoins the main before Harlow Elevator.
    The branch is shaped to be exactly as long as the stretch of main it replaces, so a position s means the same distance on either route and only frame() has to know which one is in use. */
@@ -1253,7 +1361,7 @@ function terrainH(x,z){ const r=Math.hypot(x,z), d=r-Rt(Math.atan2(z,x)), ad=Mat
   // the mountain: the ground follows the pass track for a level valley floor either side, then climbs into ridges that are tallest by the summit, and fades back into the plain farther out and beside the main line
   { const dm=mtNear(x,z); if(dm<330){ const y=MT.ny, M=y-.35+MT.nq*(1+1.1*fbm(x/90+3,z/90+8,3))*sstep(45,150,dm)+MT.nq*.05*(fbm(x/22+5,z/22+1,3)-.5)*sstep(30,60,dm); h=lerp(h,lerp(M,h,sstep(150,330,dm)),sstep(42,90,ad)); } }
   return h; }
-const gcA=col(0x55622f),gcB=col(0x8d8750),gcR=col(0x6f6a62),gcM=col(0x5a5040),gcF=col(0x3c4a2c),gcS=col(0xe9edf0),gcK=col(0x4f4b46);
+const gcA=col(0x485f3e),gcB=col(0x92905b),gcR=col(0x6f6a62),gcM=col(0x5a5040),gcF=col(0x3c4a2c),gcS=col(0xe9edf0),gcK=col(0x4f4b46);
 const gcR2=col(0x7d7468), gcR3=col(0x5a534a), gcT=new T.Color();
 function groundColor(x,z,h,c,sl){ sl=sl||0; c.copy(gcA).lerp(gcB,sstep(.3,.7,fbm(x/110,z/110,3))); c.lerp(gcF,sstep(30,90,h)*.7);
   const rk=fbm(x/60,z/60,2); c.lerp(gcR,sstep(150,300,h)*(.4+.6*rk)); c.lerp(gcK,sstep(250,380,h)*sstep(.45,.7,rk)*.8);
@@ -3690,10 +3798,10 @@ const fireLight=new T.PointLight(0xff6a18,0,15,1.8); scene.add(fireLight);
 /* Starfield + Moon (Night mode) and Drifting Snowfall (Snow mode) */
 const SKY={mode:0,names:['Day','Sunset','Night','Snow'],
   cfg:[
-    {sunCol:[1,.93,.82],sunI:2.5,hSky:[.62,.74,.95],hGrd:[.3,.28,.2],hI:.38,fog:[.72,.79,.86],fogD:.00033,exp:.82,tint:[1,1,1],horiz:[.72,.79,.86],night:0,snow:0,glow:.2,hl:0,beam:.55},
-    {sunCol:[1,.54,.24],sunI:2.1,hSky:[.85,.46,.34],hGrd:[.24,.16,.14],hI:.42,fog:[.76,.47,.34],fogD:.00042,exp:.78,tint:[1.08,.68,.54],horiz:[.76,.47,.34],night:.12,snow:0,glow:.82,hl:2.2,beam:.85},
+    {sunCol:[1,.87,.69],sunI:2.35,hSky:[.57,.76,1],hGrd:[.29,.28,.24],hI:.53,fog:[.56,.71,.85],fogD:.00112,exp:.82,tint:[1,1,1],horiz:[.72,.79,.86],night:0,snow:0,glow:.2,hl:0,beam:.55},
+    {sunCol:[1,.54,.24],sunI:2.1,hSky:[.85,.46,.34],hGrd:[.24,.16,.14],hI:.42,fog:[.76,.47,.34],fogD:.00126,exp:.78,tint:[1.08,.68,.54],horiz:[.76,.47,.34],night:.12,snow:0,glow:.82,hl:2.2,beam:.85},
     {sunCol:[.36,.48,.78],sunI:.38,hSky:[.14,.2,.38],hGrd:[.05,.06,.1],hI:.32,fog:[.04,.06,.12],fogD:.00048,exp:.88,tint:[.18,.22,.34],horiz:[.05,.07,.14],night:.92,snow:0,glow:1.0,hl:5.2,beam:1.15},
-    {sunCol:[.88,.93,1.0],sunI:1.55,hSky:[.75,.82,.9],hGrd:[.52,.56,.6],hI:.62,fog:[.78,.82,.87],fogD:.00072,exp:.86,tint:[.92,.95,1.0],horiz:[.78,.82,.87],night:0,snow:.85,glow:.55,hl:1.8,beam:.78}
+    {sunCol:[.88,.93,1.0],sunI:1.55,hSky:[.75,.82,.9],hGrd:[.52,.56,.6],hI:.62,fog:[.78,.82,.87],fogD:.00148,exp:.86,tint:[.92,.95,1.0],horiz:[.78,.82,.87],night:0,snow:.85,glow:.55,hl:1.8,beam:.78}
   ],stars:null,moon:null,snowPts:null};
 { // 340 stars + glowing moon (only visible in Night mode)
   const sp=new Float32Array(340*3);
@@ -3706,7 +3814,7 @@ const SKY={mode:0,names:['Day','Sunset','Night','Snow'],
   // 280 drifting snow particles looping in a 46m cube around the camera
   const sn=new Float32Array(280*3); for(let i=0;i<280;i++){ sn[i*3]=(rnd()-.5)*46; sn[i*3+1]=(rnd()-.5)*28; sn[i*3+2]=(rnd()-.5)*46; }
   const sng=new T.BufferGeometry(); sng.setAttribute('position',new T.BufferAttribute(sn,3));
-  SKY.snowPts=new T.Points(sng,new T.PointsMaterial({color:0xffffff,map:smokeTex,size:.42,transparent:true,opacity:.82,depthWrite:false,fog:false}));
+  SKY.snowPts=new T.Points(sng,new T.PointsMaterial({color:0xffffff,map:snowTex,size:.42,transparent:true,opacity:.82,depthWrite:false,fog:false}));
   SKY.snowPts.visible=false; SKY.snowPts.frustumCulled=false; scene.add(SKY.snowPts);
 }
 function setSky(m,quiet){
@@ -3724,7 +3832,7 @@ function setSky(m,quiet){
   SKY.stars.visible=SKY.mode===2; SKY.moon.visible=SKY.mode===2; SKY.snowPts.visible=SKY.mode===3;
   for(const gl of ST_GLOWS) gl.material.opacity=c.glow;
   beamMat.opacity=c.beam;
-  const sb=$('skyBtn'); if(sb) sb.textContent=['☀️ ','🌅 ','🌙 ','❄️ '][SKY.mode]+SKY.names[SKY.mode];
+  const sb=$('skyBtn'); if(sb) sb.textContent=SKY.names[SKY.mode];
   const ms=$('mmSky'); if(ms) ms.textContent=SKY.names[SKY.mode];
   shDirty=true;
   if(!quiet&&G.started){ toast('Sky changed to '+SKY.names[SKY.mode]+(SKY.mode===2?' - headlights on!':SKY.mode===3?' - snow falling!':'!')); saveGame(); }
@@ -3744,7 +3852,7 @@ const PUFF={segs:[],order:[],others:[],otherZ:[],stale:true,col:new T.Color()};
     vertexShader:['attribute vec3 pCtr; attribute vec4 pCol; attribute vec3 pSiz; varying vec2 vUv; varying vec4 vCol; varying float vKind;','#include <common>','#include <fog_pars_vertex>',
       'void main(){ vUv=uv; vCol=pCol; vKind=pSiz.z; vec4 mvPosition=viewMatrix*vec4(pCtr,1.0); mvPosition.xy+=position.xy*pSiz.xy; gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n'),
     fragmentShader:['uniform sampler2D tSmoke; uniform sampler2D tCloud; varying vec2 vUv; varying vec4 vCol; varying float vKind;','#include <common>','#include <fog_pars_fragment>',
-      'void main(){ vec4 ts=texture2D(tSmoke,vUv), tc=texture2D(tCloud,vUv); vec4 diffuseColor=vCol*sRGBToLinear(mix(ts,tc,step(.5,vKind))); gl_FragColor=vec4(diffuseColor.rgb,diffuseColor.a);','#include <tonemapping_fragment>','#include <encodings_fragment>',
+      'void main(){ vec4 texel=vKind<.5?texture2D(tSmoke,vUv):texture2D(tCloud,vUv); vec4 diffuseColor=vCol*sRGBToLinear(texel); gl_FragColor=vec4(diffuseColor.rgb,diffuseColor.a);','#include <tonemapping_fragment>','#include <encodings_fragment>',
       '#ifdef USE_FOG','if(vKind<.5){ float fogFactor=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor); }','#endif','}'].join('\n')});
   mat.uniforms.tSmoke.value=smokeTex; mat.uniforms.tCloud.value=cloudTex;
   for(let s=0;s<64;s++){ const g=new T.BufferGeometry(); g.setAttribute('position',aPos); g.setAttribute('uv',aUv); g.setAttribute('pCtr',aCtr); g.setAttribute('pCol',aCol); g.setAttribute('pSiz',aSiz); g.setIndex(aIdx); g.setDrawRange(0,0);
@@ -3959,7 +4067,7 @@ const LOCO_META=[
 ];
 function updateLocoBar(){
   const m=LOCO_META[P.sel.loco]||['🚂',cat('loco').items[P.sel.loco][0],'#888'];
-  const ic=$('locoIc'), nm=$('locoNm'); if(ic) ic.textContent=m[0]; if(nm) nm.textContent=m[1];
+  const nm=$('locoNm'); if(nm) nm.textContent=m[1];
   const multi=P.own.loco.length>1;
   const pr=$('locoPrev'), nx=$('locoNext'); if(pr) pr.style.opacity=multi?'1':'.35'; if(nx) nx.style.opacity=multi?'1':'.35';
 }
@@ -4398,13 +4506,14 @@ function musicTick(){ const lv=musicLevel(), want=!!(A&&AC&&G.started&&lv&&!mute
   if(!MUS||document.hidden||AC.state==='suspended') return;
   const tun=TUNNEL.mix||0, duck=(input.horn||previewT>0||A.aiT>0?.3:1)*(document.body.classList.contains('quizzing')||sayBusy()?.35:1)*(calm?.55:1);
   try{ MUS.ctl(MUS_LV[lv]*duck*(1-.3*tun),tun); MUS.run(AC.currentTime+.45); }catch(_){ try{ MUS.stop(); }catch(e){} MUS=null; musBad=true; } }
-const musicLabel=()=>{ $('musicBtn').textContent='🎵 Lo-fi: '+['off','soft','on'][musicLevel()]; };
+const musicLabel=()=>{ $('musicBtn').textContent='Lo-fi: '+['off','soft','on'][musicLevel()]; };
 $('musicBtn').addEventListener('click',()=>{ const lv=(musicLevel()+1)%3; H.musicOff=lv===0; H.musicLoud=lv===2; musicLabel(); musicTick(); saveGame(); if(lv&&muted) toast('Sound is off. Turn Sound on to hear the music.'); });
 
 /* ---------- Just ride: driving with the questions switched off ---------- */
 /* With it on, no question card comes up. Cargo loads by itself at the platform, signals clear by themselves and there are no breakdowns. Deliveries still count as loads, but they pay no XP,
    so the things that are earned by answering (XP, rank, streak, levels, the review list) wait where they were until the questions are back on. */
-const rideLabel=()=>{ const b=$('rideBtn'); if(b){ b.textContent='🛤️ Just ride: '+(H.justRide?'on':'off'); b.setAttribute('aria-pressed',String(H.justRide)); }
+const rideLabel=()=>{
+  $('briefing').textContent=G.loaded?'Your freight is on board. Brake early and stop at the marked platform.':H.justRide?'Take the scenic route. Stop at each platform and the crane will load your train automatically.':'Stop at the platform. Solve a challenge to load your train, then deliver the freight.'; const b=$('rideBtn'); if(b){ b.textContent='Just ride: '+(H.justRide?'on':'off'); b.setAttribute('aria-pressed',String(H.justRide)); }
   const s=$('rideStart'); if(s){ s.textContent='Just ride: '+(H.justRide?'on':'off'); s.setAttribute('aria-pressed',String(H.justRide)); } };
 const RIDE_ON='Just ride on: questions off, XP paused. Switch back in the menu anytime.';
 $('rideBtn').addEventListener('click',()=>{ H.justRide=!H.justRide; rideLabel(); menuShow(false); saveGame(); toast(H.justRide?RIDE_ON:'Quest mode: questions are back on.'); });
@@ -5122,11 +5231,9 @@ const K8_MATH={
   ()=>{ const n=ri(3,12); return {q:'How many train cars are shown?',a:n,choices:optsN(n,[n-1,n+1,n+2,Math.max(1,n-2)]),art:k8SvgCars(n),kind:'kCount',why:'Count each car one by one: there are '+n+' cars.'}; },
   ()=>{ const a=ri(1,5), b=ri(1,5); return {q:a+' + '+b+' = ?',a:a+b,choices:optsN(a+b,[a+b-1,a+b+1,a+b+2]),kind:'kAdd',why:'Put '+a+' and '+b+' together to make '+(a+b)+'.'}; },
   ()=>{ const a=ri(4,10), b=ri(1,a-1); return {q:'A train has '+a+' cars. '+b+' cars uncouple. How many are left?',a:a-b,choices:optsN(a-b,[a-b+1,a-b-1,a+b]),kind:'kSub',why:a+' take away '+b+' leaves '+(a-b)+'.'}; },
-  ()=>{ const a=ri(2,18), b=ri(2,18); const x=a===b?a+2:a, big=Math.max(x,b), sml=Math.min(x,b), askBig=Math.random()<.5;
-    const d1=clamp(big+ri(1,2),1,20), d2=clamp(sml-ri(1,2),1,20);
-    const pool=[...new Set([x,b,askBig?Math.max(1,sml-1):big+1,askBig?Math.max(1,Math.floor((x+b)/2)):big+2])].filter(v=>v!==(askBig?big:sml));
-    while(pool.length<3){ const c=askBig?ri(1,big-1):ri(sml+1,20); if(c!==(askBig?big:sml)&&!pool.includes(c)) pool.push(c); }
-    return mc('Which number is '+(askBig?'BIGGEST':'SMALLEST')+'?',String(askBig?big:sml),pool.slice(0,3).map(String),(askBig?big:sml)+' is the '+(askBig?'biggest':'smallest')+' number here.',{kind:'kComp'}); },
+  ()=>{ const nums=shuffle(Array.from({length:20},(_,i)=>i+1)).slice(0,4).sort((a,b)=>a-b);
+    const askBig=Math.random()<.5, answer=askBig?nums.pop():nums.shift(), word=askBig?'biggest':'smallest';
+    return mc('Which number is '+word.toUpperCase()+'?',String(answer),nums.map(String),answer+' is the '+word+' number here.',{kind:'kComp'}); },
   ()=>{ const s=ri(1,14); return {q:'Count on: '+s+', '+(s+1)+', '+(s+2)+', ___',a:s+3,choices:optsN(s+3,[s+2,s+4,s+5]),kind:'kMiss',why:'Counting by ones after '+(s+2)+' is '+(s+3)+'.'}; },
   ()=>{ const sh=[['triangle',3],['square',4],['circle',0],['rectangle',4]]; const p=pick(sh);
     return p[0]==='circle'?mc('Which shape has NO straight sides or corners?','circle',['triangle','square','rectangle'],'A circle is round with 0 straight sides.',{kind:'kShape'})
@@ -5145,7 +5252,7 @@ const K8_MATH={
   ()=>{ const a=ri(14,48), b=ri(3,8); return {q:'A freight train hauls '+b+' cars with '+a+' crates each. How many crates in all?',a:a*b,choices:optsN(a*b,[a*b+b,a*b-b,a+b]),kind:'g4Mul',why:a+' x '+b+' = '+(a*b)+' crates.'}; },
   ()=>{ const d=ri(3,8), q=ri(4,12), r=ri(1,d-1), n=d*q+r; return mc('What is '+n+' ÷ '+d+'?',q+' remainder '+r,[q+' remainder '+(r===1?2:1),(q-1)+' remainder '+r,(q+1)+' remainder '+r],d+' x '+q+' = '+(d*q)+', with '+r+' left over.',{kind:'g4Div'}); },
   ()=>{ const num=ri(1,3), den=ri(num+1,6), k=ri(2,4); const ans=(num*k)+'/'+(den*k);
-    return mc('Which fraction is equivalent to '+num+'/'+den+'?',ans,[(num*k+1)+'/'+(den*k),(num*k)+'/'+(den*k+1),(num+k)+'/'+(den+k)],'Multiply top and bottom of '+num+'/'+den+' by '+k+' to get '+ans+'.',{kind:'g4Frac'}); },
+    return mc('Which fraction is equivalent to '+num+'/'+den+'?',ans,[(num*k+1)+'/'+(den*k),(num*k)+'/'+(den*k+1),(num*k-1)+'/'+(den*k)],'Multiply top and bottom of '+num+'/'+den+' by '+k+' to get '+ans+'.',{kind:'g4Frac'}); },
   ()=>{ const pool=[1,2,3,5,6,7,8,9], a=pick(pool), b=pick(pool.filter(x=>x!==a));
     return mc('In the number 4.'+a+b+', which digit is in the HUNDREDTHS place?',String(b),[String(a),'4','0'],'The first digit after the decimal is tenths ('+a+'); the second is hundredths ('+b+').',{kind:'g4Dec'}); },
   ()=>{ const w=ri(6,15), h=ri(4,11), askP=Math.random()<.5, ans=askP?2*(w+h):w*h;
@@ -5180,7 +5287,7 @@ const K8_MATH={
     return {q:'A $'+base+' train set is '+(inc?'marked UP':'on SALE for')+' '+pct+'% '+(inc?'more':'off')+'. What is the new price (in $)?',a:ans,choices:optsN(ans,[inc?base-chg:base+chg,chg,ans+5]),kind:'g7Pct',why:pct+'% of '+base+' is '+chg+'. '+base+(inc?' + ':' - ')+chg+' = $'+ans+'.'}; },
   ()=>{ const a=ri(-9,-2), b=ri(-8,7)||-3; return {q:'('+a+') x ('+b+') = ?',a:a*b,choices:optsN(a*b,[-a*b,a+b,a*b+a]),kind:'g7Int',why:(b<0?'Negative times negative is positive: ':'Negative times positive is negative: ')+a+' x '+b+' = '+(a*b)+'.'}; },
   ()=>{ const r=ri(3,9), askA=Math.random()<.5, val=askA?r*r:2*r;
-    return mc('A locomotive wheel has radius '+r+' units. What is its '+(askA?'AREA':'CIRCUMFERENCE')+' in terms of π?',val+'π',[(askA?2*r:r*r)+'π',(val+2)+'π',(val+r)+'π'],askA?'Area = πr² = π('+r+'²) = '+val+'π.':'Circumference = 2πr = 2π('+r+') = '+val+'π.',{kind:'g7Circ'}); },
+    return mc('A locomotive wheel has radius '+r+' units. What is its '+(askA?'AREA':'CIRCUMFERENCE')+' in terms of π?',val+'π',[(askA?2*r:r*r)+'π',(val+2)+'π',(val-1)+'π'],askA?'Area = πr² = π('+r+'²) = '+val+'π.':'Circumference = 2πr = 2π('+r+') = '+val+'π.',{kind:'g7Circ'}); },
   ()=>{ const sc=pick([['HO',87],['O',48],['N',160]]), mod=pick([2,3,4,5]), real=Math.round(sc[1]*mod);
     return {q:'An '+sc[0]+'-scale model train uses a 1:'+sc[1]+' scale. A model car is '+mod+' inches long. How many inches long is the real car?',a:real,choices:optsN(real,[sc[1]+mod,real+sc[1],Math.max(10,real-sc[1])]),kind:'g7Scale',why:'Multiply model length by scale: '+mod+' x '+sc[1]+' = '+real+' inches.'}; },
   ()=>{ const red=ri(2,5), blue=ri(2,5), tot=red+blue; const g=k8Gcd(red,tot); const ans=(red/g)+'/'+(tot/g);
@@ -5464,19 +5571,107 @@ function makeK8Q(g,subj){
   const q=finishQ(raw,'k8-'+g+'-'+subj); q.subject=subj; q.lvl=g; trimChoices(q); return q;
 }
 
+// Dispatch jobs use the current destination. Keep the numbers in the prompt so a
+// saved review still makes sense without retaining any SVG markup in the save.
+const fieldNotes=[
+  [
+    ['Reading','A crate says “KEEP DRY.” Where should it ride in the rain?','Inside a boxcar','On an open cart','On the roof','In a puddle','A closed boxcar keeps the rain out.','Which place has a roof and walls?'],
+    ['Science','Your train enters a dark tunnel. What helps you see the rails?','A headlight','A bell','A flag','A whistle','Light bounces off the rails and reaches your eyes.','Which one makes light?'],
+    ['Reasoning','The cars go red, blue, red, blue. Which color comes next?','Red','Blue','Green','Yellow','Each pair starts with red.','Say the colors in pairs.'],
+    ['Reading','A pup is lost at the station. Which sign will help its owner find it?','Dog found','Train late','Milk for sale','Exit here','“Dog found” tells the owner someone has the pup.','What does the owner want to find?']
+  ],[
+    ['Reading','A fresh trail of flour runs from the mill to a boxcar. What most likely happened?','A sack tore','It snowed','A wheel broke','A door was painted','A torn sack can leak flour all the way to the car.','What would the mill put in sacks?'],
+    ['Reasoning','The silver car is between the red and blue cars. Red is closest to the engine. Which car is last of the three?','Blue','Red','Silver','They are side by side','From the engine the order is red, silver, blue.','Put red first and silver in the middle.'],
+    ['Science','A cold metal rail has drops on it at sunrise. It did not rain. Where did the water come from?','Water vapor in the air','Inside the steel','Sunlight','Dust from the wheels','Water vapor cools on the cold rail and turns into liquid drops.','Think about the outside of a glass of ice water.'],
+    ['History & Geography','A torn map says the mill is west of the lake. You are at the mill. Which way is the lake?','East','West','North','South','If the mill is west of the lake, the lake is east of the mill.','Picture the mill on the left of the map.'],
+    ['Reading','A note says “Hold the train until the mail arrives.” The mail truck is still a mile away. What should the crew do?','Wait at the station','Leave right now','Go back to the mill','Unload the mail','The word “until” tells you when the wait ends.','What has to happen before the train leaves?'],
+    ['Science','The same horn sounds twice in a canyon, but you only pressed it once. Why?','Sound bounced off rock','The rocks made wind','The train slowed down','The air turned cold','An echo is sound that bounces back to you.','Think about shouting in an empty room.']
+  ],[
+    ['Reasoning','A repair train must visit the bridge before the mill and the mill before the yard. Which order works?','Bridge, mill, yard','Mill, bridge, yard','Yard, bridge, mill','Bridge, yard, mill','Only one route puts the mill after the bridge and before the yard.','Which stop has to be in the middle?'],
+    ['Reading','The station diary says “By noon, the platform was a sea of hats.” What does that tell you?','A crowd was waiting','A flood hit the depot','The shop sold hats','The train went to sea','The writer compares a crowd of people in hats to a wide sea.','Imagine looking down at the platform from above.'],
+    ['Science','A loose ball rolls toward the front of a boxcar as the train brakes. Why?','Inertia keeps it moving','Gravity points forward','Air pushes it uphill','The floor speeds up','The car slows first. The ball keeps moving forward until a force slows it.','Think about what your body does when a bus stops.'],
+    ['History & Geography','A map shows contour lines packed tightly on the west route and spaced far apart on the east. Which climb is gentler at the same map scale?','The east route','The west route','Both are equally steep','Only the longer one','Wider spacing means the same height change takes more horizontal distance.','Which route spreads the climb over more ground?'],
+    ['Science','A crew tests two brake pads. Which plan tells them most about the pads themselves?','Same train, speed and track','Different train for each pad','One run on a steeper hill','One run with extra cargo','Keeping other conditions fixed isolates the effect of the pads.','Change only the part you are testing.'],
+    ['Reading','Two dispatchers disagree about when a train arrived yesterday. Which source gives the strongest evidence?','A time-stamped arrival log','The planned timetable','A tourist brochure','A map of the line','The log records what happened. The timetable records a plan.','Which source was written when the train arrived?']
+  ]
+];
+function subjectBonus(subj){
+  const n=skGet('S:'+subj).length, nd=need('S:'+subj);
+  return n>=4&&nd>=.6?10:n>=4&&nd>=.42?5:0;
+}
+let dispatchWait=0;
+const recentJobs=[];
+function dispatchJob(gr,subj){
+  if(subj!=='Math'){
+    const pool=fieldNotes[gr<2?0:gr<4?1:2].filter(row=>row[0]===subj);
+    if(!pool.length) return null;
+    const [,q,a,b,c,d,why,hint]=fresh('job-'+gr+subj,pool);
+    return mc(q,a,[b,c,d],why,{hint});
+  }
+  const stop=ST[G.target].name, n=ri(3,6), k=ri(2,5), boxes=ri(13,26);
+  let prompt,answer,hint,why,labels;
+  switch(gr){
+    case 0:
+      prompt='Count the freight cars for '+stop+'. How many do you see?';
+      answer=n; hint='Touch each car once as you count.'; why='There are '+n+' cars, each with two wheels in the picture.';
+      labels=Array(n).fill(''); break;
+    case 1:
+      prompt=stop+' has '+n+' red crates and '+k+' blue crates. How many crates will you load?';
+      answer=n+k; hint='Start with the red crates and count on.'; why=n+' + '+k+' = '+answer+' crates.'; labels=[n+' red',k+' blue']; break;
+    case 2:
+      prompt='The crew at '+stop+' needs '+boxes+' logs. You have '+n+' on one car and '+k+' on another. How many more do you need?';
+      answer=boxes-n-k; hint='Add the two loads, then subtract that total from the order.'; why='You have '+(n+k)+' logs. '+boxes+' − '+(n+k)+' = '+answer+' more.'; labels=[n+' logs',k+' logs','?']; break;
+    case 3:
+      prompt='Each of '+n+' cars holds '+k+' bikes for '+stop+'. How many bikes are riding the rails?';
+      answer=n*k; hint='Count equal groups of '+k+'.'; why=n+' × '+k+' = '+answer+' bikes.'; labels=Array(n).fill(String(k)); break;
+    case 4:
+      prompt='Split '+(boxes*n)+' bags of seed equally among '+n+' cars for '+stop+'. How many bags per car?';
+      answer=boxes; hint='What number times '+n+' gives '+(boxes*n)+'?'; why=(boxes*n)+' ÷ '+n+' = '+boxes+' bags.'; labels=Array(n).fill('?'); break;
+    case 5:
+      prompt='A tank leaves '+stop+' with '+(n*k*10)+' liters of milk. You unload 1/'+k+' of it. How many liters stay on board?';
+      answer=n*(k-1)*10; hint='Divide by '+k+' first to find the amount unloaded.'; why='You unload '+(n*10)+' liters, leaving '+answer+' liters.'; labels=[(n*k*10)+' L','− 1/'+k,'? L']; break;
+    case 6:
+      prompt='A crew loads '+(n*k)+' crates in '+k+' minutes. At that rate, how many crates can they load in '+(k+3)+' minutes?';
+      answer=n*(k+3); hint='Find the distance for one minute first.'; why=n+' crates per minute × '+(k+3)+' minutes = '+answer+' crates.'; break;
+    case 7:
+      prompt='A storm delays '+(k*10)+'% of the '+(n*10)+' freight cars due at '+stop+'. How many are still on time?';
+      answer=n*(10-k); hint='Find the percent on time by subtracting the delay percent from 100.'; why=(100-k*10)+'% of '+(n*10)+' is '+answer+'.'; break;
+    default:
+      prompt='The scale reads '+(boxes*n+k)+' tons. That includes '+k+' tons of equipment and '+n+' identical loads. How many tons is each load?';
+      answer=boxes; hint='Subtract the equipment weight before dividing.'; why=n+'x + '+k+' = '+(boxes*n+k)+'. Each load weighs '+boxes+' tons.'; labels=Array(n).fill('x');
+  }
+  const ds=shuffle([...new Set([answer+1,Math.abs(answer-1),answer+k,answer+n,answer+2,answer+3,Math.max(0,answer-2),Math.max(0,answer-k)])].filter(v=>v!==answer));
+  const q=mc(prompt,String(answer),ds.slice(0,3).map(String),why,{hint});
+  if(labels){
+    const w=labels.length*78;
+    q.art='<svg role="img" aria-label="'+labels.length+' freight cars" width="'+w+'" viewBox="0 0 '+w+' 57"><path d="M0 51H'+w+'" stroke="#51636a" stroke-width="3"/>'+
+      labels.map((label,i)=>'<g transform="translate('+i*78+' 0)"><path d="M0 36H78" stroke="#263a46" stroke-width="4"/><rect x="4" y="4" width="70" height="34" rx="4" fill="'+(i%2?'#205879':'#963f25')+'"/><path d="M10 9v24m58 0V9" stroke="#ffffff55" stroke-width="2"/><text x="39" y="27" text-anchor="middle" fill="white" font-size="16" font-weight="bold">'+label+'</text><g fill="#192e38"><circle cx="17" cy="44" r="6"/><circle cx="61" cy="44" r="6"/></g></g>').join('')+'</svg>';
+  }
+  return q;
+}
+function tryDispatch(gr,subj,lvl){
+  if(dispatchWait){ dispatchWait--; return null; }
+  const raw=dispatchJob(gr,subj);
+  if(!raw||(subj!=='Math'&&recentJobs.includes(raw.q))) return null;
+  recentJobs.push(subj==='Math'?'':raw.q); if(recentJobs.length>6) recentJobs.shift();
+  dispatchWait=2;
+  const q=finishQ(raw,'dispatch'); q.subject=subj; q.grade=gr; q.lvl=lvl;
+  trimChoices(q); return q;
+}
 function makeQ(){
   const gr=typeof P.grade==='number'?clamp(P.grade|0,0,8):2;
   if(gr!==2&&gr!==3){
     const subj=nextSubj(); lastSubj=subj;
-    const q=makeK8Q(gr,subj); q.grade=gr;
-    { const n=skGet('S:'+subj).length, nd=need('S:'+subj); q.bonus=n>=4&&nd>=.6?10:n>=4&&nd>=.42?5:0; }
+    const q=tryDispatch(gr,subj,gr)||makeK8Q(gr,subj); q.grade=gr;
+    q.bonus=subjectBonus(subj);
     return q;
   }
   // Grades 2 & 3 use the full adaptive tiered bank and spaced-repetition review list
   if(P.srs.length){ const due=P.srs.filter(e=>e.dueAt<=P.qn&&e.subject!==lastSubj&&(e.grade===undefined||e.grade===gr)).sort((a,b)=>a.dueAt-b.dueAt)[0]; if(due&&Math.random()<.65){ const rq=fromReview(due); if(rq){ rq.grade=gr; lastSubj=rq.subject; return rq; } } }
   const subj=nextSubj(); lastSubj=subj; const L=TIERED.includes(subj)?pickLvl(lvlOf(subj)):(gr===3?3:2);
+  const job=tryDispatch(gr,subj,L); if(job){ job.bonus=subjectBonus(subj); return job; }
   const pool=subj==='Math'?MATH_TIERS[L]:subj==='Reading'?READ_TIERS[L]:SUBJ[subj]; let k; { const free=pool.filter(x=>!lastKinds.includes(x)); k=wPick(free.length?free:pool,x=>.4+need('K:'+x)*2); } if(!MULTI.includes(k)){ lastKinds.push(k); if(lastKinds.length>9) lastKinds.shift(); }
-  const q=finishQ(QK[k](L),k); q.subject=subj; q.lvl=L; q.grade=gr; { const n=skGet('S:'+subj).length, nd=need('S:'+subj); q.bonus=n>=4&&nd>=.6?10:n>=4&&nd>=.42?5:0; }   /* a subject he finds hard pays a challenge bonus */
+  const q=finishQ(QK[k](L),k); q.subject=subj; q.lvl=L; q.grade=gr; q.bonus=subjectBonus(subj);   /* a subject he finds hard pays a challenge bonus */
   trimChoices(q); return q; }
 /* ---------- hints for Milo: a wrong answer gets the next step toward working it out, and another try, before the answer is ever shown ---------- */
 const HINTS={
@@ -8305,7 +8500,11 @@ const READ_TIERS={1:['spell','synonym','antonym','pos','plural','past','contract
  2:['synonym','antonym','pos','past','contraction','sentence','wordparts','passage'].concat(NEWR,NEWR),
  3:['pos','wordparts','passage'].concat(NEWR,NEWR)};
 const THREE_SUBJ=['Friends','Family','Thankfulness','Bible'];
-function finishQ(q,k){ q.a=String(q.a); if(!q.choices) q.choices=near(Number(q.a)); q.choices=q.choices.map(String); if(!q.choices.includes(q.a)){ q.choices[0]=q.a; shuffle(q.choices); } q.kind=k; return q; }
+function finishQ(q,k){
+  // Match the mathematical minus sign used by the numeric choice formatter.
+  q.a=String(q.a);
+  if(q.choices&&q.a.startsWith('-')&&q.choices.includes('−'+q.a.slice(1))) q.a='−'+q.a.slice(1);
+  if(!q.choices) q.choices=near(Number(q.a)); q.choices=q.choices.map(String); if(!q.choices.includes(q.a)){ q.choices[0]=q.a; shuffle(q.choices); } q.kind=k; return q; }
 /* three choices on reading-heavy cards (keeping the two strongest wrong answers), four on short ones; "Fewer choices" makes it three everywhere */
 function trimChoices(q){ const n=H.fewer||(H.three&&(THREE_SUBJ.includes(q.subject)||q.kind==='passage'||q.kind==='passNew'))?3:4; if(q.choices.length<=n) return;
   const ds=(q.ds?q.ds.map(String):shuffle(q.choices.filter(c=>c!==q.a))).filter(c=>c!==q.a); q.choices=shuffle([q.a,...ds.slice(0,n-1)]); }
@@ -8317,15 +8516,15 @@ function qOutcome(q,ok){ if(!q||q.who===1||q.out1) return; q.out1=1; P.qn=(P.qn|
   if(q.isReview&&q.rv){ const e=q.rv; if(ok){ e.box=(e.box||0)+1; if(e.box>=3){ const i=P.srs.indexOf(e); if(i>=0) P.srs.splice(i,1); q.mastered=true; } else e.dueAt=P.qn+(e.box===1?7:16); } else { e.box=0; e.dueAt=P.qn+3; } }
   else if(!ok){ const key=q.id&&ITEMS[q.id]?q.id:'q:'+q.q+'|'+q.a, old=P.srs.find(e=>e.key===key);
     if(old){ old.box=0; old.dueAt=P.qn+3; }
-    else { const e={key,subject:q.subject,kind:q.kind,diff:q.lvl||1,box:0,dueAt:P.qn+3}; if(q.id&&ITEMS[q.id]) e.id=q.id; else if(!q.art||/^<p class="passage">[^<]*<\/p>$/.test(q.art)) e.snap={q:q.q,a:q.a,choices:q.choices.slice(),why:q.why,hint:q.hint,hint2:q.hint2,say:q.say,art:q.art};
+    else { const e={key,subject:q.subject,grade:q.grade,kind:q.kind,diff:q.lvl||1,box:0,dueAt:P.qn+3}; if(q.id&&ITEMS[q.id]) e.id=q.id; else if(q.kind==='dispatch'||!q.art||/^<p class="passage">[^<]*<\/p>$/.test(q.art)) e.snap={q:q.q,a:q.a,choices:q.choices.slice(),why:q.why,hint:q.hint,hint2:q.hint2,say:q.say,art:q.kind==='dispatch'?undefined:q.art};
       P.srs.push(e); if(P.srs.length>30){ P.srs.sort((a,b)=>b.box-a.box||a.dueAt-b.dueAt); P.srs.shift(); } } }
   if(!q.isReview&&TIERED.includes(q.subject)){ const st=P.adapt[q.subject]||(P.adapt[q.subject]={lvl:1,hist:[]}); st.hist.push(ok?1:0); if(st.hist.length>6) st.hist.shift(); const sum=st.hist.reduce((a,b)=>a+b,0);
     if(st.lvl<3&&st.hist.length>=6&&sum>=5){ st.lvl++; st.hist=[]; q.tierUp=st.lvl; }
     else if(st.lvl>1&&((st.hist.length>=2&&st.hist.slice(-2).every(v=>v===0))||(st.hist.length>=6&&sum<=3))){ st.lvl--; st.hist=[]; } } }
 /* what a saved game may hold for the two added fields; anything odd is dropped */
 function cleanAdapt(o){ const out={}; if(o&&typeof o==='object') for(const s of TIERED){ const st=o[s]||(s==='History & Geography'?o['Our world']:null); if(st&&typeof st==='object') out[s]={lvl:clamp(st.lvl|0,1,3),hist:Array.isArray(st.hist)?st.hist.slice(-6).map(v=>v?1:0):[]}; } return out; }
-function cleanSrs(a){ const out=[]; if(Array.isArray(a)) for(const e of a){ if(out.length>=30) break; if(!e||typeof e!=='object'||typeof e.key!=='string'||!SUBJ_BAG.includes(e.subject)||typeof e.kind!=='string'||!QK[e.kind]) continue;
-    const n={key:e.key.slice(0,400),subject:e.subject,kind:e.kind,diff:clamp(e.diff|0,1,3),box:clamp(e.box|0,0,2),dueAt:Math.max(0,e.dueAt|0)}; if(typeof e.id==='string'&&ITEMS[e.id]) n.id=e.id;
+function cleanSrs(a){ const out=[]; if(Array.isArray(a)) for(const e of a){ if(out.length>=30) break; if(!e||typeof e!=='object'||typeof e.key!=='string'||!SUBJ_BAG.includes(e.subject)||typeof e.kind!=='string'||(!QK[e.kind]&&e.kind!=='dispatch')) continue;
+    const n={key:e.key.slice(0,400),grade:Number.isInteger(e.grade)?clamp(e.grade,0,8):undefined,subject:e.subject,kind:e.kind,diff:clamp(e.diff|0,1,3),box:clamp(e.box|0,0,2),dueAt:Math.max(0,e.dueAt|0)}; if(typeof e.id==='string'&&ITEMS[e.id]) n.id=e.id;
     else if(e.snap&&typeof e.snap==='object'&&typeof e.snap.q==='string'&&Array.isArray(e.snap.choices)){ const s=e.snap, t=v=>typeof v==='string'?v.slice(0,1500):undefined; n.snap={q:t(s.q),a:String(s.a),choices:s.choices.slice(0,4).map(String),why:t(s.why),hint:t(s.hint),hint2:t(s.hint2),say:t(s.say),art:t(s.art)}; if(n.snap.art&&!/^<p class="passage">[^<]*<\/p>$/.test(n.snap.art)) n.snap.art=undefined; }
     out.push(n); } return out; }
 const THANKS=['Say one thing you are thankful for today.','Name one person who helped you today. How could you thank them?','Say thank You to God for one thing He made.','Tell Mom or Dad one thing they do that you are glad about.','Name one thing about your little sister that you are thankful for.','Think of something you have that many kids do not. Say thank you for it.','What was the best food you ate today? Who made it for you?','What is one good thing that happened today?'];
@@ -8392,7 +8591,7 @@ function runGate(){ clearGate(); $('qThink').hidden=true; const box=$('qChoices'
 const isLong=q=>!!(q.art&&q.art.indexOf('class="passage"')>=0)||q.q.length>90;
 function openQuiz(mode){ if(H.justRide&&mode!=='signal'){ startLoad(); return; }   /* Just ride: the cargo loads with no question */ if($('calm').classList.contains('report')) $('calm').classList.remove('show'); if(typeof mode==='string') qMode=mode; { const who=H.twoP?(P.turn===1?1:0):-1, w=$('qWho'); curQ=who===1?makeDadQ():makeQ(); curQ.who=who; w.hidden=who<0; if(who>=0){ w.textContent=WHO[who]+'’s turn'+(who===1?' · 8th grade':''); w.dataset.p=who; } } qLocked=false; wordSpans($('qText'),curQ.q); $('qText').classList.toggle('short',curQ.q.length<=26&&!/[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(curQ.q)); { const hb=$('qHintBtn'); hb.hidden=curQ.who===1; hb.disabled=false; hb.textContent='💡 Hint'; } $('qArt').innerHTML=curQ.art||''; const pas=document.querySelector('#qArt .passage'); if(pas) wordSpans(pas,pas.textContent); { const qa=$('qArt'); qa.classList.toggle('top',!!pas); if(pas) $('qText').before(qa); else $('qText').after(qa); }
   $('qNote').textContent=''; $('qWhy').textContent=''; $('qWhy').classList.remove('hint'); $('qNext').hidden=true; $('quiz').querySelector('.card').classList.remove('good','bad');
-  $('qLabel').textContent=(curQ.who===1?'8th grade · ':gradeInfo(P.grade).name+' · ')+(curQ.isReview?'Review · ':'')+(qMode==='signal'?'Signal check · ':'')+curQ.subject+(curQ.bonus?' · Challenge +'+curQ.bonus+' XP':qMode==='signal'?'':' · '+ST[G.target].name);
+  $('qLabel').textContent=(curQ.who===1?'8th grade · ':gradeInfo(P.grade).name+' · ')+(curQ.isReview?'Review · ':curQ.kind==='dispatch'?'Dispatch · ':'')+(qMode==='signal'?'Signal check · ':'')+curQ.subject+(curQ.bonus?' · Challenge +'+curQ.bonus+' XP':qMode==='signal'?'':' · '+ST[G.target].name);
   const box=$('qChoices'); box.textContent=''; const maxLen=Math.max(...curQ.choices.map(c=>c.length)); box.classList.toggle('stack',maxLen>20);
   curQ.choices.forEach((c,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='choice'+(maxLen>16?' xl':maxLen>6?' long':''); b.id='choice'+i; const sm=document.createElement('small'); sm.textContent=i+1; b.append(sm,document.createTextNode(c)); b.addEventListener('click',()=>answer(i)); box.append(b); });
   document.body.classList.add('quizzing'); $('quiz').hidden=false; runGate(); }
@@ -8467,7 +8666,7 @@ function syncPad(){ const bc=$('bCoal'), bt=$('bTurbo'); if(!bc||!bt||typeof LC=
 $('twoBtn').addEventListener('click',()=>{ H.twoP=!H.twoP; applyHelp(); if(G.started) saveGame(); });
 function renderHelp(){ const root=$('helpList'); root.textContent='';
   { const box=document.createElement('div'); box.className='helpGrade';
-    const lbl=document.createElement('div'); lbl.className='label'; lbl.textContent='What grade questions do you want?';
+    const lbl=document.createElement('div'); lbl.className='label'; lbl.textContent='Question grade';
     const grd=document.createElement('div'); grd.className='gradeGrid'; grd.id='helpGradeBtns'; grd.setAttribute('role','group'); grd.setAttribute('aria-label','Grade level (K to 8)');
     GRADES.forEach(item=>{ const b=document.createElement('button'); b.type='button'; b.dataset.g=String(item.g); b.textContent=item.short; const on=item.g===P.grade; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
       b.addEventListener('click',()=>setGrade(item.g,true)); grd.append(b); });
@@ -8688,7 +8887,7 @@ function leverAt(e){ const r=LV.body.getBoundingClientRect(), k=r.width; return 
   el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('lostpointercapture',up); }
 /* The picture: tap or swipe sideways to change the view on touch and mouse. Multi-touch cancels the tap so two-finger gestures never switch views. */
 let drag=null, vtT=0;
-function menuShow(on){ const m=$('moreMenu'); $('moreBtn').setAttribute('aria-expanded',String(on)); if(m.hidden===!on) return; m.hidden=!on; if(on){ $('bRev').disabled=Math.abs(G.v)>=.4; $('bRev').textContent=G.dir>0?'⇄ Reverse':'⇄ Forward'; } }
+function menuShow(on){ const m=$('moreMenu'); $('moreBtn').setAttribute('aria-expanded',String(on)); if(m.hidden===!on) return; m.hidden=!on; if(on){ $('bRev').disabled=Math.abs(G.v)>=.4; $('bRev').textContent=G.dir>0?'Reverse':'Forward'; } }
 function viewTag(){ const t=$('viewTag'); if(!t.firstChild){ const b=document.createElement('b'); t.append(b); for(let i=0;i<VIEWS.length;i++) t.append(document.createElement('i')); }
   t.firstChild.textContent=VIEWS[viewI].n+' view'; for(let i=0;i<VIEWS.length;i++) t.children[i+1].className=i===viewI?'on':''; t.classList.add('show'); clearTimeout(vtT); vtT=setTimeout(()=>t.classList.remove('show'),1400); }
 canvas.addEventListener('pointerdown',e=>{ if(!$('moreMenu').hidden){ menuShow(false); drag=null; return; } if(drag){ drag=null; return; } drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),mouse:e.pointerType==='mouse'}; });
@@ -8700,7 +8899,7 @@ addEventListener('contextmenu',e=>{ if(!(e.target.closest&&e.target.closest('a,i
 for(const ev of ['gesturestart','gesturechange']) addEventListener(ev,e=>e.preventDefault(),{passive:false});
 addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
 addEventListener('dblclick',e=>{ if(!(e.target.closest&&e.target.closest('a,input,textarea'))) e.preventDefault(); });
-$('mute').addEventListener('click',()=>{ muted=!muted; $('mute').textContent=muted?'🔇 Sound off':'🔊 Sound on'; audioPark(); musicTick(); if(A) A.master.gain.setTargetAtTime(muted?0:.7,AC.currentTime,.05); menuShow(false); });
+$('mute').addEventListener('click',()=>{ muted=!muted; $('mute').textContent=muted?'Sound off':'Sound on'; audioPark(); musicTick(); if(A) A.master.gain.setTargetAtTime(muted?0:.7,AC.currentTime,.05); menuShow(false); });
 $('moreBtn').addEventListener('click',e=>{ e.stopPropagation(); if(!G.started||G.busy) return; menuShow($('moreMenu').hidden); hapt(6); $('moreBtn').blur(); });
 addEventListener('click',e=>{ const mm=$('moreMenu'); if(!mm.hidden&&!mm.contains(e.target)&&!$('moreBtn').contains(e.target)) menuShow(false); });
 addEventListener('keydown',e=>{ if(e.code==='Escape') menuShow(false); });
@@ -8719,13 +8918,13 @@ function syncGradeUI(g){ g=clamp(g|0,0,8); startGrade=g; const info=gradeInfo(g)
   const hg=$('helpGradeBtns'); if(hg) for(const x of hg.children){ const on=(+x.dataset.g)===g; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); }
   const hn=$('helpGradeNote'); if(hn) hn.textContent=info.note; }
 function setGrade(g,announce){ g=clamp(g|0,0,8); const changed=P.grade!==g; P.grade=g; syncGradeUI(g);
-  if(g===2||g===3){ const base=g===3?3:2; for(const s of TIERED) P.adapt[s]={lvl:base,hist:[]}; }
+  if(changed&&(g===2||g===3)){ const base=g===3?3:2; for(const s of TIERED) P.adapt[s]={lvl:base,hist:[]}; }
   if(changed&&Array.isArray(P.srs)) P.srs=P.srs.filter(e=>e.grade===g);
   if(G.started) saveGame();
   if(announce&&changed) toast('Questions set to '+gradeInfo(g).name+'.'); }
 $('lvlBtns').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.dataset.g===undefined) return; setGrade(+b.dataset.g,false); });
-function begin(){ setGrade(startGrade,false); trackEvent('game_start',{fresh:!!freshGame,grade:P.grade,two_player:!!H.twoP,touch:matchMedia('(pointer:coarse)').matches}); tkLoco=P.sel.loco; if(freshGame){ freshGame=false; const base=P.grade===3?3:2; for(const s of TIERED) P.adapt[s]={lvl:base,hist:[]}; }
-  $('start').hidden=true; for(const id of ['strip','bPower','bHorn','ctx','minimap']) $(id).hidden=false; initAudio(); G.started=true; updateLocoBar();
+function begin(){ if(G.started) return; setGrade(startGrade,false); trackEvent('game_start',{fresh:!!freshGame,grade:P.grade,two_player:!!H.twoP,touch:matchMedia('(pointer:coarse)').matches}); tkLoco=P.sel.loco; if(freshGame){ freshGame=false; const base=P.grade===3?3:2; for(const s of TIERED) P.adapt[s]={lvl:base,hist:[]}; }
+  $('start').hidden=true; $('dial').hidden=false; last=performance.now(); requestAnimationFrame(loop); for(const id of ['strip','bPower','bHorn','ctx','minimap']) $(id).hidden=false; initAudio(); G.started=true; updateLocoBar();
   if(!matchMedia('(pointer:coarse)').matches) toast('Hold the up arrow to go. Hold the down arrow to brake.'); }
 $('go').addEventListener('click',begin); $('go').addEventListener('click',()=>{ try{ stayAwake(); }catch(_){} });
 let eraseArmed=false;
@@ -8734,7 +8933,7 @@ $('newGame').addEventListener('click',()=>{ if(!eraseArmed){ eraseArmed=true; $(
 /* ---------- HUD ---------- */
 const hud={sp:-1,d:null,txt:'',dist:'',ap:null,apCls:null,apDist:'',apCue:'',can:null,rev:null,coal:null};
 const setTxt=(key,id,v)=>{ if(hud[key]!==v){ hud[key]=v; $(id).textContent=v; } };
-function updateHUD(){ const sp=Math.abs(G.v), mph=Math.round(sp*2.23694); if(mph!==hud.sp){ hud.sp=mph; $('speed').textContent=mph; }
+function updateHUD(){ const sp=Math.abs(G.v), mph=Math.round(sp*2.23694); if(mph!==hud.sp){ hud.sp=mph; $('speed').textContent=mph; $('dialSpeed').textContent=mph; $('dial').style.setProperty('--arc',Math.min(270,mph*2.7)+'deg'); }
   if(G.dir!==hud.d){ hud.d=G.dir; $('dirLamp').hidden=G.dir>0; $('cRevLbl').textContent=G.dir>0?'Reverse':'Forward'; }
   const st=ST[G.target], r=wrap(G.s-st.s), fwd=((st.s-G.s)%L+L)%L, inZ=Math.abs(r)<=32, locked=G.busy||!G.started||shopOpen||!!G.menu||LIM.locked;
   // the strip: where to stop and how far. Near a station the distance counts down to the platform and the bar shows the train closing on the green stop zone.
@@ -8745,7 +8944,7 @@ function updateHUD(){ const sp=Math.abs(G.v), mph=Math.round(sp*2.23694); if(mph
   if(show){
     if(inZ){ cls='stop'; cue=sp>.05?'Stop here':'Stopped'; dist='Here'; }
     else if(r>0){ cls='brake'; pre=''; cue=sp>.4&&G.v>0?'Too far! Brake':G.dir>0?'Tap Reverse to back up':'Back up to the platform'; dist=Math.round(r-32)+' m past'; if(G.run&&r>35&&G.v>0) G.run.over=true; }
-    else { const d0=-r-32, need=G.v>0?sp*.6+sp*sp/(2*(G.loaded?1.75:2.2)):0; cls=need>d0-12?'brake':(need>d0*.45||d0<150)&&sp>4?'slow':''; cue=cls==='brake'?'Brake now':cls==='slow'?'Ease off':'Station ahead'; dist=Math.max(0,Math.round(d0/5)*5)+' m'; }
+    else { const d0=-r-32, need=G.v>0?sp*(.6+.03*Math.max(0,nCars()-4))+sp*sp/(2*(G.loaded?1.75:2.2)):0; cls=need>d0-12?'brake':(need>d0*.45||d0<150)&&sp>4?'slow':''; cue=cls==='brake'?'Brake now':cls==='slow'?'Ease off':'Station ahead'; dist=Math.max(0,Math.round(d0/5)*5)+' m'; }
     { const al=clamp((482+r)/514*100,0,100).toFixed(1)+'%'; if(al!==hud.apL){ hud.apL=al; $('apTrain').style.left=al; } } }
   else { if(!G.trip||fwd>G.trip+40) G.trip=Math.max(fwd,60); const pc=Math.round(clamp(1-fwd/G.trip,0,1)*100); if(pc!==hud.pc){ hud.pc=pc; $('tripFill').style.width=pc+'%'; } }
   if(G.started&&!G.busy&&!shopOpen&&!G.anim){
@@ -8827,7 +9026,7 @@ const SMOKE=[
   {c:0xff55cc,o:4.2,sz:1.5,life:1.7,rise:1.5,pal:[0xff47b5,0x2de8ff,0xffe63b,0x52ff6e,0xb86bff]},
   {c:0xb2f5ff,o:2.4,sz:1.45,life:2.5,rise:1.25,pal:[0xb2f5ff,0xffc9f0,0xe6fff5,0xd8d2ff]}
 ];
-const STEAMK={c:0xe6e6e2,o:1.5,sz:.85,life:.75,rise:.5}, STEAM0={c:0x8f8f8c,o:3.4,sz:2.5,life:2.3,rise:1.5}, COAL={c:0x030303,o:4,sz:2.6,life:1.8,rise:1.6}, SNOWP={c:0xf2f7ff,o:3.6,sz:1.9,life:1.15,rise:.75}, SPARK={c:0xffc240,o:5.5,sz:.22,life:.22,rise:.15};
+const STEAMK={c:0xe6e6e2,o:1.5,sz:.85,life:.75,rise:.5}, STEAM0={c:0x8f8f8c,o:2.1,sz:1.75,life:1.75,rise:1.35}, COAL={c:0x030303,o:4,sz:2.6,life:1.8,rise:1.6}, SNOWP={c:0xf2f7ff,o:3.6,sz:1.9,life:1.15,rise:.75}, SPARK={c:0xffc240,o:5.5,sz:.22,life:.22,rise:.15};
 const TURBOK={c:0x38bdf8,o:5.2,sz:.95,life:.45,rise:.8,pal:[0x38bdf8,0x7dd3fc,0xfef08a,0xff8c1a]}, FWORK={c:0xffd84a,o:6.5,sz:.72,life:.95,rise:.25};
 const approach=(v,t,d)=>v<t?Math.min(t,v+d):Math.max(t,v-d);
 const tmp=new V3(),tmp2=new V3(); let saveT=0, gaugeT=0, puffT=0, coalT=0, beatT=0, sparkT=0, turboT=0, volcT=0, psiT=0;
@@ -8841,7 +9040,12 @@ function emit(x,y,z,k,vx,vy,vz,dark){ const p=smoke[smokeI++%smoke.length]; stac
   p.v.set(vx-Math.cos(psi)*slip,vy,vz+Math.sin(psi)*slip);
   p.on=true; p.dark=dark; p.k=k; const li=P.sel.loco;
   const hex=fixed?(k.pal?k.pal[smokeI%k.pal.length]:k.c):k.pal?k.pal[smokeI%k.pal.length]:li===4?(smokeI%3?0x3fae2c:0x9be33a):li===5?RAINBOW[smokeI%7]:li===12?(smokeI%2?0xd6f0ff:0x9fd4f2):li===13||li===14?[0xff5a1e,0xffa02a,0xffd84a,0xd9361a][smokeI%4]:k.c;
-  const c=PUFF.col.setHex(hex); p.r=c.r; p.g=c.g; p.b=c.b; }
+  const c=PUFF.col.setHex(hex); p.r=c.r; p.g=c.g; p.b=c.b;
+  if(k===STEAM0){
+    const shade=(1-.77*G.power)*(.86+Math.random()*.14);
+    p.r*=shade; p.g*=shade; p.b*=shade;
+  }
+}
 const FW_Q=[];
 function launchFireworks(count){ const n=count||5, pals=[0xff3b5c,0xffd426,0x2ee6ff,0x64ff59,0xd06bff,0xff8624];
   for(let i=0;i<n;i++){ const d=i*.24+Math.random()*.12; FW_Q.push({t:d,ox:(Math.random()-.5)*22,oy:12+Math.random()*9,oz:(Math.random()-.5)*22,col:pals[i%pals.length]}); playFireworkPop(d); } }
@@ -8863,7 +9067,9 @@ function step(dt){
   const locked=G.busy||!G.started||shopOpen||shopWant||!!G.menu||LIM.locked, wantB=locked||input.brake, wantP=!wantB&&input.power, v0=G.v, isSteam=!!LC.bigSteam, isPump=LC.kind==='pump';
   const held=G.busy&&G.holdV?Math.abs(G.holdV):0;   /* a signal check freezes the train in mid-run and lets it carry on at the same speed afterwards; while frozen it must not creep, and it keeps the lean and sway it had */
   IXL.tick(AI_TRAIN,16,Math.max(240,carBase()+nCars()*CARN+7));   /* 240 m: longer than the longest train there is, so swapping to a longer engine or adding cars can never put a car onto a diamond that has already been given to the freight */
-  G.power=approach(G.power,wantP?1:0,dt*(wantP?.5:1.1)); G.brake=approach(G.brake,wantB?1:0,dt*(wantB?1.6:2.2));   /* air brakes take a moment to set and to let go */
+  G.power=approach(G.power,wantP?1:0,dt*(wantP?.5:1.1)); // Extra cars lengthen brake pipe fill and release time.
+  const pipeLag=1+.055*Math.max(0,nCars()-4);
+  G.brake=approach(G.brake,wantB?1:0,dt*(wantB?1.6:2.2)/pipeLag);   /* air brakes take a moment to set and to let go */
   const steamK=LC.kind==='steam', brakeMax=G.loaded?1.95:2.5, steamF=steamK?.75+.31*(G.psi===undefined?.8:G.psi):1;   /* a loaded train has more weight to stop; a steam engine pulls with whatever pressure the fireman has kept up */
   const nearStop=Math.abs(wrap(G.s-ST[G.target].s))<88;
   const wantTurbo=H.arcade&&!wantB&&!locked&&!isPump&&!nearStop&&G.dir>0&&input.turbo&&(G.turbo>0?G.turboCharge>.01:G.turboCharge>.22);
@@ -8874,7 +9080,9 @@ function step(dt){
   if(!held) G.v+=G.dir*G.power*(G.loaded?1.0:1.25)*(isPump?1.1:(1+P.sel.eng*.22)*(1+(nUnits()-1)*.3))*(G.turbo>.1?2.15:1)*steamF*Math.max(0,1-sp/vmax)*dt;
   if(G.turbo>.1&&LC.stack){ turboT-=dt; if(turboT<=0){ turboT=.028; emit(LC.stack[0],LC.stack[1],LC.stack[2],TURBOK,-G.dir*4+(Math.random()-.5)*1.6,4.5+Math.random()*2,(Math.random()-.5)*1.4,.9); emit(-LC.half,1.6,(Math.random()-.5)*1.4,TURBOK,-G.dir*8,.8+(Math.random()-.5),0,.7); } }
   if(Math.abs(G.v)>.5) G.v-=9.8*Math.sin(loco.userData.pitch||0)*.3*dt;
-  const dec=(.03+.0005*sp*sp+G.brake*brakeMax+(G.estop||0))*dt; if(Math.abs(G.v)<=dec){ G.v=0; G.estop=0; } else G.v-=Math.sign(G.v)*dec;
+  // Bearing resistance and curve drag rise with the length of the consist.
+  const drag=.03+.002*Math.max(0,nCars()-4)+Math.min(.05,(G.curv||0)*sp*.42);
+  const dec=(drag+.0005*sp*sp+G.brake*brakeMax+(G.estop||0))*dt; if(Math.abs(G.v)<=dec){ G.v=0; G.estop=0; } else G.v-=Math.sign(G.v)*dec;
   /* a diamond the freight is using: the train is brought to a stand short of it, however the controls are held */
   if(G.v>IXL.vHi||G.v<IXL.vLo){ G.v=clamp(G.v,IXL.vLo,IXL.vHi); if(IXL.red&&G.time-(IXL.saidT||-99)>20&&!locked){ IXL.saidT=G.time; toast('Red signal: wait for Express 77 to clear the crossing.'); } }
   G.acc+=((G.v-v0)/Math.max(dt,.001)-G.acc)*Math.min(1,dt*3);
@@ -8908,7 +9116,7 @@ function step(dt){
   if(caboose.visible){ const cs=behind(carBase()+n*CARN-1.1+(carSlack[n]||0)*(n+1)*.35); placeVehicle(caboose,cs,3.9); caboose.rotation.x=bank+Math.sin(G.time*2.8+1.2)*.007*sw;
     if(caboose.userData.fred) caboose.userData.fred.material.opacity=Math.sin(G.time*5.8)>0?.95:.08; }
   // braking wheel sparks when slowing hard
-  if(G.brake>.5&&sp>4.5&&!isPump){ sparkT-=dt; if(sparkT<=0){ sparkT=.045; const zs=Math.random()<.5?-1:1, ax=LC.axles||AX_D, wx=ax[Math.floor(Math.random()*ax.length)]; emit(clamp(wx,-8,8),.26,zs*.78,SPARK,(Math.random()-.5)*2-G.dir*sp*.25,.7+Math.random()*1.4,zs*(.6+Math.random()*1.2),.3); } }
+  if(G.brake>.9&&sp>12&&!isPump){ sparkT-=dt; if(sparkT<=0){ sparkT=.24; const zs=Math.random()<.5?-1:1, ax=LC.axles||AX_D, wx=ax[Math.floor(Math.random()*ax.length)]; emit(clamp(wx,-8,8),.26,zs*.78,SPARK,(Math.random()-.5)*2-G.dir*sp*.25,.7+Math.random()*1.4,zs*(.6+Math.random()*1.2),.3); } }
   if(P.sel.flag===1) waveFlags(G.time,sp);
   const cDist=LC.cam||27;
   if(shopOpen){ cam.yaw+=dt*.22; cam.dist+=((isSteam?44:cDist)-cam.dist)*Math.min(1,dt*3); }
@@ -8947,6 +9155,12 @@ function step(dt){
     if(!sandSaid&&!locked){ sandSaid=true; toast('Sanding the rails for grip on the mountain climb!'); }
   } else if((loco.userData.pitch||0)<.01) sandSaid=false;
   for(const p of smoke){ if(!p.on) continue; p.life+=dt; const u=p.life/p.max; if(u>=1){ p.on=false; continue; }
+    if(p.k===STEAM0||p.k===STEAMK||p.k===SMOKE[0]||p.k===COAL){
+      // A crosswind takes over as the plume loses its initial momentum.
+      const wind=SKY.mode===3?3.4:1.6;
+      p.v.x+=(wind+.65*Math.sin(p.y*1.6+G.time)-p.v.x)*dt*.82;
+      p.v.z+=(.8*Math.cos(p.y+G.time*.7)-p.v.z)*dt*.72;
+    }
     p.v.y*=1-dt*.7; p.x+=p.v.x*dt; p.y+=p.v.y*dt; p.z+=p.v.z*dt; p.sz=(.7+u*(4+p.dark*4))*p.k.sz*(p.k===STEAMK?1:big); p.op=Math.min(.97,(.3+.55*p.dark)*p.k.o*(1-u)*Math.min(1,u*12)); }
   if(G.fp){ const f=LC.fp, spd=Math.min(1,sp/27), jt=((G.s%11.9)+11.9)%11.9/11.9;
     // the driver's head: a slow sway, a fine shake that grows with speed, a thump at each rail joint, a lean when speeding up or braking, and a glance into the curve ahead
@@ -9124,8 +9338,8 @@ function step(dt){
     }
   }
 
-  for(const c of FARCULL){ const v=Math.hypot(camera.position.x-c.cx,camera.position.z-c.cz)<c.r; if(v!==c.im.visible){ c.im.visible=v; if(c.im.castShadow) shDirty=true; } }
-  for(const c of LODS){ const far=Math.hypot(camera.position.x-c.cx,camera.position.z-c.cz)>c.r; if(c.hi.visible===far||c.lo.visible!==far){ c.hi.visible=!far; c.lo.visible=far; shDirty=true; } }
+  for(const c of FARCULL){ const v=(camera.position.x-c.cx)**2+(camera.position.z-c.cz)**2<c.r*c.r; if(v!==c.im.visible){ c.im.visible=v; if(c.im.castShadow) shDirty=true; } }
+  for(const c of LODS){ const far=(camera.position.x-c.cx)**2+(camera.position.z-c.cz)**2>c.r*c.r; if(c.hi.visible===far||c.lo.visible!==far){ c.hi.visible=!far; c.lo.visible=far; shDirty=true; } }
   { const hi=clamp((camera.position.y-CLOUD.y0)/16,0,1), m=hi*hi*(3-2*hi), scfg=SKY.cfg[SKY.mode], tun=TUNNEL.mix||0;
     scene.fog.density=lerp(scfg.fogD,.0105,m)+tun*.0045;
     scene.fog.color.setRGB(lerp(horizon.r,.9,m)*(1-tun*.85),lerp(horizon.g,.92,m)*(1-tun*.85),lerp(horizon.b,.94,m)*(1-tun*.85));
@@ -9184,7 +9398,7 @@ document.addEventListener('visibilitychange',stayAwake);
 { const el=document.documentElement, fb=$('fsBtn'), app=navigator.standalone||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches;
   if(el.requestFullscreen&&document.fullscreenEnabled&&matchMedia('(pointer:coarse)').matches&&!app){ fb.hidden=false;
     fb.addEventListener('click',()=>{ $('moreMenu').hidden=true; try{ const p=document.fullscreenElement?document.exitFullscreen():el.requestFullscreen({navigationUI:'hide'}); if(p&&p.catch) p.catch(()=>{}); }catch(_){} });
-    document.addEventListener('fullscreenchange',()=>{ fb.textContent=document.fullscreenElement?'⛶ Exit full screen':'⛶ Full screen'; }); } }
+    document.addEventListener('fullscreenchange',()=>{ fb.textContent=document.fullscreenElement?'Exit full screen':'Full screen'; }); } }
 function resize(){ if(!rsW||++rsN>=60){ rsN=0; measure(); } const w=rsW,h=rsH; if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio())){ renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); shopOffset(); } }
 /* ---------- play-time limit: 10 minutes of play, then a multiplication lock for a grown-up ---------- */
 let LIMIT_S=600;   // length of the current session in seconds; a grown-up picks it after each unlock
@@ -9283,7 +9497,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden){ letGo();
 addEventListener('pagehide',()=>{ try{ saveGame(); }catch(_){} });
 const FRAME_MS=1000/30;   // at 30 a second, frames that arrive sooner are skipped; at 60 only frames that arrive much too soon are (a 120 Hz screen)
 function loop(now){ requestAnimationFrame(loop); if(glLost){ last=now; return; } const gap=now-last;
-  const idle=!G.started||(Math.abs(G.v)<.08&&!input.power&&!G.anim&&!cam.free&&!shopOpen);
+  const idle=(Math.abs(G.v)<.08&&!input.power&&!G.anim&&!cam.free&&!shopOpen);
   const effHz=(PERF.hz===60&&!idle)?60:30;
   if(gap<(effHz===60?12:FRAME_MS-2)) return;
   const dt=Math.max(0,Math.min(.05,gap/1000)); if(!(H.pauseClock&&document.body.classList.contains('quizzing'))) limitTick(Math.min(1,gap/1000));
@@ -9601,8 +9815,10 @@ applyHelp();
 function warmGPU(){ if(glLost) return; const off=[], cull=[]; try{ resize(); scene.traverse(o=>{ if(o.isLight) return; if(!o.visible){ off.push(o); o.visible=true; } if(o.frustumCulled){ cull.push(o); o.frustumCulled=false; } }); shDirty=true; draw(); }catch(_){}
   for(const o of off) o.visible=false; for(const o of cull) o.frustumCulled=true; shDirty=true; try{ draw(); }catch(_){} }
 function boot(data){ $('boot').hidden=true; $('go').disabled=false; const sv=(data&&data.v?data:null)||readSave(); applyLook();
-  if(sv&&applySave(sv)){ syncGradeUI(P.grade); applyHelp(); $('go').textContent='Continue your run'; $('newGame').hidden=false; } else { freshGame=true; syncGradeUI(2); applyHelp(); }
-  warmGPU(); requestAnimationFrame(loop); }
+  if(sv&&applySave(sv)){ syncGradeUI(P.grade); applyHelp();
+    document.querySelector('#start .sA .label').textContent=(G.loaded?'Deliver to ':'Pick up at ')+ST[G.target].name;
+    $('go').textContent='Continue your run'; $('newGame').hidden=false; } else { freshGame=true; syncGradeUI(2); applyHelp(); }
+  setSky(SKY.mode,true); warmGPU(); } // The opaque title needs no simulation or rendering until begin().
 if(hot&&hot.ready) hot.ready(boot); else boot((hot&&hot.data)||{});
 })();
 </script>
