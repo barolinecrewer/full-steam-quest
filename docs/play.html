@@ -4601,7 +4601,7 @@ function initAudio(){ if(AC) return; try{
   });
   const bellBuf=makeBell(498,1), crossingBuf=makeBell(742,1.52);
   // a coupler taking up its slack: a heavy steel knock that rings briefly
-  const clankBuf=mkBuf(.45,d=>{ for(const [f,amp,dk] of [[88,.9,24],[287,.5,20],[713,.42,26],[1184,.3,32],[1630,.22,40],[2390,.16,52],[3120,.1,70]]) ring(d,f,amp,dk,Math.random()*6.28);
+  const clankBuf=mkBuf(.45,d=>{ for(const [f,amp,dk] of [[88,.9,24],[287,.5,20],[713,.21,52],[1184,.13,64],[1630,.09,80],[2390,.08,94],[3120,.06,110]]) ring(d,f,amp,dk,Math.random()*6.28);
       let lp=0, e=1; const k=pole(1800), q=Math.exp(-120/sr); for(let i=0;i<d.length;i++){ const t=i/sr; lp+=(rnd()-lp)*k; d[i]=d[i]*Math.min(1,t/.001)*Math.min(1,(.45-t)/.05)*.6+lp*1.4*e; e*=q; } });
   // one stroke of an air compressor: the piston thumps over, then its exhaust puffs
   const pumpBuf=mkBuf(.42,d=>{ ring(d,64,.9,30,0); ring(d,150,.45,46,1); let lp=0, e=1.2; const k=pole(1500), q=Math.exp(-16/sr), i0=Math.floor(sr*.06); for(let i=0;i<d.length;i++){ lp+=(rnd()-lp)*k; d[i]*=Math.min(1,i/(sr*.003)); if(i>i0){ d[i]+=lp*e*Math.min(1,(i-i0)/(sr*.025)); e*=q; } } });
@@ -4622,10 +4622,12 @@ function initAudio(){ if(AC) return; try{
   const rollF=aF('bandpass',200,.55), rollG=aG(0); aC(wn,rollF,rollG,rail);
   const windF=aF('bandpass',1900,.4), windG=aG(0); aC(wn,windF,windG,world);
   const brG=aG(0); aC(rail,aF('bandpass',186,16),brG,world); aC(rail,aF('bandpass',497,22),brG);
-  // steel singing: flange squeal on curves, and brake shoes at the last of a stop. Both are very narrow bands of noise, so they waver the way the real thing does
-  const sqG=aG(0), bsG=aG(0), bs1=aF('bandpass',1100,40), bs2=aF('bandpass',1950,55);
-  aC(wn,aF('bandpass',2140,70),sqG,echo); aC(wn,aF('bandpass',3420,90),aG(.7),sqG); aC(wn,bs1,bsG,echo); aC(wn,bs2,aG(.5),bsG);
-  A={master,world,cab,echo,rail,rvS,tunS,cabLP,nb,brown,clackBuf,rods,chuffs,bellBuf,crossingBuf,clankBuf,pumpBuf,dzA,dzB,hornW,whisW,rumLP,rumG,rollF,rollG,windF,windG,brG,sqG,bsG,bs1,bs2,horns:[],HORN,v:{lc:null,all:[]},ai:null,sl:[],slT:[],
+  // Broad steel friction. Speed changes the pressure and texture, without
+  // sweeping a pair of resonant notes through the last few seconds of a stop.
+  const sqG=aG(0), bsG=aG(0);
+  aC(wn,aF('bandpass',1720,3.2),sqG,world);
+  aC(wn,aF('bandpass',710,1.15),bsG,rail);
+  A={master,world,cab,echo,rail,rvS,tunS,cabLP,nb,brown,clackBuf,rods,chuffs,bellBuf,crossingBuf,clankBuf,pumpBuf,dzA,dzB,hornW,whisW,rumLP,rumG,rollF,rollG,windF,windG,brG,sqG,bsG,horns:[],HORN,v:{lc:null,all:[]},ai:null,sl:[],slT:[],
      parked:false,rpm:.2,tb:0,heat:0,fan:0,joint:0,bell:0,bellN:0,lastBrake:0,chuff:0,chuff2:0,lastChuff:0,lastChuff2:0,beat:0,beat2:0,cmp:3,cmpOn:0,cmpN:0,spit:9,aiT:0,echoT:0,pop:false};
  }catch(e){ AC=null; A=null; } audioPark(); }
 /* The engine's own voice. It is built when an engine is chosen and the last one is taken down, so only one kind of engine is ever running. */
@@ -4634,10 +4636,9 @@ function voiceStart(lc){ const k=lc.kind, v={lc,kind:k,all:[]}; AV=v.all;
   if(k==='diesel'){ // the two engine loops, started together so they stay in step, then the stack and engine room colour the sound (so those tones stay put as the revs climb)
     v.a=aN(A.dzA,0); v.b=aN(A.dzB,0); v.ga=aG(0); v.gb=aG(0); v.pk=aF('peaking',105,1.1,6); v.lp=aF('lowpass',900,.7); v.eg=aG(0); aC(v.a,v.ga,v.pk); aC(v.b,v.gb,v.pk); aC(v.pk,v.lp,v.eg,A.world); aC(v.eg,aF('lowpass',230,.8),aG(.6),A.cab);
     // Turbo air rush follows the engine. Gear mesh follows the axle even when coasting.
-    v.tw=aO('sine',1500); v.tg=aG(0); aC(v.tw,v.tg,A.world);
-    v.intake=aF('bandpass',950,2); v.air=aG(0); aC(aN(A.nb),v.intake,v.air,A.world);
-    v.gear=aO('sine',70); v.mesh=aG(0); aC(v.gear,v.mesh,A.world); aC(v.mesh,aG(.55),A.cab);
-    aC(aN(A.nb),aF('lowpass',12),aG(240),v.tw.detune);
+    const airNoise=aN(A.nb);
+    v.intake=aF('bandpass',950,1.25); v.air=aG(0); aC(airNoise,v.intake,v.air,A.world);
+    v.gear=aF('bandpass',135,1.6); v.mesh=aG(0); aC(airNoise,v.gear,v.mesh,A.world); aC(v.mesh,aG(.55),A.cab);
     v.ff=aF('bandpass',380,1.4); v.fg=aG(0); aC(aN(A.nb),v.ff,v.fg,A.world); }   // radiator fan, and the howl of the dynamic brake fans
   else if(k==='steam'){ const sz=lc.bigSteam?1:lc.psi>=250?.9:lc.psi?.28:lc.axles.length<3?.2:lc.chuff<.8?.42:.5; v.sz=sz; v.two=!!lc.bigSteam||lc.axles.length>=14; v.vol=.55+.45*sz;   // how big the engine's voice is, and whether it is two engines under one boiler
     v.xl=aF('lowpass',900,.6); aC(v.xl,A.echo);
@@ -4647,9 +4648,12 @@ function voiceStart(lc){ const k=lc.kind, v={lc,kind:k,all:[]}; AV=v.all;
     v.leak=aG(0); aC(aN(A.nb),aF('bandpass',2350,.95),v.leak,A.world);   // every exhaust beat goes through this: dull when drifting, sharp when working hard
     v.rf=aF('bandpass',330,.6); v.rg=aG(0); aC(aN(A.nb),v.rf,v.rg,v.xl);   // the steady roar the beats blur into at speed
     v.fg=aG(0); aC(aN(A.brown),aF('bandpass',420,.45),v.fg,A.world); aC(v.fg,aG(2.2),A.cab);   // the fire and the blower
-    if(sz>.8){ v.dg=aG(.0012); aC(aO('sine',1870),v.dg,A.world); } }   // the steam turbine that makes the electric light: a thin steady whine
-  else if(k==='electric'){ v.i1=aO('triangle',420); v.i2=aO('sine',844); v.ig=aG(0); aC(v.i1,aG(.6),v.ig,A.world); aC(v.i2,aG(.28),v.ig); aC(v.ig,aG(.8),A.cab);   // traction inverter
-    v.i3=aO('sine',60); v.mg=aG(0); aC(v.i3,v.mg,A.world); }   // motors and gears, a whine that follows the speed
+  }
+  else if(k==='electric'){
+    // Loaded traction motors have a soft, broad hum over the rolling noise.
+    v.motor=aF('bandpass',150,2.2); v.ig=aG(0);
+    aC(aN(A.nb),v.motor,v.ig,A.world); aC(v.ig,aG(.65),A.cab);
+  }
   }catch(e){} AV=null; return v; }
 /* The other train: its own rumble and engine, and a horn whose pitch is bent by how fast the two trains are closing (the Doppler drop as it goes by). Built when it comes near, taken down when it has gone. */
 function aiStart(){ const v={all:[],j:0,arm:false}; AV=v.all;
@@ -4720,11 +4724,11 @@ function updateAudio(dt){ if(!A) return; const t=AT=AC.currentTime, sp=Math.abs(
   if(dz&&V.eg){ // eight notches of revs, which lag the throttle; the turbo spools up behind the revs; the radiator fan cuts in when the engine has worked hard for a while
     const tgt=.2+.8*Math.max(Math.round(pw*8)/8,coal); A.rpm+=(tgt-A.rpm)*Math.min(1,dt*(tgt>A.rpm?.8:1.1)); const r=A.rpm, ld=Math.max(pw,coal*.6), rate=1+(r-.2)*2.32, db=G.brake>.3&&sp>3?G.brake*Math.min(1,sp/9):0;
     aSet(V.a.playbackRate,rate,.06); aSet(V.b.playbackRate,rate,.06); aSet(V.ga.gain,Math.cos(ld*PI/2),.12); aSet(V.gb.gain,Math.sin(ld*PI/2),.12); aSet(V.lp.frequency,650+500*r+1500*ld,.1); aSet(V.eg.gain,(.17+.12*r+.09*ld)*(1+.2*(nUnits()-1)),.1);
-    A.tb+=((r-.2)/.8*(.3+.7*ld)-A.tb)*Math.min(1,dt*.5); aSet(V.tw.frequency,1500+3300*A.tb,.1); aSet(V.tg.gain,.007*A.tb*A.tb,.1);
-    aSet(V.intake.frequency,780+1560*A.tb,.14);
+    A.tb+=((r-.2)/.8*(.3+.7*ld)-A.tb)*Math.min(1,dt*.5);
+    aSet(V.intake.frequency,690+850*A.tb,.14);
     aSet(V.air.gain,.008+.065*A.tb+.075*Math.max(0,A.tb-ld),.12);
-    aSet(V.gear.frequency,Math.max(30,sp*62/PI),.045);
-    aSet(V.mesh.gain,Math.min(1,sp/5)*(.004+.012*ld+.009*db),.09);
+    aSet(V.gear.frequency,135+215*u,.14);
+    aSet(V.mesh.gain,Math.min(1,sp/5)*(.019+.045*ld+.028*db),.09);
     A.heat+=(ld*r-A.heat)*Math.min(1,dt*.07); if(A.heat>.5) A.fan=1; else if(A.heat<.25) A.fan=0; aSet(V.ff.frequency,db>.05?620:380,.3); aSet(V.fg.gain,.03*A.fan+.1*db,.4);
     if(still){ A.spit-=dt; if(A.spit<=0){ A.spit=14+Math.random()*16; burst('highpass',4200,.16,.03); burst('bandpass',900,.05,.025); }   // the spitter valve clearing water from the air tanks
       A.cmp-=dt; if(A.cmp<=0){ A.cmp=.14; if(A.cmpOn>0){ A.cmpOn-=.14; sample(A.pumpBuf,0,.07,1.9+Math.random()*.06); } else if(Math.random()<.004){ A.cmpOn=4; } } } }   // the air compressor rattles away for a few seconds now and then
@@ -4734,15 +4738,18 @@ function updateAudio(dt){ if(!A) return; const t=AT=AC.currentTime, sp=Math.abs(
     aSet(V.fg.gain,(.025+.05*ld+coal*.3)*(.5+.5*sz),.12);
     if(still&&sz>.35){ A.cmp-=dt; if(A.cmp<=0){ if(A.cmpOn>0){ A.cmpN^=1; A.cmp=A.cmpN?.42:.6; A.cmpOn-=A.cmp; sample(A.pumpBuf,0,.16,A.cmpN?.9:.78); } else { A.cmp=5+Math.random()*9; A.cmpOn=4+Math.random()*3; } } }   // the air pump thumping away while the engine stands
     { const pop=G.popT>0; if(pop&&!A.pop){ sample(A.pumpBuf,0,.3,1.5); burst('bandpass',1700,1.6,.07); burst('highpass',4200,1.5,.04); } A.pop=pop; } }   // the safety valve lifting: a pop, then a roar of steam
-  if(isE&&V.ig){ // the inverter's pitch climbs with speed, then drops a step and climbs again, like changing gear. It sings under power and under braking, and falls quiet when coasting
-    const act=Math.max(pw,G.brake>.2&&sp>1?G.brake*.7:0), f=sp<2.2?420+sp*20:sp<5.5?sp*92:sp<10?sp*52:sp<17?sp*31:sp*20.5;
-    aSet(V.i1.frequency,f,.03); aSet(V.i2.frequency,f*2.01,.03); aSet(V.ig.gain,.003+act*(.045+.035*Math.min(1,sp/6)),.1); aSet(V.i3.frequency,60+sp*34,.08); aSet(V.mg.gain,.03*Math.min(1,sp/18),.12); }
+  if(isE&&V.ig){
+    const act=Math.max(pw,G.brake*.7*sstep(0,3,sp));
+    aSet(V.motor.frequency,150+310*u,.13);
+    aSet(V.ig.gain,.14*act+.055*u,.1);
+  }
   // rolling sound grows and brightens with speed; hollow on the bridge, boxed in by the tunnel
   aSet(A.rumLP.frequency,85+u*170+(onBr?110:0)+tun*60,.18); aSet(A.rumG.gain,Math.pow(u,.8)*(inCab?.22:.17)*(1+(onBr?.3:0)+tun*.4),.15);
   aSet(A.rollF.frequency,190+u*560,.2); aSet(A.rollG.gain,Math.pow(u,1.4)*(.3+tun*.12)+(G.brake>.3&&!isP?Math.min(.06,sp*.012)*G.brake:0),.15); aSet(A.brG.gain,onBr?1.6:0,.2);
   aSet(A.windF.frequency,isE?800+u*700:1900,.3); aSet(A.windG.gain,u*u*(inCab?.03:.08)*(isE?1.5:1)*(1-tun*.6),.2);
-  aSet(A.sqG.gain,clamp((G.curv-.0005)*1500,0,1)*Math.min(1,sp/9)*.2*Math.pow(.5+.5*Math.sin(G.time*.37),3),.25);
-  { const bs=G.brake>.5&&sp>.3&&sp<8&&!isP?1-sp/8:0; aSet(A.bsG.gain,bs*.4,.08); if(bs){ aSet(A.bs1.frequency,900+sp*60,.15); aSet(A.bs2.frequency,1600+sp*105,.15); } }   // brake shoes sing as the train comes to a stand, and the note falls with the speed
+  aSet(A.sqG.gain,clamp((G.curv-.0005)*1500,0,1)*Math.min(1,sp/9)*.028,.25);
+  const drag=isP?0:G.brake*sstep(0,1.6,sp);
+  aSet(A.bsG.gain,drag*(.052+.021*(1-sstep(2,9,sp))),.09);
   previewT=Math.max(0,previewT-dt); const blow=input.horn||previewT>0;
   if(blow&&!A.wasBlow&&!A.parked&&hi>=21) playFunHorn(hi);
   A.wasBlow=blow;
@@ -4805,7 +4812,7 @@ function updateAudio(dt){ if(!A) return; const t=AT=AC.currentTime, sp=Math.abs(
   }
   // coupler slack: as the train starts or stops, each car in turn takes up its slack (or runs in) with a clank, a ripple that travels back down the train
   if(!isP){ const n=Math.min(nCars(),carSlack.length-1), SL=A.sl; for(let i=0;i<=n;i++){ const s=carSlack[i], p=SL[i]||0, st=s>.06?1:s<-.06?-1:Math.abs(s)<.03?0:p;
-      if(st&&st!==p&&t-(A.slT[i]||0)>.5){ A.slT[i]=t; sample(A.clankBuf,0,(.3-i*.035)*clamp(Math.abs(G.acc)/1.5,.35,1),(st>0?.84:.72)+i*.03+Math.random()*.06,A.echo); } SL[i]=st; } }
+      if(st&&st!==p&&t-(A.slT[i]||0)>.5){ A.slT[i]=t; sample(A.clankBuf,0,(.3-i*.035)*clamp(Math.abs(G.acc)/1.5,.35,1),(st>0?.87:.79)+Math.random()*.07,A.echo); } SL[i]=st; } }
   // the other train: rumble and engine swell and fade with distance, wheels click by when it is alongside, two toots from far off (aiToot), and a long blast as it passes, bent by the Doppler effect
   { const ai=AI_TRAIN, rel=wrap(ai.s-G.s), len=18.4+ai.cars.length*16.6, near=rel>0?rel:rel+len<0?-(rel+len):0;
     if(near<470&&!A.ai&&!A.parked) A.ai=aiStart(); else if(near>520&&A.ai){ voiceEnd(A.ai); A.ai=null; }
