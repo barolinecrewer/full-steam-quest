@@ -85,7 +85,7 @@ function PAGE(){
     for(const e of LC.extra||[]){ if(e.g.visible){ out.push(e.g); if(e.t) out.push(e.t); } } for(const c of g.cars) if(c.visible) out.push(c); if(g.caboose.visible) out.push(g.caboose); return out; }
   const aiList=()=>[AI.loco,...AI.cars,AI.cab], fwd=new T.Vector3();
   const pose=o=>({x:o.position.x,y:o.position.y,z:o.position.z,yaw:o.rotation.y,pitch:o.rotation.z,roll:o.rotation.x});
-  function sample(){ const pl=consist(), al=aiList(), o={t:G.time,s:G.s,v:G.v,veff:G.busy&&G.holdV?G.holdV:G.v,key:pl.map(x=>x.id).join(','),P:pl.map(pose),A:al.map(pose),PR:pl.map(rect),AR:al.map(rect),aiS:AI.s,aiV:AI.v,on:(BR.on?1:0)+(MT.on?2:0),mode:(G.fp?1:0)+($('shop').hidden?0:2)};
+  function sample(){ const pl=consist(), al=aiList(), o={t:G.time,s:G.s,v:G.v,veff:G.busy&&G.holdV?G.holdV:G.v,key:pl.map(x=>x.id).join(','),P:pl.map(pose),A:al.map(pose),PR:pl.map(rect),AR:al.map(rect),aiS:AI.s,aiV:AI.v,on:(BR.on?1:0)+(MT.on?2:0),mode:!$('shop').hidden?'shop':G.fp?'cab'+P.sel.loco:'outside'};
     if(camera){ camera.getWorldDirection(fwd); o.cam={x:camera.position.x,y:camera.position.y,z:camera.position.z,fx:fwd.x,fy:fwd.y,fz:fwd.z}; } return o; }
   /* answer whatever the game puts on screen, the way a player would, so the run carries on */
   function ui(){ if(!$('quiz').hidden){ const wn=$('winNext'), qn=$('qNext'); if(!$('qWin').hidden&&!wn.hidden){ wn.click(); return; } if(!qn.hidden){ qn.click(); return; } const c=[...document.querySelectorAll('#qChoices .choice')].find(b=>!b.disabled); if(c) c.click(); return; }
@@ -127,7 +127,7 @@ function PAGE(){
               if(dd>LIM.coupStep+LIM.coupRate*dt+LIM.coupPerM*ad) bad('coupling jerk','gap between vehicles '+(i-1)+' and '+i+' changed '+dd.toFixed(3)+' m in one frame, '+where);
               if(coup.hi[i]-coup.lo[i]>LIM.coupSpan&&!coup.said){ coup.said=true; bad('coupling stretch','vehicles '+(i-1)+' and '+i+' ranged from '+coup.lo[i].toFixed(2)+' to '+coup.hi[i].toFixed(2)+' m apart, '+where); } } } }
         /* camera: its motion beyond the train's own, as a rate. A jump shows as one frame far above both its neighbours; an eased move (view change, tunnel, engine switch) does not. */
-        if(cur.mode!==prev.mode){ cut=2; cr.length=0; }   /* into or out of the cab, or the shop's showroom view: a cut by design */
+        if(cur.mode!==prev.mode){ cut=2; cr.length=0; }   /* entering, leaving or replacing the cab, or the shop's showroom view: a cut by design */
         if(cut>0) cut--; else if(cur.cam&&prev.cam){ const dc=Math.hypot(cur.cam.x-prev.cam.x,cur.cam.y-prev.cam.y,cur.cam.z-prev.cam.z), dl=Math.acos(Math.max(-1,Math.min(1,cur.cam.fx*prev.cam.fx+cur.cam.fy*prev.cam.fy+cur.cam.fz*prev.cam.fz)));
           cr.push({r:Math.max(0,dc-ad)/dt,l:dl/dt,dc,dl,ad,where}); if(cr.length>3) cr.shift(); st.maxCam=Math.max(st.maxCam,cr[cr.length-1].r); st.maxLook=Math.max(st.maxLook,cr[cr.length-1].l);
           if(cr.length===3){ const [p0,p1,p2]=cr, sr=p1.r-1.6*Math.max(p0.r,p2.r), sl=p1.l-1.6*Math.max(p0.l,p2.l); st.camSpike=Math.max(st.camSpike,sr); st.lookSpike=Math.max(st.lookSpike,sl);
@@ -229,7 +229,7 @@ try{
   for(const [nm,br] of [['main loop',''],['both branches','BR,MT']])
     add({name:`engine or view change every 1.3 s, ${nm}`,group:'engine and view changes all round the lap',loco:0,sel:MAXSEL,s:560,v:25,ai:1900,frames:60*(br?170:120),speed:'top',branch:br,
       events:[{when:'G.time-(st.t||(st.t=G.time))>1.3',do:"st.t=G.time; st.n=(st.n||0)+1; if(st.n%3||G.fp) $('bView').click(); else { const o=[1,0,17,3,"+WIDE+",5,14][(st.n/3|0)%7]; if(!P.own.loco.includes(o)) P.own.loco.push(o); P.sel.loco=o; g.applyLook(); }",cam:true,every:true}],until:'st.dist>'+(L+100),expect:[['st.dist>'+L,'cover the whole loop']]});
-  for(const [loco,nm] of [[LONG,'longest steam'],[0,'diesel']]) for(const [n,vw] of [[0,'chase'],[3,'high']])
+  for(const [loco,nm] of [[LONG,'longest steam'],[0,'diesel']]) for(const [n,vw] of [[0,'chase'],[1,'side'],[2,'front'],[3,'high'],[4,'wheels'],[5,'train']])
     add({name:`through the tunnel, ${vw} view, ${nm}`,group:'camera through the tunnel',loco,sel:MAXSEL,s:560,v:25,ai:1900,frames:60*30,speed:'top',events:[{when:'!st.v',do:`st.v=1; for(let i=0;i<${n};i++) $('bView').click()`,cam:true}],until:'G.s>1000',expect:[['G.s>1000','run through the tunnel']]});
   add({name:'cab view round the loop and both branches',loco:LONG,sel:MAXSEL,view:'cab',s:m(BRa-320),ai:BRb+300,frames:lap*1.6,speed:'top',branch:'BR,MT',until:'st.dist>'+(L+100),expect:[['st.dist>'+L,'cover the whole loop']]});
   add({name:'signal checks answered while moving (pause and resume)',loco:0,sel:MAXSEL,s:20,ai:1500,frames:60*200,speed:'top',until:'st.dist>'+(L+100),events:[{when:"!$('quiz').hidden",do:'st.q=(st.q||0)+1',every:true}],expect:[['st.q>0','meet at least one signal check']]});

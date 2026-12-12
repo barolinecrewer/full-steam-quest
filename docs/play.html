@@ -660,6 +660,7 @@ html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;te
 #viewTag{position:fixed;z-index:8;left:50%;top:calc(var(--stripH,60px) + 18px + var(--st));transform:translateX(-50%);padding:5px 12px;border-radius:99px;background:var(--glass);
   font:700 12px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .4s ease;pointer-events:none}
 #viewTag.show{opacity:1}
+body:has(#switch:not([hidden])) #viewTag{visibility:hidden}
 #viewTag i{display:inline-block;width:5px;height:5px;margin:0 2px 1px;border-radius:50%;background:rgba(236,232,223,.3);vertical-align:middle} #viewTag i.on{background:var(--amber)}
 #viewTag b{margin-right:8px;font-weight:700}
 #switch{position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(10px + var(--st));width:min(330px,calc(100% - 32px));box-sizing:border-box;padding:8px 12px 10px;text-align:center;border-top:3px solid var(--amber)}
@@ -674,7 +675,7 @@ html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;te
 @media (max-width:620px) and (min-height:521px){
   #toast{bottom:auto;top:calc(var(--stripH,60px) + 16px + var(--st));max-width:calc(100% - var(--sl) - var(--sr))}
   #switch:not([hidden])~#toast{top:calc(var(--stripH,60px) + 130px + var(--st))}
-  #viewTag{top:auto;bottom:calc(var(--padBottom) + var(--sb) + 8px)}
+  body:has(#toast.show) #viewTag{visibility:hidden}
 }
 /* short screens (a phone held sideways): the extra buttons line up beside the horn */
 @media (max-height:520px){
@@ -4116,14 +4117,15 @@ scene.autoUpdate=false;   // puffBatch brings every object's place up to date on
 function puffBatch(){ scene.updateMatrixWorld(); camera.updateMatrixWorld();
   if(PUFF.stale){ PUFF.stale=false; const L=PUFF.others; L.length=0; scene.traverse(o=>{ if((o.isMesh||o.isSprite)&&o.renderOrder===0&&o.material&&o.material.transparent&&!o.userData.puff) L.push(o); }); }   // the other see-through things, listed afresh whenever the train's look changes
   const e=camera.matrixWorldInverse.elements, e2=e[2], e6=e[6], e10=e[10], e14=e[14], C=CLOUD.list, nc=C.length, key=PUFF.key, ord=PUFF.order, segs=PUFF.segs; let n=0;
-  if(CLOUD.on) for(let i=0;i<nc;i++){ const c=C[i]; key[i]=e2*c.x+e6*c.y+e10*c.z+e14; ord[n++]=i; }
+  const cloudAlpha=1-sstep(10,32,camera.position.y-loco.position.y);
+  if(CLOUD.on&&cloudAlpha>0) for(let i=0;i<nc;i++){ const c=C[i]; key[i]=e2*c.x+e6*c.y+e10*c.z+e14; ord[n++]=i; }
   for(let i=0;i<smoke.length;i++){ const p=smoke[i]; if(!p.on) continue; key[nc+i]=e2*p.x+e6*p.y+e10*p.z+e14; ord[n++]=nc+i; }
   ord.length=n; ord.sort((a,b)=>key[a]-key[b]||a-b);   // far to near, ties in the order they were made
   const gz=PUFF.otherZ; let ng=0; for(const g of PUFF.others){ let o=g; while(o&&o.visible) o=o.parent; if(o) continue; const m=g.matrixWorld.elements; gz[ng++]=e2*m[12]+e6*m[13]+e10*m[14]+e14; } gz.length=ng; gz.sort((a,b)=>a-b);
   const ctr=PUFF.ctr, col=PUFF.colr, siz=PUFF.siz; let s=0, start=0, gi=0; for(const m of segs) m.visible=false;
   const run=(a,b)=>{ const m=segs[s], id=ord[a]; m.geometry.setDrawRange(a*6,(b-a)*6); m.visible=true; if(id<nc) m.matrixWorld.setPosition(C[id].x,C[id].y,C[id].z); else { const p=smoke[id-nc]; m.matrixWorld.setPosition(p.x,p.y,p.z); } };   // each run is placed at its farthest puff, so it sorts against the other see-through things just where its puffs would have
   for(let j=0;j<n;j++){ const id=ord[j], z=key[id]; let cut=false; while(gi<ng&&gz[gi]<z){ gi++; cut=true; } if(cut&&j>start&&s<segs.length-1){ run(start,j); s++; start=j; }
-    let x,y,zz,w,h,r,g,b,o,kd; if(id<nc){ const c=C[id]; x=c.x; y=c.y; zz=c.z; w=c.w; h=c.h; r=c.r; g=c.g; b=c.b; o=c.o; kd=1; } else { const p=smoke[id-nc]; x=p.x; y=p.y; zz=p.z; w=h=p.sz; r=p.r; g=p.g; b=p.b; o=p.op; kd=p.plume?-22+p.phase+p.spin*p.life:0; }
+    let x,y,zz,w,h,r,g,b,o,kd; if(id<nc){ const c=C[id]; x=c.x; y=c.y; zz=c.z; w=c.w; h=c.h; r=c.r; g=c.g; b=c.b; o=c.o*cloudAlpha; kd=1; } else { const p=smoke[id-nc]; x=p.x; y=p.y; zz=p.z; w=h=p.sz; r=p.r; g=p.g; b=p.b; o=p.op; kd=p.plume?-22+p.phase+p.spin*p.life:0; }
     for(let k=0;k<4;k++){ const v=j*4+k, a=v*3, c4=v*4; ctr[a]=x; ctr[a+1]=y; ctr[a+2]=zz; col[c4]=r; col[c4+1]=g; col[c4+2]=b; col[c4+3]=o; siz[a]=w; siz[a+1]=h; siz[a+2]=kd; } }
   if(n>start) run(start,n);
   if(n){ PUFF.aCtr.updateRange.count=n*12; PUFF.aCol.updateRange.count=n*16; PUFF.aSiz.updateRange.count=n*12; PUFF.aCtr.needsUpdate=PUFF.aCol.needsUpdate=PUFF.aSiz.needsUpdate=true; } }
@@ -4139,11 +4141,65 @@ let smokeI=0,smokeT=0; const stackPos=new V3();
 const CAR0=18.75, CARN=16.75, START_S=ST[0].s-220;
 const G={roll:0,psi0:0,curv:0,s:START_S,v:0,acc:0,power:0,brake:0,dir:1,loaded:false,deliveries:0,phase:'pickup',target:0,busy:false,started:false,anim:null,time:0,cont:[0,1,2,3,4],cargo:[0,0,0,0,0],fp:false};
 const input={power:false,brake:false,horn:false,coal:false,turbo:false};
-const cam={yaw:.5,pitch:.13,dist:27,psi:0,init:false,fy:0,fpit:-.03};
-/* The camera has a few fixed views. Tap or swipe the picture, press V, click the picture with a mouse, or use View in the menu to step to the next one. */
-const VIEWS=[{n:'Chase',yaw:.5,pitch:.13,k:1},{n:'Side',yaw:1.45,pitch:.07,k:.95},{n:'Front',yaw:2.55,pitch:.1,k:.85},{n:'High',yaw:.35,pitch:.8,k:2.1},{n:'Cab',fp:true}];
+const cam={yaw:.68,pitch:.24,dist:30,psi:0,init:false,fy:0,fpit:-.03,departure:1,tailX:0,tailZ:0,tailY:0};
+const VIEWS=[{n:'Chase'},{n:'Side'},{n:'Front'},{n:'High'},{n:'Wheels'},{n:'Train'},{n:'Cab',fp:true}];
 let viewI=0;
-function nextView(d){ if(!G.started||G.busy||shopOpen||G.menu||LIM.locked) return; viewI=(viewI+(d<0?VIEWS.length-1:1))%VIEWS.length; setView(!!VIEWS[viewI].fp); viewTag(); }
+function nextView(d){
+  if(!G.started||G.busy||shopOpen||G.menu||LIM.locked) return;
+  cam.departure=1;
+  viewI=(viewI+(d<0?VIEWS.length-1:1))%VIEWS.length;
+  setView(!!VIEWS[viewI].fp); viewTag();
+}
+// Aim the boom at the engine itself. Portrait screens need a steeper angle
+// along the track, while the side view needs room across the whole boiler.
+function frameTrain(dt,sp){
+  const aspect=camera.aspect, narrow=1-sstep(.5,1.48,aspect);
+  const scale=(LC.cam||27)/27, length=LC.bigSteam?27:LC.tender?22:Math.max(7,LC.half*2+6);
+  const back=LC.bigSteam?30:Math.max(16,22*scale);
+  let yaw=lerp(.68,.31,narrow), pitch=lerp(.236,.32,narrow), dist=back*(1+.2*narrow);
+  let tx=lerp(1.5,-2.6,narrow)*Math.min(1,scale), ty=LC.tgt[1]+.28;
+  let dx=0,dy=0,dz=0;
+  const view=VIEWS[viewI].n;
+  if(shopOpen){
+    cam.yaw+=dt*.22; yaw=cam.yaw; pitch=.16; dist=LC.bigSteam?44:LC.cam||27; tx=LC.tgt[0]; ty=LC.tgt[1];
+  } else if(cam.free){
+    // The recording tools control the boom and animate the engine's target.
+    yaw=cam.yaw; pitch=cam.pitch; dist=cam.dist; tx=LC.tgt[0]; ty=LC.tgt[1];
+  } else if(view==='Chase'||view==='Front'){
+    // One opening move as the player pulls away. It never repeats at stops.
+    if(calm||G.dir<0) cam.departure=1;
+    if(cam.departure<1&&(sp>.18||cam.departure>0)) cam.departure=Math.min(1,cam.departure+dt*.22);
+    const front=view==='Front'||G.dir<0?1:1-sstep(0,1,cam.departure);
+    yaw=lerp(yaw,lerp(2.51,2.87,narrow),front);
+    pitch=lerp(pitch,lerp(.115,.17,narrow),front);
+    tx=lerp(tx,Math.min(4,length*.14)+narrow*Math.min(1.6,length*.08),front);
+    ty=lerp(ty,LC.tgt[1]-.1,front);
+    // Keep the phone orbit close to the rails as it passes the broadside.
+    dist=lerp(dist,back*(.91+.25*narrow),front);
+    dist-=4*front*(1-front)*narrow*length*.27;
+    dist*=1+.08*sstep(6,28,sp);
+  } else if(view==='Side'){
+    yaw=lerp(1.49,1.16,narrow); pitch=.064; tx=0; ty=LC.tgt[1]-.55;
+    dist=Math.max(13,length*1.42/clamp(aspect,1.46,1.65));
+  } else if(view==='High'){
+    yaw=.35; pitch=.76; dist=(LC.cam||27)*1.7; tx=LC.tgt[0];
+  } else if(view==='Wheels'){
+    yaw=1.96; pitch=.045; dist=clamp(length*.38,5.4,10.5)*(1+.48*narrow);
+    tx=LC.bigSteam?3.6:LC.half*.78; ty=LC.kind==='pump'?.85:1.37;
+  } else if(view==='Train'){
+    // Use the actual rear car, including on curves and with extra engines.
+    const tail=(caboose.visible?caboose:cars[nCars()-1]).position;
+    dx=(tail.x-loco.position.x)*.5; dy=(tail.y-loco.position.y)*.5; dz=(tail.z-loco.position.z)*.5;
+    yaw=lerp(1.03,.23,narrow); pitch=.49+narrow*.25;
+    dist=(carBase()+nCars()*CARN+length*.5)*(.91+.36*narrow); tx=0;
+  }
+  const k=cam.init?1-Math.exp(-dt*4.8):1;
+  cam.yaw+=Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw))*k;
+  cam.pitch+=(pitch-cam.pitch)*k; cam.dist+=(dist-cam.dist)*k;
+  cam.tx=lerp(cam.tx??tx,tx,k); cam.ty=lerp(cam.ty??ty,ty,k);
+  cam.tailX=lerp(cam.tailX,dx,k); cam.tailY=lerp(cam.tailY,dy,k); cam.tailZ=lerp(cam.tailZ,dz,k);
+}
+
 
 /* ---------- XP rewards ---------- */
 const SHOP=[
@@ -4464,9 +4520,9 @@ function renderShop(){ $('shopXP').textContent=P.xp; const tabs=$('shopTabs'); t
   else c.items.forEach(addRow);
   if(!shown){ const p=document.createElement('p'); p.className='shopNote'; p.textContent=shopFilter==='mine'?'Nothing here is yours yet.':shopFilter==='buy'?'Nothing here to buy right now. Answer questions and make deliveries to earn XP.':'Nothing here.'; root.append(p); } }
 function openShop(){ if(!G.started||G.busy||G.menu||LIM.locked||shopOpen) return; menuShow(false); if(Math.abs(G.v)>.05){ G.v=0; G.acc=0; G.power=0; } shopWant=false;   /* the train stops on the spot for the shop */
-  camKeep={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,fp:G.fp}; if(G.fp) setView(false); cam.pitch=.16; cam.yaw=.9; shopOpen=true; document.body.classList.add('shopping'); $('shop').hidden=false; shopOffset(); applyLook(); renderShop(); $('shopList').scrollTop=0; $('shopClose').focus(); }
+  camKeep={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,fp:G.fp,tx:cam.tx,ty:cam.ty,tailX:cam.tailX,tailY:cam.tailY,tailZ:cam.tailZ}; if(G.fp) setView(false); cam.pitch=.16; cam.yaw=.9; shopOpen=true; document.body.classList.add('shopping'); $('shop').hidden=false; shopOffset(); applyLook(); renderShop(); $('shopList').scrollTop=0; $('shopClose').focus(); }
 function closeShop(){ if(!shopOpen) return; clearPreview(); shopOpen=false; document.body.classList.remove('shopping'); $('shop').hidden=true; shopOffset(); applyLook();
-  if(camKeep){ cam.yaw=camKeep.yaw; cam.pitch=camKeep.pitch; cam.dist=camKeep.dist; if(camKeep.fp) setView(true); camKeep=null; } saveGame(); }
+  if(camKeep){ Object.assign(cam,camKeep); if(camKeep.fp) setView(true); camKeep=null; } saveGame(); }
 $('shopBtn').addEventListener('click',openShop); $('shopClose').addEventListener('click',closeShop);
 $('saveBtn').addEventListener('click',()=>saveGame(true));
 
@@ -9282,6 +9338,7 @@ function setGrade(g,announce){ g=clamp(g|0,0,8); const changed=P.grade!==g; P.gr
   if(announce&&changed) toast('Questions set to '+gradeInfo(g).name+'.'); }
 $('lvlBtns').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.dataset.g===undefined) return; setGrade(+b.dataset.g,false); });
 function begin(){ if(G.started) return; setGrade(startGrade,false); trackEvent('game_start',{fresh:!!freshGame,grade:P.grade,two_player:!!H.twoP,touch:matchMedia('(pointer:coarse)').matches}); tkLoco=P.sel.loco; if(freshGame){ freshGame=false; const base=P.grade===3?3:2; for(const s of TIERED) P.adapt[s]={lvl:base,hist:[]}; }
+  cam.departure=calm||Math.abs(G.v)>.18?1:0; cam.init=false;
   $('start').hidden=true; $('dial').hidden=false; last=performance.now(); requestAnimationFrame(loop); for(const id of ['strip','drivePad','bHorn','ctx','minimap']) $(id).hidden=false; initAudio(); G.started=true; updateLocoBar();
   if(!matchMedia('(pointer:coarse)').matches) toast('Hold the up arrow to go. Hold the down arrow to brake.'); }
 $('go').addEventListener('click',begin); $('go').addEventListener('click',()=>{ try{ stayAwake(); }catch(_){} });
@@ -9492,9 +9549,7 @@ function step(dt){
   // braking wheel sparks when slowing hard
   if(G.brake>.9&&sp>12&&!isPump){ sparkT-=dt; if(sparkT<=0){ sparkT=.24; const zs=Math.random()<.5?-1:1, ax=LC.axles||AX_D, wx=ax[Math.floor(Math.random()*ax.length)]; emit(clamp(wx,-8,8),.26,zs*.78,SPARK,(Math.random()-.5)*2-G.dir*sp*.25,.7+Math.random()*1.4,zs*(.6+Math.random()*1.2),.3); } }
   if(P.sel.flag===1) waveFlags(G.time,sp);
-  const cDist=LC.cam||27;
-  if(shopOpen){ cam.yaw+=dt*.22; cam.dist+=((isSteam?44:cDist)-cam.dist)*Math.min(1,dt*3); }
-  else if(!cam.free&&!G.fp){ const v=VIEWS[viewI], k=Math.min(1,dt*4); cam.yaw+=(v.yaw-cam.yaw)*k; cam.pitch+=(v.pitch-cam.pitch)*k; cam.dist+=(cDist*v.k-cam.dist)*k; }
+  if(!G.fp) frameTrain(dt,sp);
   G.roll+=G.v*dt; for(const m of wheelFaces.values()) m.tex.rotation=-m.zs*G.roll/m.r;
   loco.updateMatrixWorld(true);
   updateCargo(dt);
@@ -9562,17 +9617,21 @@ function step(dt){
     tmp2.set(f[0]+Math.cos(fy)*cy*20,f[1]+bob+Math.sin(pit)*20,f[2]+swayZ*.4+Math.sin(fy)*cy*20); loco.localToWorld(tmp2); camera.up.set(0,1,0); camera.lookAt(tmp2); camera.rotateZ(Math.sin(G.time*1.45+.6)*.006*sw-cam.look*.05);
     { const fov=66+spd*7; if(Math.abs(camera.fov-fov)>.15){ camera.fov=fov; camera.updateProjectionMatrix(); } }
     if(P.sel.loco!==2){ gaugeT-=dt; if(gaugeT<=0){ gaugeT=.12; drawGauges(); } } if(P.sel.loco===1){ const ud=steam.eng.userData; ud.thr.rotation.z=.25-G.power*.5; ud.brk.rotation.y=-.5+G.brake; } }
-  else { const psi=loco.rotation.y; if(!cam.init){ cam.psi=psi; cam.init=true; cam.tx=LC.tgt[0]; cam.ty=LC.tgt[1]; cam.gh=undefined; }
+  else { const psi=loco.rotation.y; if(!cam.init){ cam.psi=psi; cam.init=true; cam.gh=undefined; }
     cam.psi+=Math.atan2(Math.sin(psi-cam.psi),Math.cos(psi-cam.psi))*Math.min(1,dt*2.5);
-    { const k=Math.min(1,dt*5); cam.tx+=(LC.tgt[0]-cam.tx)*k; cam.ty+=(LC.tgt[1]-cam.ty)*k; }   /* each engine has its own spot the camera looks at; ease over to it on an engine switch */
-    const tm0=TUNNEL.mix||0, tm=tm0*tm0*(3-2*tm0), useYaw=lerp(cam.yaw,.06,tm*.92), usePit=lerp(cam.pitch,.11,tm*.92), tunDist=cam.td=cam.td===undefined?(isSteam?31:22):cam.td+((isSteam?31:22)-cam.td)*Math.min(1,dt*4), useDist=lerp(cam.dist,Math.min(cam.dist,tunDist),tm*.9);   /* the tunnel distance differs for the big steam engines (31 m, not 22 m); it is eased, because swapping engines inside the tunnel used to move the camera up to 8 m in one frame */
+    const tm0=TUNNEL.mix||0, tm=tm0*tm0*(3-2*tm0), useYaw=lerp(cam.yaw,.06,tm*.98), usePit=lerp(cam.pitch,.11,tm*.98), tunDist=cam.td=cam.td===undefined?(isSteam?31:22):cam.td+((isSteam?31:22)-cam.td)*Math.min(1,dt*4), useDist=lerp(cam.dist,tunDist,tm);   /* the tunnel distance differs for the big steam engines (31 m, not 22 m); it is eased, because swapping engines inside the tunnel used to move the camera up to 8 m in one frame */
     const a=cam.psi+PI+useYaw, cp=Math.cos(usePit);
-    tmp.set(loco.position.x+Math.cos(psi)*cam.tx,loco.position.y+cam.ty+tm*.9,loco.position.z-Math.sin(psi)*cam.tx);
+    cam.tunX=lerp(cam.tunX??LC.tgt[0],LC.tgt[0],Math.min(1,dt*4));
+    cam.tunY=lerp(cam.tunY??LC.tgt[1],LC.tgt[1],Math.min(1,dt*4));
+    const focus=lerp(cam.tx,cam.tunX,tm);
+    tmp.set(loco.position.x+Math.cos(psi)*focus+cam.tailX*(1-tm),
+      loco.position.y+lerp(cam.ty,cam.tunY+.9,tm)+cam.tailY*(1-tm),
+      loco.position.z-Math.sin(psi)*focus+cam.tailZ*(1-tm));
     { const cy=tmp.y+Math.sin(usePit)*useDist; camera.position.set(tmp.x+Math.cos(a)*cp*useDist,lerp(cy,Math.min(cy,8.1),clamp(tm*1.5,0,1)),tmp.z-Math.sin(a)*cp*useDist); }   /* under the tunnel roof: the height limit comes in with the tunnel blend (it used to switch on in one frame, which dropped a high camera 30 m at the portal), and the blend itself now starts and ends gently */
     /* keep the camera above the ground. Beside the mountain line the ground height is worked out in 2 m steps along the track (about half a metre each on the climb), and a camera riding on it jumped at every step.
        The ground is now read at four spots half a metre apart along the direction of travel and averaged, which turns the steps into a slope, and the result is eased. */
     { const cx=camera.position.x, cz=camera.position.z, ux=Math.cos(psi), uz=-Math.sin(psi); let gh=0; for(let k=-1.5;k<2;k++) gh+=terrainH(cx+ux*k*.5,cz+uz*k*.5); gh=Math.max(gh/4,-2)+2.4;
-      cam.gh=cam.gh===undefined||Math.abs(gh-cam.gh)>6?gh:cam.gh+(gh-cam.gh)*Math.min(1,dt*12); if(camera.position.y<cam.gh) camera.position.y=cam.gh; }
+      cam.gh=cam.gh===undefined?gh:cam.gh+(gh-cam.gh)*(1-Math.exp(-dt*12)); if(camera.position.y<cam.gh) camera.position.y=cam.gh; }
     camera.up.set(0,1,0); camera.lookAt(tmp); }
   /* ---------- living railroad tick: tunnel, crossings, AI train, switch vanes, wildlife, lights & snow ---------- */
   // 1. Switch target vanes smoothly rotate 90 degrees when thrown
@@ -9730,8 +9789,8 @@ function step(dt){
 
   for(const c of FARCULL){ const v=(camera.position.x-c.cx)**2+(camera.position.z-c.cz)**2<c.r*c.r; if(v!==c.im.visible){ c.im.visible=v; if(c.im.castShadow) shDirty=true; } }
   for(const c of LODS){ const far=(camera.position.x-c.cx)**2+(camera.position.z-c.cz)**2>c.r*c.r; if(c.hi.visible===far||c.lo.visible!==far){ c.hi.visible=!far; c.lo.visible=far; shDirty=true; } }
-  { const hi=clamp((camera.position.y-CLOUD.y0)/16,0,1), m=hi*hi*(3-2*hi), scfg=SKY.cfg[SKY.mode], tun=TUNNEL.mix||0;
-    scene.fog.density=lerp(scfg.fogD,.0105,m)+tun*.0045;
+  { const hi=clamp((loco.position.y-CLOUD.y0)/16,0,1), m=hi*hi*(3-2*hi), scfg=SKY.cfg[SKY.mode], tun=TUNNEL.mix||0;
+    scene.fog.density=Math.min(lerp(scfg.fogD,.0105,m),G.fp?1:.42/Math.max(1,cam.dist))+tun*.0045;
     scene.fog.color.setRGB(lerp(horizon.r,.9,m)*(1-tun*.85),lerp(horizon.g,.92,m)*(1-tun*.85),lerp(horizon.b,.94,m)*(1-tun*.85));
     CLOUD.on=Math.hypot(camera.position.x-CLOUD.x,camera.position.z-CLOUD.z)<1500; }
   sky.position.copy(camera.position);

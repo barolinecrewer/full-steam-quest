@@ -84,6 +84,8 @@ try{
 
   for(const d of DEVICES){ const tag=d.name.toLowerCase().replace(/\W+/g,'-'); errs=[]; offsite=[];
     console.log(`\n${d.name} (${d.w}x${d.h}${d.touch?', touch':''})`);
+    const reduced=d.name==='Small phone landscape';
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduced?'reduce':'no-preference'}]});
     await send('Emulation.setDeviceMetricsOverride',{width:d.w,height:d.h,deviceScaleFactor:d.dpr,mobile:d.touch});
     await send('Emulation.setTouchEmulationEnabled',{enabled:d.touch,maxTouchPoints:d.touch?5:0});
     await send('Page.navigate',{url:BASE+'parents.html'}); await sleep(400); await ev('localStorage.clear()'); await send('Page.navigate',{url:BASE+'play.html?'+tag});
@@ -99,6 +101,7 @@ try{
     // driving view, started with a real tap
     await press('#go',60,d.touch); await sleep(1200);
     check(await ev('window.__game.G.started'),(d.touch?'tap':'click')+' on Start begins the game');
+    check(await ev(reduced?'__game.cam.departure===1&&__game.cam.yaw<1':'__game.cam.departure===0&&__game.cam.yaw>2'),reduced?'reduced motion starts behind the engine':'opening view faces the engine');
     const HUD=['#dial','#strip','#bPower','#bBrake','#bHorn','#minimap','#switch','#toast','#cRev','#bCoal','#bTurbo','#wUnit'], phone=d.touch&&(d.w<700||d.h<520);
     p=await layout(HUD,{need:['#strip','#bPower','#bBrake','#bHorn'],targets:['#moreBtn','#bHorn','#bPower','#bBrake','.cbtn']});
     check(!p.length,'driving view fits, nothing clipped or overlapping'+(p.length?': '+p.join('; '):''));
@@ -130,6 +133,7 @@ try{
       check(await ev(G+'.v>0.05&&'+IN+'.power&&!'+IN+'.brake'),'Go drives while held');
       await up();
       check(await ev(G+'.v>0&&!'+IN+'.power&&!'+IN+'.brake'),'lifting the finger coasts');
+      if(!reduced) check(await ev('__game.cam.departure>0'),'pulling away starts the chase camera move');
       const gas=await center('#bPower'), brake=await center('#bBrake');
       await slide(gas,{x:gas.x-80,y:gas.y},true);
       check(await ev('!'+IN+'.power'),'sliding off Go releases power before lifting'); await up();
@@ -150,6 +154,9 @@ try{
       const v1=await ev("document.getElementById('viewLbl').textContent");
       await slide({x:cx-60,y:cy},{x:cx+60,y:cy}); await sleep(150); const v2=await ev("document.getElementById('viewLbl').textContent");
       check(v1!==v0&&v2===v0,`tapping the picture steps to the next view and swiping steps back (${v0} > ${v1} > ${v2})`);
+      check(await ev('__game.cam.departure===1'),'manual view choice ends the opening move');
+      p=await layout([...HUD,'#viewTag']);
+      check(!p.length,'camera label clears driving controls '+p.join(', '));
       // Crossing whistle while coasting.
       await ev(`(()=>{const g=window.__game,cr=g.CROSSINGS.find(c=>!g.SIGNALS.some(S=>{const k=((S.trig-(c.s+c.w0))%g.L+g.L)%g.L;return k<140}))||g.CROSSINGS[0];g.G.s=((cr.s+cr.w0+4)%g.L+g.L)%g.L;g.G.v=3;})()`); await sleep(400);
       check(await until("!document.getElementById('wUnit').hidden&&document.getElementById('wUnit').checkVisibility()",2000),'the whistle code shows up by the horn at a crossing');
