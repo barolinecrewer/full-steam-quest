@@ -1221,6 +1221,21 @@ const smokeTex=canvasTex(128,128,(ctx,w,h)=>{
     ctx.fillStyle=g; ctx.fillRect(x-26,y-26,52,52);
   }
 });
+// Bake a turbulent density field once. Individual billows roll through it
+// at different speeds. Fireworks, sand and snow keep the smooth particle.
+const plumeTex=canvasTex(128,128,(ctx,w,h)=>{
+  const im=ctx.createImageData(w,h), d=im.data;
+  for(let j=0;j<h;j++) for(let i=0;i<w;i++){
+    const x=(i+.5)/64-1,y=(j+.5)/64-1, r=Math.hypot(x,y);
+    if(r>=1) continue;
+    const u=x*4+1.5*vnoise(2*x,2*y), v=y*4+1.5*vnoise(2*x+18,2*y);
+    const f=fbm(u,v,5), edge=.79+.85*(f-.5);
+    const a=sstep(0,.46,edge-r)*(1-sstep(.74,1,r))*(.24+.76*sstep(.23,.74,f));
+    const k=4*(j*w+i);
+    d[k]=d[k+1]=d[k+2]=177+78*f; d[k+3]=255*a;
+  }
+  ctx.putImageData(im,0,0);
+});
 const glowTex=softDot('rgba(255,255,255,1)','rgba(255,240,200,.35)');
 function textTex(text,w,h,o){ return canvasTex(w,h,(c)=>{ if(o.bg){ c.fillStyle=o.bg; c.fillRect(0,0,w,h); }
     if(o.border){ c.strokeStyle=o.fg; c.lineWidth=o.border; c.strokeRect(o.border*1.5,o.border*1.5,w-o.border*3,h-o.border*3); }
@@ -4106,20 +4121,20 @@ function setSky(m,quiet){
 /* ---------- smoke ---------- */
 /* Smoke puffs and the mountain clouds used to be one sprite each, which meant up to 430 separate draws a frame. They are now records that are written into one shared set of buffers each frame and drawn together.
    They are sorted far to near exactly as the sprites were, and the run is split wherever some other see-through thing (a lamp glow, lettering on the train) sits between two of them, so everything still blends in the same order and looks the same. */
-const smoke=[]; for(let i=0;i<340;i++) smoke.push({on:false,x:0,y:0,z:0,sz:1,op:0,r:0,g:0,b:0,life:0,max:1,v:new V3(),dark:0,k:null});
+const smoke=[]; for(let i=0;i<340;i++) smoke.push({on:false,x:0,y:0,z:0,sz:1,op:0,r:0,g:0,b:0,life:0,max:1,v:new V3(),dark:0,k:null,plume:false,spin:0,phase:0,scale:1});
 const PUFF={segs:[],order:[],others:[],otherZ:[],stale:true,col:new T.Color()};
 { const N=CLOUD.list.length+smoke.length, pos=new Float32Array(N*12), uv=new Float32Array(N*8), ctr=new Float32Array(N*12), colr=new Float32Array(N*16), siz=new Float32Array(N*12), idx=new Uint16Array(N*6), cx=[-.5,.5,.5,-.5], cy=[-.5,-.5,.5,.5];
   for(let i=0;i<N;i++){ for(let k=0;k<4;k++){ pos[i*12+k*3]=cx[k]; pos[i*12+k*3+1]=cy[k]; uv[i*8+k*2]=cx[k]+.5; uv[i*8+k*2+1]=cy[k]+.5; } idx.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6); }
   const aPos=new T.BufferAttribute(pos,3), aUv=new T.BufferAttribute(uv,2), aIdx=new T.BufferAttribute(idx,1), aCtr=new T.BufferAttribute(ctr,3), aCol=new T.BufferAttribute(colr,4), aSiz=new T.BufferAttribute(siz,3);
   for(const a of [aCtr,aCol,aSiz]) a.setUsage(T.DynamicDrawUsage);
   // the same sums the sprite shader did: face the camera, texture times colour, tone map, then fog (clouds are not fogged)
-  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,fog:true,uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{tSmoke:{value:null},tCloud:{value:null}}]),
+  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,fog:true,uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{tSmoke:{value:null},tPlume:{value:null},tCloud:{value:null}}]),
     vertexShader:['attribute vec3 pCtr; attribute vec4 pCol; attribute vec3 pSiz; varying vec2 vUv; varying vec4 vCol; varying float vKind;','#include <common>','#include <fog_pars_vertex>',
-      'void main(){ vUv=uv; vCol=pCol; vKind=pSiz.z; vec4 mvPosition=viewMatrix*vec4(pCtr,1.0); mvPosition.xy+=position.xy*pSiz.xy; gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n'),
-    fragmentShader:['uniform sampler2D tSmoke; uniform sampler2D tCloud; varying vec2 vUv; varying vec4 vCol; varying float vKind;','#include <common>','#include <fog_pars_fragment>',
-      'void main(){ vec4 texel=vKind<.5?texture2D(tSmoke,vUv):texture2D(tCloud,vUv); vec4 diffuseColor=vCol*sRGBToLinear(texel); gl_FragColor=vec4(diffuseColor.rgb,diffuseColor.a);','#include <tonemapping_fragment>','#include <encodings_fragment>',
+      'void main(){ vUv=uv; vCol=pCol; vKind=pSiz.z; vec4 mvPosition=viewMatrix*vec4(pCtr,1.0); vec2 q=position.xy; if(vKind<-.5){ float c=cos(vKind), s=sin(vKind); q=mat2(c,s,-s,c)*q; vCol.rgb*=1.0+q.y*.65; } mvPosition.xy+=q*pSiz.xy; gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n'),
+    fragmentShader:['uniform sampler2D tSmoke; uniform sampler2D tPlume; uniform sampler2D tCloud; varying vec2 vUv; varying vec4 vCol; varying float vKind;','#include <common>','#include <fog_pars_fragment>',
+      'void main(){ vec4 texel=vKind<-.5?texture2D(tPlume,vUv):vKind<.5?texture2D(tSmoke,vUv):texture2D(tCloud,vUv); vec4 diffuseColor=vCol*sRGBToLinear(texel); gl_FragColor=vec4(diffuseColor.rgb,diffuseColor.a);','#include <tonemapping_fragment>','#include <encodings_fragment>',
       '#ifdef USE_FOG','if(vKind<.5){ float fogFactor=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor); }','#endif','}'].join('\n')});
-  mat.uniforms.tSmoke.value=smokeTex; mat.uniforms.tCloud.value=cloudTex;
+  mat.uniforms.tSmoke.value=smokeTex; mat.uniforms.tPlume.value=plumeTex; mat.uniforms.tCloud.value=cloudTex;
   for(let s=0;s<64;s++){ const g=new T.BufferGeometry(); g.setAttribute('position',aPos); g.setAttribute('uv',aUv); g.setAttribute('pCtr',aCtr); g.setAttribute('pCol',aCol); g.setAttribute('pSiz',aSiz); g.setIndex(aIdx); g.setDrawRange(0,0);
     const m=new T.Mesh(g,mat); m.frustumCulled=false; m.visible=false; m.matrixAutoUpdate=false; m.userData.puff=1; scene.add(m); PUFF.segs.push(m); }
   Object.assign(PUFF,{aCtr,aCol,aSiz,ctr,colr,siz,key:new Float32Array(N)}); }
@@ -4134,7 +4149,7 @@ function puffBatch(){ scene.updateMatrixWorld(); camera.updateMatrixWorld();
   const ctr=PUFF.ctr, col=PUFF.colr, siz=PUFF.siz; let s=0, start=0, gi=0; for(const m of segs) m.visible=false;
   const run=(a,b)=>{ const m=segs[s], id=ord[a]; m.geometry.setDrawRange(a*6,(b-a)*6); m.visible=true; if(id<nc) m.matrixWorld.setPosition(C[id].x,C[id].y,C[id].z); else { const p=smoke[id-nc]; m.matrixWorld.setPosition(p.x,p.y,p.z); } };   // each run is placed at its farthest puff, so it sorts against the other see-through things just where its puffs would have
   for(let j=0;j<n;j++){ const id=ord[j], z=key[id]; let cut=false; while(gi<ng&&gz[gi]<z){ gi++; cut=true; } if(cut&&j>start&&s<segs.length-1){ run(start,j); s++; start=j; }
-    let x,y,zz,w,h,r,g,b,o,kd; if(id<nc){ const c=C[id]; x=c.x; y=c.y; zz=c.z; w=c.w; h=c.h; r=c.r; g=c.g; b=c.b; o=c.o; kd=1; } else { const p=smoke[id-nc]; x=p.x; y=p.y; zz=p.z; w=h=p.sz; r=p.r; g=p.g; b=p.b; o=p.op; kd=0; }
+    let x,y,zz,w,h,r,g,b,o,kd; if(id<nc){ const c=C[id]; x=c.x; y=c.y; zz=c.z; w=c.w; h=c.h; r=c.r; g=c.g; b=c.b; o=c.o; kd=1; } else { const p=smoke[id-nc]; x=p.x; y=p.y; zz=p.z; w=h=p.sz; r=p.r; g=p.g; b=p.b; o=p.op; kd=p.plume?-22+p.phase+p.spin*p.life:0; }
     for(let k=0;k<4;k++){ const v=j*4+k, a=v*3, c4=v*4; ctr[a]=x; ctr[a+1]=y; ctr[a+2]=zz; col[c4]=r; col[c4+1]=g; col[c4+2]=b; col[c4+3]=o; siz[a]=w; siz[a+1]=h; siz[a+2]=kd; } }
   if(n>start) run(start,n);
   if(n){ PUFF.aCtr.updateRange.count=n*12; PUFF.aCol.updateRange.count=n*16; PUFF.aSiz.updateRange.count=n*12; PUFF.aCtr.needsUpdate=PUFF.aCol.needsUpdate=PUFF.aSiz.needsUpdate=true; } }
@@ -4538,9 +4553,23 @@ function initAudio(){ if(AC) return; try{
     let e=1; const q=Math.exp(-540/sr);
     for(let j=0;j<d.length;j++){ d[j]=d[j]*Math.min(1,j/(sr*.0007))+rnd()*.38*e; e*=q; }
   }));
-  // locomotive bell: the knock of the clapper, then the bell's own out-of-tune family of tones (hum, prime, tierce, quint, nominal and the bright ones above), each dying at its own rate
-  const bellBuf=mkBuf(1.5,d=>{ for(const [m,amp,dk] of [[.5,.3,1.9],[1,.55,2.6],[1.19,.5,3.2],[1.5,.28,3.8],[2,1,3.4],[2.52,.5,4.6],[3.01,.38,5.8],[3.67,.26,7.5],[4.33,.16,10],[5.42,.09,14]]) ring(d,655*m,amp,dk,Math.random()*6.28);
-      let e=1; const q=Math.exp(-900/sr); for(let i=0;i<d.length;i++){ const t=i/sr; d[i]=d[i]*.3*Math.min(1,t/.0015)*Math.min(1,(1.5-t)/.15)+rnd()*.25*e; e*=q; } });
+  // A swinging bronze bell and a smaller, damped crossing gong. Keep the
+  // low body of the note after the clapper and upper partials die away.
+  const makeBell=(base,decay)=>mkBuf(1.65,d=>{
+    for(const [ratio,amp,fall] of [[.502,.38,2.6],[1,.86,3.1],[1.195,.27,4.6],[1.49,.14,5.1],
+      [2.016,.48,6.2],[2.535,.18,9],[3.07,.1,12],[4.28,.045,21]])
+      ring(d,base*ratio,amp,fall*decay,0);
+    ring(d,base*1.005,.19,4.3*decay,.6);
+    ring(d,152,.42,84,0);
+    let wood=0, env=1;
+    const q=Math.exp(-280/sr), lp=pole(1300);
+    for(let i=0;i<d.length;i++){
+      wood+=(rnd()-wood)*lp;
+      d[i]=(d[i]*.31+wood*.32*env)*sstep(0,sr*.005,i)*Math.min(1,(d.length-i)/(sr*.12));
+      env*=q;
+    }
+  });
+  const bellBuf=makeBell(498,1), crossingBuf=makeBell(742,1.52);
   // a coupler taking up its slack: a heavy steel knock that rings briefly
   const clankBuf=mkBuf(.45,d=>{ for(const [f,amp,dk] of [[88,.9,24],[287,.5,20],[713,.42,26],[1184,.3,32],[1630,.22,40],[2390,.16,52],[3120,.1,70]]) ring(d,f,amp,dk,Math.random()*6.28);
       let lp=0, e=1; const k=pole(1800), q=Math.exp(-120/sr); for(let i=0;i<d.length;i++){ const t=i/sr; lp+=(rnd()-lp)*k; d[i]=d[i]*Math.min(1,t/.001)*Math.min(1,(.45-t)/.05)*.6+lp*1.4*e; e*=q; } });
@@ -4566,7 +4595,7 @@ function initAudio(){ if(AC) return; try{
   // steel singing: flange squeal on curves, and brake shoes at the last of a stop. Both are very narrow bands of noise, so they waver the way the real thing does
   const sqG=aG(0), bsG=aG(0), bs1=aF('bandpass',1100,40), bs2=aF('bandpass',1950,55);
   aC(wn,aF('bandpass',2140,70),sqG,echo); aC(wn,aF('bandpass',3420,90),aG(.7),sqG); aC(wn,bs1,bsG,echo); aC(wn,bs2,aG(.5),bsG);
-  A={master,world,cab,echo,rail,rvS,tunS,cabLP,nb,brown,clackBuf,rods,chuffs,bellBuf,clankBuf,pumpBuf,dzA,dzB,hornW,whisW,rumLP,rumG,rollF,rollG,windF,windG,brG,sqG,bsG,bs1,bs2,horns:[],HORN,v:{lc:null,all:[]},ai:null,sl:[],slT:[],
+  A={master,world,cab,echo,rail,rvS,tunS,cabLP,nb,brown,clackBuf,rods,chuffs,bellBuf,crossingBuf,clankBuf,pumpBuf,dzA,dzB,hornW,whisW,rumLP,rumG,rollF,rollG,windF,windG,brG,sqG,bsG,bs1,bs2,horns:[],HORN,v:{lc:null,all:[]},ai:null,sl:[],slT:[],
      parked:false,rpm:.2,tb:0,heat:0,fan:0,joint:0,bell:0,bellN:0,lastBrake:0,chuff:0,chuff2:0,lastChuff:0,lastChuff2:0,beat:0,beat2:0,cmp:3,cmpOn:0,cmpN:0,spit:9,aiT:0,echoT:0,pop:false};
  }catch(e){ AC=null; A=null; } audioPark(); }
 /* The engine's own voice. It is built when an engine is chosen and the last one is taken down, so only one kind of engine is ever running. */
@@ -4626,7 +4655,11 @@ function tone(f,t0,dur,type,vol){ if(!AC||!A||A.parked) return; const o=AC.creat
 function burst(type,f,dur,vol,t0,dest){ if(!A||A.parked) return; const n=AC.createBufferSource(); n.buffer=A.nb; const fl=AC.createBiquadFilter(); fl.type=type; fl.frequency.value=f; const g=AC.createGain(), t=AC.currentTime+(t0||0);
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.001,t+dur); n.connect(fl); fl.connect(g); g.connect(dest||A.world); n.onended=()=>{ n.disconnect(); fl.disconnect(); g.disconnect(); }; n.start(t,Math.random()); n.stop(t+dur+.05); }
 function sample(buf,when,vol,rate,dest){ if(!A||A.parked||vol<.004) return; const n=AC.createBufferSource(); n.buffer=buf; n.playbackRate.value=rate||1; const g=AC.createGain(); g.gain.value=vol; n.connect(g); g.connect(dest||A.world); n.onended=()=>{ n.disconnect(); g.disconnect(); }; n.start(AC.currentTime+Math.max(0,when)); }
-const ding=()=>{ tone(784,0,.5,'sine',.22); tone(1175,.12,.7,'sine',.2); };
+const ding=()=>{
+  if(!A||A.parked||AC.currentTime<(A.nextDing||0)) return;
+  A.nextDing=AC.currentTime+.45;
+  tone(659,0,.38,'sine',.105); tone(988,.095,.46,'sine',.075);
+};
 const buzz=()=>{ tone(150,0,.3,'square',.08); };
 const softMiss=()=>{ tone(240,0,.14,'triangle',.09); tone(196,.08,.18,'triangle',.08); };   // a soft double note for a wrong tap, in place of the buzzer
 function hornPreview(){ previewT=.9; }
@@ -4713,11 +4746,33 @@ function updateAudio(dt){ if(!A) return; const t=AT=AC.currentTime, sp=Math.abs(
       if(pw>.15&&sp<5.8) burst('highpass',2600,clamp(cd/sp*.7,.12,.5),.012+.035*(1-sp/5.8));   // open cylinder cocks blow a hiss of steam and water with each stroke as the engine starts
       if(lc.stack){ const sk2=P.sel.smoke===0?STEAM0:SMOKE[P.sel.smoke]; emit(stackX(lc),lc.stack[1],lc.stack[2],sk2,(Math.random()-.5)*.6+1.1,(3.4+G.power*5.5)*sk2.rise*(lc.bigSteam?1.45:1.05),(Math.random()-.5)*.6+.5,Math.max(.45,G.power)); } }
     if(live&&V.two){ A.chuff2+=sp*dt*1.013; if(A.chuff2>=cd&&t-A.lastChuff2>.06){ A.chuff2%=cd; A.lastChuff2=t; A.beat2=(A.beat2+1)%4; chuffBeat(V,1,sp/cd,ld,t); } } }
-  // the engine's bell near a station. A steam engine's bell swings, so the clapper strikes twice a swing, one side a little louder than the other; a diesel's is rung by air at a steady rate
-  if(bellOn()){ A.bell-=dt; if(A.bell<=0){ A.bellN^=1; if(isS){ A.bell=A.bellN?.44:.6; sample(A.bellBuf,0,A.bellN?.16:.12,(V.sz<.35?1.5:1)*(A.bellN?1:.985),A.echo); } else { A.bell=.31; sample(A.bellBuf,0,isP?.06:.11,isP?1.9:1.14,A.echo); } } } else A.bell=0;
-  // crossing bell, louder as the train gets close
-  if(G.started&&!G.busy&&!shopOpen){ let minD=999; for(const cr of CROSSINGS) if(cr.active){ const d=cr.px!==undefined?Math.hypot(loco.position.x-cr.px,loco.position.z-cr.pz):Math.abs(wrap(G.s-cr.s)); if(d<minD) minD=d; }
-    if(minD<165){ A.crBell=(A.crBell||0)-dt; if(A.crBell<=0){ A.crBell=.3; sample(A.bellBuf,0,Math.pow(1-minD/165,1.6)*.2,1.62); } } else A.crBell=0; }
+  // Let the nearer crossing take precedence over the cab bell. A swinging
+  // clapper changes strength between strokes, while the bell keeps its pitch.
+  let crossing=0;
+  if(G.started&&!G.busy&&!shopOpen&&!G.menu&&!LIM.locked){
+    for(const cr of CROSSINGS) if(cr.active){
+      const d=cr.px!==undefined?Math.hypot(loco.position.x-cr.px,loco.position.z-cr.pz):Math.abs(wrap(G.s-cr.s));
+      crossing=Math.max(crossing,1-sstep(8,138,d));
+    }
+  }
+  if(crossing>.12){
+    A.crBell=(A.crBell||0)-dt;
+    if(A.crBell<=0){
+      A.crBell+=.46;
+      sample(A.crossingBuf,0,.095*crossing,1);
+      A.bell=.42;
+    }
+  } else {
+    A.crBell=0;
+    if(bellOn()&&!G.menu&&!LIM.locked&&!shopOpen){
+      A.bell-=dt;
+      if(A.bell<=0){
+        A.bellN^=1;
+        A.bell+=isS?(A.bellN?.54:.66):.48;
+        sample(A.bellBuf,0,isS?(A.bellN?.082:.068):isP?.034:.062,isS?(V.sz<.35?1.26:1):isP?1.52:1.1,A.world);
+      }
+    } else A.bell=0;
+  }
   // coupler slack: as the train starts or stops, each car in turn takes up its slack (or runs in) with a clank, a ripple that travels back down the train
   if(!isP){ const n=Math.min(nCars(),carSlack.length-1), SL=A.sl; for(let i=0;i<=n;i++){ const s=carSlack[i], p=SL[i]||0, st=s>.06?1:s<-.06?-1:Math.abs(s)<.03?0:p;
       if(st&&st!==p&&t-(A.slT[i]||0)>.5){ A.slT[i]=t; sample(A.clankBuf,0,(.3-i*.035)*clamp(Math.abs(G.acc)/1.5,.35,1),(st>0?.84:.72)+i*.03+Math.random()*.06,A.echo); } SL[i]=st; } }
@@ -9351,17 +9406,26 @@ const approach=(v,t,d)=>v<t?Math.min(t,v+d):Math.max(t,v-d);
 const tmp=new V3(),tmp2=new V3(); let saveT=0, gaugeT=0, puffT=0, coalT=0, beatT=0, sparkT=0, turboT=0, volcT=0, psiT=0;
 G.turbo=0; G.turboCharge=1;
 const carSlack=[0,0,0,0,0,0];
-function emitW(wx,wy,wz,k,vx,vy,vz,dark,hex){ const p=smoke[smokeI++%smoke.length]; p.x=wx; p.y=wy; p.z=wz; p.life=0; p.max=(1.2+dark*1.3)*k.life; p.v.set(vx,vy,vz); p.on=true; p.dark=dark; p.k=k; const c=PUFF.col.setHex(hex!==undefined?hex:k.pal?k.pal[smokeI%k.pal.length]:k.c); p.r=c.r; p.g=c.g; p.b=c.b; }
+function emitW(wx,wy,wz,k,vx,vy,vz,dark,hex){ const p=smoke[smokeI++%smoke.length]; p.plume=false; p.x=wx; p.y=wy; p.z=wz; p.life=0; p.max=(1.2+dark*1.3)*k.life; p.v.set(vx,vy,vz); p.on=true; p.dark=dark; p.k=k; const c=PUFF.col.setHex(hex!==undefined?hex:k.pal?k.pal[smokeI%k.pal.length]:k.c); p.r=c.r; p.g=c.g; p.b=c.b; }
 function emit(x,y,z,k,vx,vy,vz,dark){ const p=smoke[smokeI++%smoke.length]; stackPos.set(x,y,z); loco.localToWorld(stackPos); p.x=stackPos.x; p.y=stackPos.y; p.z=stackPos.z; p.life=0; p.max=(1.6+dark*1.6)*k.life;
-  const spW=Math.abs(G.v), fixed=k===STEAMK||k===SNOWP||k===SPARK||k===SANDP||k===TURBOK;
-  // Blend gentle breeze with train slipstream so exhaust trails authentically backward over the cars at speed
-  const psi=loco.rotation.y, slip=fixed?0:clamp(spW*.18,0,4.5)*Math.sign(G.v||1);
+  const fixed=k===STEAMK||k===SNOWP||k===SPARK||k===SANDP||k===TURBOK;
+  p.plume=k===STEAM0||k===ROAD_EXHAUST||k===STEAMK||k===COAL||SMOKE.includes(k);
+  // Exhaust briefly travels with the engine before the surrounding air takes over.
+  const psi=loco.rotation.y, slip=fixed?0:-G.v*.32;
+  if(p.plume){
+    p.phase=(smokeI*2.39996)%(2*PI);
+    p.spin=Math.sin(p.phase)*.76;
+    p.scale=.92+.19*Math.cos(p.phase*3)+.12*Math.sin(G.time*6);
+    p.max*=.87+.14*Math.cos(p.phase);
+    vx+=Math.sin(p.phase)*.86; vz+=Math.cos(p.phase)*.86;
+    vy*=(k===STEAM0?.62:k===ROAD_EXHAUST?.59:.88)*(.94+.12*Math.sin(G.time*7)+.06*p.spin);
+  }
   p.v.set(vx-Math.cos(psi)*slip,vy,vz+Math.sin(psi)*slip);
   p.on=true; p.dark=dark; p.k=k; const li=P.sel.loco;
   const hex=fixed?(k.pal?k.pal[smokeI%k.pal.length]:k.c):k.pal?k.pal[smokeI%k.pal.length]:li===4?(smokeI%3?0x3fae2c:0x9be33a):li===5?RAINBOW[smokeI%7]:li===12?(smokeI%2?0xd6f0ff:0x9fd4f2):li===13||li===14?[0xff5a1e,0xffa02a,0xffd84a,0xd9361a][smokeI%4]:k.c;
   const c=PUFF.col.setHex(hex); p.r=c.r; p.g=c.g; p.b=c.b;
   if(k===STEAM0){
-    const shade=(1-.77*G.power)*(.86+Math.random()*.14);
+    const shade=(1.3-1.06*G.power)*(.95+.2*Math.sin(p.phase)+.16*Math.cos(G.time*6));
     p.r*=shade; p.g*=shade; p.b*=shade;
   }
 }
@@ -9480,7 +9544,23 @@ function step(dt){
       p.v.x+=(wind+.65*Math.sin(p.y*1.6+G.time)-p.v.x)*dt*.82;
       p.v.z+=(.8*Math.cos(p.y+G.time*.7)-p.v.z)*dt*.72;
     }
-    p.v.y*=1-dt*.7; p.x+=p.v.x*dt; p.y+=p.v.y*dt; p.z+=p.v.z*dt; p.sz=(.7+u*(4+p.dark*4))*p.k.sz*(p.k===STEAMK?1:big); p.op=Math.min(.97,(.3+.55*p.dark)*p.k.o*(1-u)*Math.min(1,u*12)); }
+    p.v.y*=1-dt*(p.plume?1.08:.7);
+    p.x+=p.v.x*dt; p.y+=p.v.y*dt; p.z+=p.v.z*dt;
+    if(p.plume){
+      // The narrow jet expands rapidly, then breaks up and clears as it cools.
+      const diesel=p.k===ROAD_EXHAUST, steam=p.k===STEAM0;
+      const size=steam?1.18:p.k===STEAMK?.85:p.k.sz;
+      const growth=1-1/(1+p.life*1.1);
+      p.sz=(1.02+growth*(4.3+p.dark*3.7)+u*2)*size*p.scale;
+      const density=diesel?.15+.44*p.dark:steam?.36+.46*p.dark:p.k.o*.35;
+      p.op=density*(1-u)*(1-u)*(.94+.18*p.spin)*Math.min(1,p.life*34);
+      if(steam||diesel){
+        const haze=(steam?.31:.16)*dt;
+        p.r+=(.62-p.r)*haze; p.g+=(.64-p.g)*haze; p.b+=(.67-p.b)*haze;
+      }
+      continue;
+    }
+    p.sz=(.7+u*(4+p.dark*4))*p.k.sz*(p.k===STEAMK?1:big); p.op=Math.min(.97,(.3+.55*p.dark)*p.k.o*(1-u)*Math.min(1,u*12)); }
   if(G.fp){ const f=LC.fp, spd=Math.min(1,sp/27), jt=((G.s%11.9)+11.9)%11.9/11.9;
     // the driver's head: a slow sway, a fine shake that grows with speed, a thump at each rail joint, a lean when speeding up or braking, and a glance into the curve ahead
     const bob=Math.sin(G.time*2.3)*.008*sw+(Math.sin(G.time*33)*.0035+Math.sin(G.time*51.7)*.0025)*spd-Math.exp(-jt*10)*.014*sw, swayZ=Math.sin(G.time*1.45)*.022*sw+Math.sin(G.time*3.9)*.006*spd;
