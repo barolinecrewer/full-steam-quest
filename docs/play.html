@@ -1880,6 +1880,39 @@ const mFRA=std({color:0xf2cf2e,emissive:0x4a3800,roughness:.3,metalness:.25});
 function addFRAStripes(k,x0,x1,y,z){ for(let x=x0;x<=x1;x+=1.85) for(const zs of [-1,1]) k.box(mFRA,.55,.075,.025,x,y,zs*z); }
 function glow(parent,x,y,z,sc,colHex){ const s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:colHex||0xfff0c8,blending:T.AdditiveBlending,depthWrite:false,transparent:true})); s.position.set(x,y,z); s.scale.set(sc,sc,1); parent.add(s); return s; }
 
+// Detailing shared by the two owned engines. Merge fittings by material, just
+// like the surrounding bodywork, instead of drawing each pipe separately.
+const fleetPlate=std({map:textTex('8884',256,96,{bg:'#141716',fg:'#ffebba',size:.81,border:4}),roughness:.54,metalness:.16});
+const markerRed=std({color:0xa7190f,emissive:0x690600,roughness:.24});
+function pipeRun(k,mat,r,pts){
+  for(let i=1;i<pts.length;i++) k.geo(rodGeo(r,pts[i-1],pts[i],6),mat,0,0,0);
+}
+// These castings and springs belong to the swivelling truck, not the carbody.
+// The two trucks reuse one merged prototype and the existing wheel materials.
+function roadTruckDetails(k){
+  for(const side of [-1,1]){
+    for(const x of [-2,0,2]){
+      k.box(mTruck,.61,.09,.23,x,.79,side*1.095);
+      k.cyl(mTruck,.157,.052,'z',x,.5,side*1.197,10);
+      k.cyl(mSteel,.086,.036,'z',x,.5,side*1.236,10);
+      for(const d of [-1,1]){
+        const sx=x+d*.46;
+        for(let j=0;j<5;j++) k.geo(new T.CylinderGeometry(.132,.132,.047,7,1,true),mTruck,sx,.43+j*.086,side*1.07);
+        k.box(mTruck,.3,.06,.28,sx,.38,side*1.07);
+        k.box(mTruck,.27,.05,.28,sx,.82,side*1.07);
+        k.cyl(mSteel,.024,.04,'z',x+d*.21,.4,side*1.188,5);
+      }
+    }
+    for(const x of [-1,1]){
+      k.cyl(mTruck,.129,.48,'x',x,.945,side*1.225,10);
+      for(const d of [-1,1]) k.cyl(mWheel,.143,.045,'x',x+d*.222,.945,side*1.225,10);
+      k.cyl(mSteel,.032,.32,'x',x+.38,.945,side*1.225,6);
+      k.box(mTruck,.06,.5,.07,x+.55,.775,side*1.215,0,0,-.22);
+      k.box(mTruck,1.08,.082,.1,x,.6,side*1.21);
+    }
+    pipeRun(k,mTruck,.027,[[-2.6,1.02,side*1.29],[-.3,1.11,side*1.29],[.3,1.11,side*1.29],[2.6,1.02,side*1.29]]);
+  }
+}
 /* Six-axle road diesel, drawn from the EMD SD40-2 (68 ft 10 in over the couplers, 43 ft 6 in between truck centres, 13 ft 7 in three-axle trucks on 40 in wheels, hood roof 15 ft 1 in and cab roof 14 ft 9 in above the rail,
    a 7 ft wide hood behind a 10 ft cab, with long open porches at both ends). From the cab back: the air intake grilles, the dynamic brake blister and its fan, the exhaust stack, the engine doors, then the radiators with three fans on the roof.
    With LV.wide it wears the full-width nose and flared radiators of the later wide-cab engines on the same frame. */
@@ -1891,7 +1924,9 @@ function buildLoco(LV){ LV=LV||LIVERY_UP; { const mBody=LV.body, bodyMat=LV.body
   for(const zs of [-1,1]){ k.cyl(mStripe,.07,.1,'z',-1.6,1.1,zs*1.42,8); k.box(mFrame,.3,.5,.06,1.9,1.0,zs*1.41); k.box(mSteel,.05,.34,.02,1.9,1.0,zs*1.445); }
   for(const x of [-3.08,-3.62]) k.cyl(mFrame,.23,2.7,'z',x,1.06,0,12); k.box(mFrame,.9,.62,2.7,3.3,.98,0); k.box(mFrame,.5,.7,.7,-9.2,2.05,0);
   k.cyl(mBrass,.17,.26,'y',3.3,.58,1.2,12,.08); k.box(mFrame,.34,.05,.1,3.3,.7,1.2);
-  addBogie(grp,-6.55,[-2,0,2],.5,{style:'d'}); addBogie(grp,6.55,[-2,0,2],.5,{style:'d'}); addFRAStripes(k,-8.4,8.4,DK-.22,1.515);
+  const bogie=LV===LIVERY_UP?{style:'d',key:'road8884',extra:roadTruckDetails}:{style:'d'};
+  for(const x of [-6.55,6.55]) addBogie(grp,x,[-2,0,2],.5,bogie);
+  addFRAStripes(k,-8.4,8.4,DK-.22,1.515);
   for(const zs of [-1,1]){ k.cyl(mFrame,.045,14.5,'x',-.5,1.28,zs*1.42,6); k.cyl(mFrame,.03,9,'x',-1,DK+.03,zs*1.2,5); }
   // pilots: end plates, step wells, plow, coupler, multiple-unit hoses, end railings
   for(const sg of [1,-1]){
@@ -1952,6 +1987,87 @@ function buildLoco(LV){ LV=LV||LIVERY_UP; { const mBody=LV.body, bodyMat=LV.body
     b.add(mk(side),mBody); b.add(mk(top),LV.noseTop||mBody); k.box(mStripe,1.78,.3,3.03,6.58,SY,0);
     for(const zs of [-1,1]){ k.geo(rodGeo(.02,[8.03,2.15,zs*.72],[8.03,2.75,zs*.72],4),mHand,0,0,0); k.cyl(mLamp,.05,.04,'x',8.02,2.95,zs*.6,8); } k.box(mFrame,.03,1.2,.7,8.01,2.4,0); }
   for(const zs of [-1,1]){ k.box(mFrame,.22,.26,.26,9.62,DK+.2,zs*.95); k.cyl(mLamp,.085,.05,'x',9.75,DK+.2,zs*.95,12); }
+  if(LV===LIVERY_UP){
+    // Individually framed radiator banks, recessed louvres and raised door hardware.
+    for(const side of [-1,1]){
+      for(const [x,y,w,h,z] of [[-7.42,4.02,1.74,.76,1.11],[-5.56,4.02,1.74,.76,1.11],[2.42,3.98,1.3,.8,1.11],[.2,4.28,2.3,.4,1.29]]){
+        for(const d of [-1,1]){
+          k.box(mRoofL,w+.04,.045,.075,x,y+d*h/2,side*z);
+          k.box(mRoofL,.045,h,.071,x+d*w/2,y,side*z);
+        }
+        for(let i=1;i<4;i++) k.box(mFrame,.026,h,.05,x+(i/4-.5)*w,y,side*(z+.025));
+        for(let i=1;i<h/.085;i++) k.box(mRoofL,w,.023,.047,x,y-h/2+i*.085,side*z,side*.38,0,0);
+      }
+      for(const x of [-7.14,-6.19,-5.14,-4.24,-3.34,-2.44,-.27,.66,1.59,2.46,3.11]){
+        k.box(mFrame,.125,.106,.024,x,2.52,side*1.081);
+        k.box(mSteel,.085,.023,.03,x,2.53,side*1.104);
+        for(const y of [2.37,3.44]) k.box(mBody,.057,.132,.046,x-.38,y,side*1.083);
+      }
+      for(const x of [-7.8,-5.114,-2.428,.258,2.944,5.95,7,8.05]){
+        k.box(mFrame,.115,.19,.08,x,1.73,side*1.483);
+        k.box(mStripe,.07,.038,.095,x,1.79,side*1.486);
+      }
+      // Cab gasket, windscreen wipers, sunshade supports and mirrors.
+      for(const d of [-1,1]){
+        k.box(mFrame,.052,.81,.076,4.5+d*.644,3.66,side*1.512);
+        k.box(mFrame,.056,.748,.038,5.737,3.67,side*(.98+d*.42));
+        k.box(mFrame,.053,.043,.86,5.74,3.67+d*.346,side*.98);
+        pipeRun(k,mFrame,.019,[[4.5+d*.62,3.93,side*1.54],[4.5+d*.62,4.07,side*1.75]]);
+      }
+      pipeRun(k,mFrame,.018,[[5.78,3.99,side*1.34],[5.78,3.39,side*1.11]]);
+      k.box(mFrame,.035,.029,.54,5.788,3.39,side*1.11,side*.055,0,0);
+      k.box(mSteel,.028,.24,.145,5.418,3.71,side*1.66);
+      k.box(mFrame,.033,.65,.038,5.754,3.67,side*.211);
+      k.box(mFrame,.12,.04,.8,5.775,4.38,side*.82);
+      k.box(mBody,.06,1.19,.05,5.47,2.7,side*1.515);
+      k.cyl(mHand,.025,1.15,'y',5.56,2.64,side*1.56,6);
+      k.box(mSteel,.17,.035,.045,3.61,2.92,side*1.56);
+      k.box(mFrame,.29,.12,.03,4.94,2.417,side*1.526);
+      // Fuel tank retaining straps, filler neck and sight glass.
+      for(const x of [-2.08,-.85,.85,2.08]){
+        k.box(mTruck,.092,.715,.052,x,.96,side*1.408);
+        k.box(mTruck,.092,.4,.06,x,.45,side*1.285,side*.77,0,0);
+      }
+      k.cyl(mFrame,.105,.115,'z',-1.6,1.1,side*1.445,10);
+      k.cyl(mStripe,.077,.025,'z',-1.6,1.1,side*1.51,10);
+      k.box(mFrame,1.14,.13,.055,0,.8,side*1.414);
+      for(const x of [-.39,-.22,-.05,.12,.29]) k.box(mSteel,.1,.022,.026,x,.8,side*1.45);
+      // Corner steps, grab irons, end ladders and pilot plumbing.
+      for(const end of [-1,1]){
+        for(let i=0;i<3;i++) k.box(mStripe,.52,.038,.043,end*9.42,.44+i*.42,side*1.53);
+        pipeRun(k,mHand,.026,[[end*9.14,1.7,side*1.51],[end*9.14,1.12,side*1.51],[end*9.37,.85,side*1.51]]);
+        k.box(mFrame,.055,.54,.065,end*9.956,1.42,side*1.425);
+        for(let i=0;i<3;i++){
+          const z=side*(.4+i*.165);
+          pipeRun(k,mTruck,.036,[[end*9.95,1.14,z],[end*10.13,1.02,z],[end*10.19,.62,z+side*.115],[end*10.24,.57,z+side*.18]]);
+          k.cyl(mSteel,.049,.066,'x',end*10.24,.57,z+side*.18,6);
+        }
+      }
+      for(let i=0;i<5;i++) k.box(mHand,.08,.029,.46,-8.472,2.05+i*.38,side*.712);
+      for(const y of [2.44,2.73,3.02]) k.box(mHand,.08,.026,.35,8.064,y,side*.733);
+      k.box(mTruck,.045,.62,.055,10.13,.5,side*1.29,0,0,.45);
+      k.box(mSteel,.042,.047,1.35,10.263,.177,side*.737);
+      k.box(mGun,.046,.26,.36,9.73,1.91,side*.95);
+      k.box(mGun,.24,.04,.35,9.69,2.056,side*.95);
+    }
+    // Fixed guards stand proud of the animated fan discs.
+    for(const x of [-5.15,-6.4,-7.65,.2]){
+      const y=HT+(x>0?.231:.204);
+      for(let i=0;i<4;i++) k.box(mRoofL,1.075,.028,.029,x,y,0,0,i*PI/4,0);
+      k.cyl(mRoofL,.114,.045,'y',x,y,0,12);
+    }
+    k.box(mSoot,.78,.027,.314,-1.9,HT+.29,0);
+    for(const z of [-.2,.2]) k.box(mGun,.95,.085,.045,-1.9,HT+.295,z);
+    // Small cast railway badge on the short hood, with two painted wings.
+    for(const side of [-1,1]) for(let i=0;i<3;i++){
+      const width=.64-.1*i;
+      k.box(mStripe,.03,.048,width,8.025,2.889-i*.09,side*(.145+width/2));
+    }
+    k.cyl(mBrass,.235,.05,'x',8.07,2.79,0,20);
+    k.cyl(mFrame,.205,.034,'x',8.108,2.79,0,20);
+    k.geo(new T.PlaneGeometry(.35,.13),fleetPlate,8.131,2.79,0,PI/2);
+    k.geo(new T.PlaneGeometry(.85,.32),fleetPlate,-8.428,3.53,0,-PI/2);
+  }
   // --- cab interior (seen in cab view)
   k.box(mCabIn,.04,1.64,2.9,5.64,2.48,0); k.box(mCabIn,.04,.2,2.9,5.64,4.12,0); k.box(mCabIn,.04,2.5,2.9,3.27,2.97,0); k.box(mCabIn,2.38,.04,2.9,4.45,4.22,0); k.box(mCabIn,2.38,.06,2.9,4.45,DK+.06,0);
   for(const zs of [-1,1]){ k.box(mCabIn,2.38,1.64,.04,4.45,2.48,zs*1.44); k.box(mCabIn,2.38,.2,.04,4.45,4.12,zs*1.44); k.box(mCabIn,.12,.74,.04,3.85,3.66,zs*1.44); k.box(mCabIn,.12,.74,.04,5.2,3.66,zs*1.44);
@@ -1979,7 +2095,7 @@ function buildLoco(LV){ LV=LV||LIVERY_UP; { const mBody=LV.body, bodyMat=LV.body
   for(const zs of [-1,1]){ const nb=new T.Mesh(new T.PlaneGeometry(.66,.27),new T.MeshBasicMaterial({map:numTex})); nb.position.set(5.775,CE,zs*.82); nb.rotation.y=PI/2; grp.add(nb); }
   const nameTex=textTex(LV.name,1024,112,{fg:LV.fg,size:.72,wear:LV.wear}), noTex=textTex(LV.num,256,96,{fg:LV.fg,size:.8,wear:160});
   for(const zs of [-1,1]){ decal(grp,nameTex,LV.nameW,W?.52:.62,W?-2.6:-2.9,W?2.86:3.12,zs*(HW+.014)); decal(grp,noTex,1.1,.42,4.9,2.72,zs*1.503); }
-  grp.userData.glows=[glow(grp,6.0,CE,0,3.2),glow(grp,9.9,DK+.2,.95,2.2),glow(grp,9.9,DK+.2,-.95,2.2)]; grp.userData.beams=[addBeam(grp,5.9,CE,0,1.0)]; grp.userData.whistle=whistle;
+  grp.userData.glows=[glow(grp,6.0,CE,0,LV===LIVERY_UP?1.95:3.2),glow(grp,9.9,DK+.2,.95,LV===LIVERY_UP?1.23:2.2),glow(grp,9.9,DK+.2,-.95,LV===LIVERY_UP?1.23:2.2)]; grp.userData.beams=[addBeam(grp,5.9,CE,0,1.0)]; grp.userData.whistle=whistle;
   addBlob(grp,22,3.5); grp.rotation.order='YXZ'; return grp; }
 }
 /* army loads for the Army Transport train: tanks, jeeps and supplies */
@@ -2202,12 +2318,12 @@ function buildSteam(){
     fb.add(barGeo(.022,[11.8,3.38,zs*1.45],[12.86,2.3,zs*1.52]),mSteel); fk.cyl(mSteel,.022,.9,'y',12.86,1.86,zs*1.52,6);
     fk.cyl(mGun,.035,.36,'y',13.25,1.56,zs*1.38,6); }   // flag sockets
   // headlight on its pedestal in front of the smokebox door
-  fk.box(mGun,.2,.4,.2,10.42,2.76,0); fk.cyl(mSB,.26,.46,'x',10.45,3.17,0,18); fk.cyl(mSB,.3,.08,'x',10.66,3.17,0,18); fk.cyl(mSteel,.25,.03,'x',10.705,3.17,0,18); fk.cyl(mLamp,.22,.02,'x',10.72,3.17,0,18);
+  fk.box(mGun,.2,.4,.2,10.42,2.76,0); fk.cyl(mSB,.26,.46,'x',10.45,3.17,0,18); fk.cyl(mSB,.3,.08,'x',10.66,3.17,0,18); fk.cyl(mSteel,.25,.03,'x',10.705,3.17,0,18);
   fk.box(mSB,.2,.03,.5,10.72,3.48,0,0,0,-.2);
   // cast-steel pilot: steep face with two rows of slots, coupler pocket and front coupler
   { const s=new T.Shape(); s.moveTo(12.6,1.42); s.lineTo(13.62,1.42); s.lineTo(13.85,.34); s.lineTo(13.85,.16); s.lineTo(12.95,.16); s.lineTo(12.6,.7); s.lineTo(12.6,1.42); const g=new T.ExtrudeGeometry(s,{depth:3.1,bevelEnabled:false}); g.translate(0,0,-1.55); fb.add(g,mGun); }
   for(let i=0;i<6;i++) for(const zs of [-1,1]){ const z=zs*(.42+i*.2); fk.box(mSoot,.03,.4,.13,13.7,1.096,z,0,0,.21); fk.box(mSoot,.03,.38,.13,13.797,.642,z,0,0,.21); }
-  fk.box(mSoot,.03,.52,.5,13.735,.93,0,0,0,.21); fk.box(mSteel,.46,.24,.28,13.98,.86,0); fk.box(mSteel,.18,.34,.36,14.26,.86,0);
+  fk.box(mSoot,.03,.52,.5,13.735,.93,0,0,0,.21); coupler(fk,14.25,1,13.73,{lever:1.31});
   // ---- rear engine and boiler (fixed): bed, cradle under the firebox and cab, cylinders, waist sheets, ash pan, trailing truck with outside frames ----
   k.box(mGun,13.6,.5,1.06,-5.3,1.25,0); k.box(mGun,3.7,.34,2.3,-10.35,1.62,0); k.box(mSteel,.5,.2,.3,-12.35,.95,0);
   cylBlock(b,k,CYL[1]); gearFrame(k,1); k.box(mGun,1.3,.5,1.5,.85,2.12,0); for(const x of [-1.6,-3.4]) k.box(mGun,.08,.7,1.3,x,1.82,0);
@@ -2216,7 +2332,7 @@ function buildSteam(){
     for(const x of [-8.7,-10.33]) k.cyl(mSteel,.1,.05,'z',x,.53,zs*1.1,10); }
   smallWheel(b,k,-8.7,.53); smallWheel(b,k,-10.33,.53);
   // graphite smokebox: riveted shell, front plate, door with dogs, hinges and latch, hand rail over the top
-  { const sb=smokeboxTex(); revolveX(b,std({color:0x6a6e72,map:sb.map,bumpMap:sb.bump,bumpScale:.012,roughness:.5,metalness:.75}),[[5.7,SR],[9.72,SR],[9.8,SR-.035],[9.83,SR-.13]],44,BY); }
+  { const sb=smokeboxTex(); revolveX(b,std({color:0x53575a,map:sb.map,bumpMap:sb.bump,bumpScale:.018,roughness:.63,metalness:.62}),[[5.7,SR],[9.72,SR],[9.8,SR-.035],[9.83,SR-.13]],44,BY); }
   k.geo(new T.CircleGeometry(SR-.13,44),mSmokeBox,9.83,BY,0,PI/2);
   { const g=new T.SphereGeometry(.8,28,7,0,PI*2,0,PI/2); g.rotateZ(-PI/2); g.scale(.2,1,1); b.add(g,mSmokeBox,MX(9.83,BY,0)); }
   ring(mGun,.8,.035,9.85);
@@ -2235,7 +2351,7 @@ function buildSteam(){
   slab(mSB,.48,.44,.37,8.25,BY+SR-.08);
   for(const dx of [-.48,.48]){ { const g=new T.TorusGeometry(.34,.045,6,22); g.rotateX(PI/2); b.add(g,mSB,MX(8.25+dx,BY+SR+.29,0)); } { const g=new T.CircleGeometry(.32,20); g.rotateX(-PI/2); b.add(g,mSoot,MX(8.25+dx,BY+SR+.295,0)); } }
   // boiler jacket in three courses, and its bands
-  { const bt=boilerTex(); revolveX(b,std({map:bt.map,bumpMap:bt.bump,bumpScale:.012,roughnessMap:bt.rough,roughness:.9,metalness:.4,envMapIntensity:1.25}),[[-3.9,1.4],[-.9,1.39],[2.4,1.335],[5.68,1.27],[5.7,SR-.01]],48,BY); }
+  { const bt=boilerTex(); revolveX(b,std({map:bt.map,bumpMap:bt.bump,bumpScale:.012,roughnessMap:bt.rough,roughness:1.24,metalness:.42,envMapIntensity:.76}),[[-3.9,1.4],[-.9,1.39],[2.4,1.335],[5.68,1.27],[5.7,SR-.01]],48,BY); }
   for(let i=0;i<10;i++){ const x=5.372-i*.956; k.cyl(mSB,rAt(x)+.013,.06,'x',x,BY,0,44); }
   // firebox: lagged crown and upper sides in line with the boiler, bare side sheets with stay bolt caps down to the mud ring, just clear of the last two pairs of drivers
   { const pr=[[1.41,2.9],[1.41,BY]]; for(let i=1;i<16;i++){ const a=i/16*PI; pr.push([1.41*Math.cos(a),BY+1.41*Math.sin(a)]); } pr.push([-1.41,BY],[-1.41,2.9]); sweepX(b,mJacket,mJacket,pr,-9.3,-3.9); }
@@ -2278,6 +2394,67 @@ function buildSteam(){
     k.box(mGlassS,.03,.46,.2,-9.235,3.62,zs*1.5);
     k.cyl(mHand,.028,1.6,'y',-11.99,3.1,zs*1.7,6); k.cyl(mHand,.028,1.3,'y',-9.3,2.95,zs*1.72,6);
     for(let i=0;i<4;i++) k.box(mGun,.42,.04,.28,-11.65,.5+i*.45,zs*1.5); for(const dx of [-.2,.2]) k.box(mGun,.04,1.75,.04,-11.65+dx,1.3,zs*1.5); }
+  // Plumbing follows the tapered jacket. Keep everything behind the hinge on
+  // the boiler, with separate flexible connections on the swinging front bed.
+  for(const side of [-1,1]){
+    const run=(mat,r,pts)=>pipeRun(k,mat,r,pts.map(([x,y,z])=>[x,y,side*z]));
+    run(mGun,.065,[[-9.28,3.33,1.49],[-7.7,3.33,1.49],[-7.46,3.15,1.49],[-4.05,3.15,1.49],
+      [-3.75,3.36,1.48],[2.36,3.36,1.42],[2.7,3.17,1.42],[4.7,3.17,1.4],[4.9,3.45,1.4],[4.9,3.96,1.36]]);
+    run(mSteel,.024,[[-9.25,3.78,1.46],[-3.9,3.78,1.46],[5.6,3.78,1.32],[6,3.63,1.22],[9.52,3.63,1.22]]);
+    for(const x of [-8.45,-6.4,-4.42,-2.45,-.45,1.6,3.54,5.52,7.44,9.22]){
+      const z=x<5.7?rAt(x)+.016:1.16;
+      k.box(mGun,.046,.12,.17,x,3.78,side*z);
+    }
+    for(const x of [-8.2,-5.1,-2.2,.8,3.55]) k.cyl(mSB,.087,.1,'x',x,x<-7?3.33:x<-4||x>3?3.16:3.36,side*(x<0?1.48:1.41),8);
+    k.cyl(mBrass,.108,.09,'z',4.9,3.95,side*1.43,10);
+    k.cyl(mGun,.043,.1,'z',4.9,3.95,side*1.51,6);
+    // Compressor delivery lines, drain valves and air tank fittings.
+    run(mGun,.047,[[-8.9,2.68,1.47],[-2.2,2.68,1.47],[-1.95,2.49,1.47],[.24,2.49,1.47],[.53,2.69,1.48],[2.65,2.69,1.48]]);
+    run(mGun,.043,[[5.77,2.6,1.43],[6.02,2.6,1.43],[6.32,2.37,1.42],[8.76,2.37,1.42],[9.15,2.68,1.41]]);
+    for(const x of [2.61,5.79]) k.cyl(mGun,.105,.13,'x',x,2.62,side*1.4,8);
+    k.cyl(mBrass,.04,.2,'y',4.2,2.32,side*1.4,6);
+    // Sand delivery pipes turn down from the domes, behind the running board.
+    for(const x of [-3.22,-2.85,3.48,3.85]){
+      const r=rAt(x);
+      run(mGun,.03,[[x,4.88,.44],[x,4.63,.91],[x,4.31,r-.19],[x,3.93,r],[x,3.4,r+.055],[x-.31,2.93,r+.08]]);
+    }
+    k.cyl(mBrass,.158,.035,'z',8.99,3.36,side*1.17,16);
+    k.cyl(mGun,.117,.018,'z',8.99,3.36,side*1.195,16);
+    k.cyl(mBrass,.052,.016,'z',8.99,3.36,side*1.21,8);
+    for(const x of [-11.89,-9.4]) k.box(mSash,.055,1.62,.06,x,3.14,side*1.673);
+    k.box(mHand,2.66,.035,.035,-10.61,2.36,side*1.663);
+    // Front ladders, hinge braces and return bends on the air pump coils.
+    for(let i=0;i<4;i++){
+      const x=i%2?10.9:11.8;
+      fk.cyl(mGun,.046,.15,'y',x,2.795+i*.15,side*1.45,6);
+    }
+    pipeRun(fk,mGun,.055,[[10,2.27,side*1.28],[10.36,2.1,side*1.4],[11.62,2.1,side*1.4],[12,2.36,side*.86]]);
+    pipeRun(fk,mHand,.024,[[13.47,1.44,side*1.47],[13.47,1.94,side*1.47],[12.71,2.56,side*1.48],[12.32,2.56,side*1.48]]);
+    fk.box(mGun,.11,.92,.055,12.55,1.98,side*1.15,0,0,.12);
+    for(let i=0;i<3;i++) fk.box(mHand,.04,.027,.45,12.92-i*.2,1.74+i*.28,side*1.36);
+    for(let i=0;i<6;i++) fk.box(mGun,.06,.94,.038,13.77,.84,side*(.32+i*.2),0,0,.21);
+    for(const y of [.32,.86,1.38]) fk.box(mGun,.062,.052,1.32,13.88-(y-.32)*.212,y,side*.88);
+    for(const z of [.34,.86,1.43]) fk.cyl(mSteel,.029,.04,'x',13.69,1.36,side*z,6);
+  }
+  fk.box(mSteel,.055,.042,3.08,13.88,.195,0);
+  fk.box(mHand,.047,.045,3.16,12.26,2.54,0);
+  fk.box(mGun,.09,.42,1.02,12.58,2.14,0,0,0,.12);
+  fk.geo(new T.PlaneGeometry(.93,.34),fleetPlate,12.66,2.14,0,PI/2);
+  // Raised smokebox door latch, hinge pins, fasteners and headlight rim.
+  for(const y of [BY-.36,BY+.36]){
+    k.cyl(mGun,.052,.23,'y',9.946,y,-.94,8);
+    k.box(mGun,.085,.09,.39,9.955,y,-.74);
+  }
+  for(let i=0;i<14;i++){
+    const a=(i+.5)*PI/7;
+    k.cyl(mSteel,.03,.04,'x',9.91,BY+Math.cos(a)*.88,Math.sin(a)*.88,6);
+  }
+  fk.cyl(mBrass,.27,.034,'x',10.712,3.17,0,24);
+  fk.cyl(mLamp,.213,.034,'x',10.732,3.17,0,24);
+  for(const x of [-11.3,-10.65]){
+    k.box(mGun,.52,.06,.58,x,4.91,0);
+    k.box(mSB,.54,.04,.62,x,4.975,0);
+  }
   b.build(eng,true,true);
   /* Running gear. Boxpok drivers: a cast disc centre with oval openings, a crescent counterweight opposite the crank pin, hub, bright tire and flange. One axle is modelled, with its two cranks a quarter turn apart, and cloned eight times. */
   const mBox=std({color:0x25282a,roughness:.55,metalness:.45}), mHollow=std({color:0x030303,roughness:1,metalness:0}), mRod=std({color:0x9da1a4,roughness:.34,metalness:.95}), mRim=std({color:0xa4a7a8,roughness:.4,metalness:.85});
@@ -2345,7 +2522,7 @@ function buildSteam(){
   update(0);
   const noTex=textTex('8884',256,96,{fg:'#dedcd3',size:.86,wear:90});
   for(const zs of [-1,1]) decal(eng,noTex,1.25,.47,-10.9,2.74,zs*1.657);
-  eng.userData.glows=[glow(fIn,10.95,3.17,0,3.8)]; eng.userData.beams=[addBeam(fIn,10.85,3.17,0,1.15)]; addBlob(eng,27.4,3.6,.6); eng.rotation.order='YXZ';
+  eng.userData.glows=[glow(fIn,10.83,3.17,0,2.45)]; eng.userData.beams=[addBeam(fIn,10.85,3.17,0,1.15)]; addBlob(eng,27.4,3.6,.6); eng.rotation.order='YXZ';
   /* Cab interior, shown only in cab view from the engineer's seat on the right: backhead with firedoor, gauges, water glasses and valves, a throttle and brake handle that move, wooden floor, lined walls and the window openings. */
   const fpOnly=new T.Group(); fpOnly.visible=false; eng.add(fpOnly); eng.userData.fpOnly=fpOnly;
   { const ib=new Builder(), ik=kit(ib), lit=(c,o)=>{ const m=std(Object.assign({color:c,map:grimeTex,roughness:.8,metalness:.1},o||{})); m.emissive=m.color.clone().multiplyScalar(.25); return m; };
@@ -2388,11 +2565,41 @@ function buildSteam(){
   t.box(mGun,15.5,.4,2.9,.45,1.3,0);
   { const pr=profRound(1.55,1.45,4.45,.42,6), Hm=2.52, vs=Hm/profLen(pr), cols=[]; for(let x=.08;x<15.1;x+=1.502) cols.push(x); const tx=panelTex(2048,1024,15.1,Hm,vs,{dark:true,base:'#d6d6d6',rivRows:[.08,1.15,Hm-.05],rivCols:cols,seams:cols.map(x=>x+.05),roofSeam:1.502,roof:'rgba(0,0,0,.25)',streaks:150});
     { const tm=std({color:0x1e2124,map:tx.map,bumpMap:tx.bump,bumpScale:.014,roughness:.44,metalness:.5}); paintAlt.push([tm,0x1e2124]); sweepX(tb,tm,mSB,pr,-7.1,8.0); } }
-  t.box(mSteel,.8,.26,.3,-7.6,.9,0); t.box(mGun,1.0,.2,.4,8.3,1.0,0);
+  coupler(t,-7.99,-1,-7.22,{lever:1.15}); t.box(mGun,1.0,.2,.4,8.3,1.0,0);
   // fuel bunker with raised side boards up front, water hatches behind
   t.box(mSB,6.6,.3,2.46,4.4,4.52,0); t.box(mSB,6.8,.05,2.66,4.4,4.69,0);
-  for(const x of [2.7,5.6]){ t.cyl(mSB,.34,.12,'y',x,4.77,0,18); t.cyl(mGun,.38,.04,'y',x,4.85,0,18); t.box(mGun,.1,.05,.52,x,4.89,0); }
-  for(const z of [-.8,.8]) t.cyl(mGun,.05,.4,'y',1.5,4.9,z,8);
+  // Open bunker. The coal crown and individual chunks share the tender's
+  // material batches. A local pattern keeps the rest of the world seed intact.
+  for(const side of [-1,1]){
+    t.box(mSB,6.65,.42,.09,4.4,4.78,side*1.26);
+    t.box(mGun,6.75,.065,.13,4.4,5,side*1.26);
+    for(let i=0;i<7;i++) t.box(mGun,.075,.47,.062,1.23+i*1.055,4.76,side*1.33);
+    for(const x of [-6.94,7.82]) t.box(mGun,.065,2.44,.055,x,2.78,side*1.565);
+    for(const x of TAX){
+      t.box(mGun,.5,.055,.18,x,.76,side*1.2);
+      t.box(mGun,.33,.08,.16,x,.28,side*1.2);
+    }
+    // Rear marker housings, ladder stand-offs and draft sill steps.
+    t.cyl(mGun,.122,.23,'x',-7.17,3.74,side*1.28,12);
+    t.cyl(markerRed,.087,.035,'x',-7.3,3.74,side*1.28,12);
+    for(const y of [1.78,2.98,4.16]) t.box(mGun,.16,.05,.52,-7.15,y,side*.75);
+    for(const y of [.6,1.02,1.43]) t.box(mGun,.36,.065,.55,-7.4,y,side*1.14);
+    t.box(mGun,.07,.94,.045,-7.52,1.05,side*1.38);
+  }
+  for(const x of [1.12,7.68]) t.box(mSB,.085,.42,2.56,x,4.78,0);
+  const coal=new T.SphereGeometry(1,16,6,0,2*PI,0,PI/2);
+  coal.scale(3.26,.62,1.26); tb.add(coal,mSoot,MX(4.4,4.73,0));
+  for(let i=0;i<180;i++){
+    const a=i*2.4, r=Math.sqrt(i/180), h=Math.sqrt(1-r*r);
+    const g=new T.IcosahedronGeometry(.12+.048*Math.cos(i*7));
+    g.scale(1.35,.77,1);
+    tb.add(g,i%6?mSoot:mSB,MX(4.4+3.09*r*Math.cos(a),4.74+.58*h,1.13*r*Math.sin(a),a,i,0));
+  }
+  t.box(mGun,.1,.43,.96,-7.14,3.21,0);
+  t.geo(new T.PlaneGeometry(.9,.33),fleetPlate,-7.201,3.21,0,-PI/2);
+  t.box(mStripe,.04,.06,3.07,-7.114,2.97,0);
+  t.box(mStripe,.04,.06,3.07,-7.114,1.56,0);
+  t.box(mGun,.4,.09,2.96,-7.32,1.47,0);
   for(const x of [-2.2,-4.9]){ t.cyl(mSB,.44,.14,'y',x,4.51,0,18); t.cyl(mGun,.47,.04,'y',x,4.6,0,18); t.box(mGun,.3,.05,.12,x-.5,4.58,0); }
   for(const zs of [-1,1]){
     t.box(mStripe,15.1,.06,.02,.45,1.56,zs*1.562); t.box(mStripe,15.1,.06,.02,.45,2.97,zs*1.562);
@@ -3873,6 +4080,12 @@ function puffBatch(){ scene.updateMatrixWorld(); camera.updateMatrixWorld();
     for(let k=0;k<4;k++){ const v=j*4+k, a=v*3, c4=v*4; ctr[a]=x; ctr[a+1]=y; ctr[a+2]=zz; col[c4]=r; col[c4+1]=g; col[c4+2]=b; col[c4+3]=o; siz[a]=w; siz[a+1]=h; siz[a+2]=kd; } }
   if(n>start) run(start,n);
   if(n){ PUFF.aCtr.updateRange.count=n*12; PUFF.aCol.updateRange.count=n*16; PUFF.aSiz.updateRange.count=n*12; PUFF.aCtr.needsUpdate=PUFF.aCol.needsUpdate=PUFF.aSiz.needsUpdate=true; } }
+let titanOutlet=1;
+function stackX(lc){
+  if(!lc.bigSteam) return lc.stack[0];
+  titanOutlet=-titanOutlet;
+  return lc.stack[0]+titanOutlet*.48;
+}
 let smokeI=0,smokeT=0; const stackPos=new V3();
 
 /* ---------- game state ---------- */
@@ -4401,7 +4614,7 @@ function updateAudio(dt){ if(!A) return; const t=AT=AC.currentTime, sp=Math.abs(
   // wheel-phase synced steam chuff + synchronized stack exhaust pulse! An articulated engine has a second set of cylinders that drifts in and out of step with the first.
   if(isS&&sp>.25){ const cd=lc.chuff||1.36, ld=pw*(.75+.25*(G.psi===undefined?.8:G.psi)), live=V.xl&&!A.parked; A.chuff+=sp*dt; if(A.chuff>=cd&&t-A.lastChuff>.06){ A.chuff%=cd; A.lastChuff=t; A.beat=(A.beat+1)%4; if(live) chuffBeat(V,0,sp/cd,ld,t);
       if(pw>.15&&sp<5.8) burst('highpass',2600,clamp(cd/sp*.7,.12,.5),.012+.035*(1-sp/5.8));   // open cylinder cocks blow a hiss of steam and water with each stroke as the engine starts
-      if(lc.stack){ const sk2=P.sel.smoke===0?STEAM0:SMOKE[P.sel.smoke]; emit(lc.stack[0],lc.stack[1],lc.stack[2],sk2,(Math.random()-.5)*.6+1.1,(3.4+G.power*5.5)*sk2.rise*(lc.bigSteam?1.45:1.05),(Math.random()-.5)*.6+.5,Math.max(.45,G.power)); } }
+      if(lc.stack){ const sk2=P.sel.smoke===0?STEAM0:SMOKE[P.sel.smoke]; emit(stackX(lc),lc.stack[1],lc.stack[2],sk2,(Math.random()-.5)*.6+1.1,(3.4+G.power*5.5)*sk2.rise*(lc.bigSteam?1.45:1.05),(Math.random()-.5)*.6+.5,Math.max(.45,G.power)); } }
     if(live&&V.two){ A.chuff2+=sp*dt*1.013; if(A.chuff2>=cd&&t-A.lastChuff2>.06){ A.chuff2%=cd; A.lastChuff2=t; A.beat2=(A.beat2+1)%4; chuffBeat(V,1,sp/cd,ld,t); } } }
   // the engine's bell near a station. A steam engine's bell swings, so the clapper strikes twice a swing, one side a little louder than the other; a diesel's is rung by air at a steady rate
   if(bellOn()){ A.bell-=dt; if(A.bell<=0){ A.bellN^=1; if(isS){ A.bell=A.bellN?.44:.6; sample(A.bellBuf,0,A.bellN?.16:.12,(V.sz<.35?1.5:1)*(A.bellN?1:.985),A.echo); } else { A.bell=.31; sample(A.bellBuf,0,isP?.06:.11,isP?1.9:1.14,A.echo); } } } else A.bell=0;
@@ -9026,6 +9239,7 @@ const SMOKE=[
   {c:0xff55cc,o:4.2,sz:1.5,life:1.7,rise:1.5,pal:[0xff47b5,0x2de8ff,0xffe63b,0x52ff6e,0xb86bff]},
   {c:0xb2f5ff,o:2.4,sz:1.45,life:2.5,rise:1.25,pal:[0xb2f5ff,0xffc9f0,0xe6fff5,0xd8d2ff]}
 ];
+const ROAD_EXHAUST={c:0x373631,o:1.4,sz:1.25,life:.94,rise:1.15};
 const STEAMK={c:0xe6e6e2,o:1.5,sz:.85,life:.75,rise:.5}, STEAM0={c:0x8f8f8c,o:2.1,sz:1.75,life:1.75,rise:1.35}, COAL={c:0x030303,o:4,sz:2.6,life:1.8,rise:1.6}, SNOWP={c:0xf2f7ff,o:3.6,sz:1.9,life:1.15,rise:.75}, SPARK={c:0xffc240,o:5.5,sz:.22,life:.22,rise:.15};
 const TURBOK={c:0x38bdf8,o:5.2,sz:.95,life:.45,rise:.8,pal:[0x38bdf8,0x7dd3fc,0xfef08a,0xff8c1a]}, FWORK={c:0xffd84a,o:6.5,sz:.72,life:.95,rise:.25};
 const approach=(v,t,d)=>v<t?Math.min(t,v+d):Math.max(t,v-d);
@@ -9127,11 +9341,11 @@ function step(dt){
   const hornNow=input.horn&&!locked;
   if(hornNow) ditchT=8.0; else ditchT=Math.max(0,ditchT-dt);
   { const gl=loco.userData.glows; if(gl.length>2){ const fl=ditchT>0||bellOn()||G.cheer>0, ph=Math.floor(G.time*2.6)%2; gl[1].material.opacity=fl?(ph?1:.12):1; gl[2].material.opacity=fl?(ph?.12:1):1; } }
-  const sk=isSteam&&P.sel.smoke===0?STEAM0:SMOKE[P.sel.smoke], big=isSteam?1.5:1;
+  const sk=P.sel.smoke!==0?SMOKE[P.sel.smoke]:P.sel.loco===0?ROAD_EXHAUST:isSteam?STEAM0:SMOKE[0], big=isSteam?1.5:1;
   if(isPump&&loco.userData.update) loco.userData.update(G.roll);
   /* Smoke leaves the stack on a steady 30-a-second beat whatever the frame rate, so the plume is just as thick at 60 frames a second as it was at 30. At 30 the beat is simply the frame, as before. */
   let beats=1, bdt=dt; if(PERF.hz!==30){ beatT+=dt; beats=0; bdt=1/30; while(beatT>=1/30-1e-6&&beats<3){ beatT-=1/30; beats++; } if(beatT>.1) beatT=0; }
-  for(let b=0;b<beats;b++){ smokeT-=bdt; if(smokeT<=0&&LC.stack){ smokeT=lerp(.09,.018,G.power)*(isSteam?.8:1); emit(LC.stack[0],LC.stack[1],LC.stack[2],sk,(Math.random()-.5)*.6+.4,(2.2+G.power*5+Math.random())*sk.rise*big,(Math.random()-.5)*.6+.3,isSteam?Math.max(.35,G.power):G.power); } }
+  for(let b=0;b<beats;b++){ smokeT-=bdt; if(smokeT<=0&&LC.stack){ smokeT=sk===ROAD_EXHAUST?lerp(.24,.05,G.power):lerp(.09,.018,G.power)*(isSteam?.8:1); emit(stackX(LC),LC.stack[1],LC.stack[2],sk,(Math.random()-.5)*.6+.4,(2.2+G.power*5+Math.random())*sk.rise*big,(Math.random()-.5)*.6+.3,isSteam?Math.max(.35,G.power):G.power); } }
   { const on=input.coal&&!locked&&!!LC.stack&&(steamK||H.arcade); G.coal=approach(G.coal||0,on?1:0,dt*(on?3:1.2));
     if(steamK){ if(G.psi===undefined){ G.psi=.8; G.fire=.6; }
       if(on&&!G.stoking){ burst('bandpass',700,.22,.16); burst('lowpass',260,.3,.2,.16); } G.stoking=on;
@@ -9144,7 +9358,7 @@ function step(dt){
       if(G.popT>0){ G.popT-=dt; whistleT-=dt; if(whistleT<=0){ whistleT=.05; emit(isSteam?-3.2:(LC.stack[0]-3),isSteam?5.07:(LC.stack[1]-.5),0,STEAMK,(Math.random()-.5)*.4,7+Math.random()*2,(Math.random()-.5)*.4,.75); } }
       if(G.psi<.28&&G.power>.5&&!locked&&(G.lowN||0)<3&&G.time-(G.lowSaid||-99)>45){ G.lowSaid=G.time; G.lowN=(G.lowN||0)+1; toast('Steam is running low. Hold Stoke fire to shovel in coal.'); const b=$('bCoal'); b.classList.add('nudge'); setTimeout(()=>b.classList.remove('nudge'),5000); }
       psiT-=dt; if(psiT<=0){ psiT=.3; const psi=Math.round((.55+.45*G.psi)*(LC.psi||200)/5)*5, w=Math.round(G.psi*100); if(psi!==hud.psi){ hud.psi=psi; $('psiNum').textContent=psi; } if(w!==hud.psiW){ hud.psiW=w; $('psiFill').style.width=w+'%'; } const cls=G.popT>0?'pop':G.psi<.28?'low':''; if(cls!==hud.psiC){ hud.psiC=cls; $('psiBar').className=cls; } } }
-    if(G.coal>.05&&LC.stack){ coalT-=dt; while(coalT<=0){ coalT+=.05; emit(LC.stack[0]+(isSteam?(Math.random()<.5?-.4:.4):0),LC.stack[1],LC.stack[2],COAL,(Math.random()-.5)*1.4+.5,(6+Math.random()*5)*G.coal,(Math.random()-.5)*1.4+.3,1); } } }
+    if(G.coal>.05&&LC.stack){ coalT-=dt; while(coalT<=0){ coalT+=.05; emit(stackX(LC),LC.stack[1],LC.stack[2],COAL,(Math.random()-.5)*1.4+.5,(6+Math.random()*5)*G.coal,(Math.random()-.5)*1.4+.3,1); } } }
   // Pressurized white steam whistle plume when blowing horn on ANY steam engine
   if(LC.kind==='steam'&&(hornNow||previewT>0)){ whistleT-=dt; if(whistleT<=0){ whistleT=.04; const wx=isSteam?-5.0:(LC.stack?LC.stack[0]-2.2:0), wy=isSteam?4.98:(LC.stack?LC.stack[1]-.4:4.2); emit(wx,wy,.35,STEAMK,(Math.random()-.5)*.5,5.8+Math.random()*2,(Math.random()-.5)*.5,.75); } }
   // Universal cylinder-cock steam blowdown when starting up on ALL steam locomotives
@@ -9155,7 +9369,7 @@ function step(dt){
     if(!sandSaid&&!locked){ sandSaid=true; toast('Sanding the rails for grip on the mountain climb!'); }
   } else if((loco.userData.pitch||0)<.01) sandSaid=false;
   for(const p of smoke){ if(!p.on) continue; p.life+=dt; const u=p.life/p.max; if(u>=1){ p.on=false; continue; }
-    if(p.k===STEAM0||p.k===STEAMK||p.k===SMOKE[0]||p.k===COAL){
+    if(p.k===ROAD_EXHAUST||p.k===STEAM0||p.k===STEAMK||p.k===SMOKE[0]||p.k===COAL){
       // A crosswind takes over as the plume loses its initial momentum.
       const wind=SKY.mode===3?3.4:1.6;
       p.v.x+=(wind+.65*Math.sin(p.y*1.6+G.time)-p.v.x)*dt*.82;
