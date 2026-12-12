@@ -160,6 +160,7 @@ try{
         check(hid0&&shown&&!p.length&&held&&f1>f0&&gone&&!(await ev(IN+'.coal')),'Stoke fire appears only when the steam is low, and holding it feeds the fire'+(p.length?': '+p.join('; '):'')); }
       // 5. the menu, the helpers and the shop
       await tap('#moreBtn'); await sleep(200); await tap('#helpBtn'); const helpOn=await until("!document.getElementById('helpers').hidden",2000);
+      check(await ev("document.getElementById('helpScroll').scrollTop===0&&document.getElementById('helpScroll').getBoundingClientRect().bottom<=document.getElementById('helpClose').getBoundingClientRect().top"),'Helpers opens at the top with Done outside the scrolling area');
       await ev("[...document.querySelectorAll('#helpList .tog')].find(b=>/Arcade/.test(b.textContent)).click()"); await tap('#helpClose'); await sleep(300);
       p=await layout(HUD,{need:['#bTurbo'],targets:['.cbtn']}); check(helpOn&&!p.length&&await ev("document.getElementById('helpers').hidden&&window.__game.H.arcade"),'Helpers open from the menu, and the arcade Turbo button fits by the horn'+(p.length?': '+p.join('; '):'')); await shot(tag+'-2g-arcade');
       await ev("window.__game.H.arcade=false;window.__game.syncPad()");
@@ -169,6 +170,33 @@ try{
       await tap('#shopBtn'); const shopOn=await until("document.body.classList.contains('shopping')&&!document.getElementById('shop').hidden",2500); await sleep(300);
       p=await layout(['#shop'],{need:['#shop'],targets:['#shopClose']}); await shot(tag+'-2e-shop'); await tap('#shopClose'); await sleep(400);
       check(shopOn&&!p.length&&await ev("!document.body.classList.contains('shopping')&&document.getElementById('moreMenu').hidden"),'the Shop opens from the menu and closes again'+(p.length?': '+p.join('; '):''));
+      // Follow nested menus by touch. Bounding boxes alone miss controls covered by another panel.
+      const panel=async(id,buttons)=>{
+        await sleep(220);
+        const result=await ev(`(()=>{
+          const panels=[...document.querySelectorAll('.veil,#shop,#moreMenu')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible').map(e=>e.id);
+          const bad=${JSON.stringify(buttons)}.filter(key=>{
+            const el=document.getElementById(key); if(!el)return true;
+            const r=el.getBoundingClientRect();
+            return r.width<44||r.height<44||r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth||!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+          });
+          const root=document.getElementById('${id}');
+          return {panels,bad,overflow:root.scrollWidth>root.clientWidth+1};
+        })()`);
+        check(result.panels.join()===id&&!result.bad.length&&!result.overflow,id+' alone with reachable controls '+JSON.stringify(result));
+      };
+      await tap('#moreBtn'); await panel('moreMenu',['shopBtn','locoNow','helpBtn','bpBtn','lgBtn','tellBtn']);
+      await tap('#locoNow'); await panel('trainPick',['tpClose','tpToShop','tpBlue']);
+      await tap('#tpBlue'); await panel('bpVeil',['bpClose','bpNext','bpPrev']);
+      await tap('#bpClose'); await tap('#moreBtn'); await sleep(180); await tap('#lgBtn');
+      await panel('lgVeil',['lgClose']); await tap('#lgClose');
+      await tap('#moreBtn'); await sleep(180); await tap('#locoNow'); await sleep(200); await tap('#tpToShop');
+      await panel('shop',['shopClose','grp-body','grp-loco']);
+      await tap('#grp-body'); await sleep(180);
+      const box=await ev("(()=>{const r=document.querySelector('#shopList').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height-15,h:r.height}})()");
+      await slide(box,{x:box.x,y:box.y-box.h*.68}); await sleep(300);
+      check(box.h>=120&&await ev("document.getElementById('shopList').scrollTop>0"),'Paint items scroll by touch in a usable list');
+      await panel('shop',['shopClose','grp-loco']); await tap('#grp-loco'); await sleep(180); await tap('#shopClose'); await sleep(200);
       // 6. roll up to the platform and pull the lever down to stop there
       await ev(`(()=>{const g=window.__game,st=g.ST[g.G.target];g.G.s=((st.s-40)%g.L+g.L)%g.L;g.G.v=6})()`); await leverTo('mid'); await sleep(200); await shot(tag+'-2f-approach');
       await leverTo('bot');

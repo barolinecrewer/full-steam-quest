@@ -792,6 +792,62 @@ body.quizzing #dial,body.shopping #dial{display:none}
 #mmGrid #lgBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 5v15'/%3E%3C/svg%3E")}
 #mmGrid #fsBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6'/%3E%3C/svg%3E")}
 #mmGrid #tellBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M12 15V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2'/%3E%3C/svg%3E")}
+/* Keep the controls for the current screen, including its exit, clear of the driving HUD. */
+body:has(> #moreMenu:not([hidden]),> .veil:not([hidden]),> #shop:not([hidden])) :is(#dial,#bPower,#bHorn,#ctx,#minimap,#viewTag,#cabWipers,#switch,#calm){visibility:hidden}
+body:has(> .veil:not([hidden]),> #shop:not([hidden])) :is(#strip,#moreMenu,#toast){visibility:hidden}
+body:has(> #lock:not([hidden])) > .veil:not(#lock):not(#tell),body:has(> #lock:not([hidden])) > #shop{visibility:hidden}
+#moreMenu,#shopList,#helpScroll,#tell .card,.tpBody{overscroll-behavior:contain;touch-action:pan-y}
+#helpers .card{display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;padding:14px}
+#helpScroll{overflow-y:auto;min-height:0;margin:8px 0;padding:3px}
+#helpList{margin:0 0 8px}
+#helpList>*,#shopList>*,.tpBody>*{flex-shrink:0}
+#helpClose,#shopClose{flex:none;min-height:44px;padding:8px 14px}
+#helpScroll .ghost,.gradeGrid button,.tpBtn,.tpBlue,.lrnBtn,.tab,.chip{min-height:44px;min-width:44px}
+#helpScroll .ghost{margin:0}
+#helpList .gradeGrid{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+#trainPick .tpCard{box-sizing:border-box;width:min(680px,100%);max-height:min(100%,650px);padding:12px}
+.tpRight{flex:none}.tpXP{white-space:nowrap}
+.tpGrid{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
+#shopTabs{flex:none}
+#shopList{padding:5px 3px;scroll-padding:6px}
+#shopList .shopSubs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#shopList .tab{padding:4px 2px;letter-spacing:.02em}
+#shopList .chip{padding:4px 8px}
+#shopList .item{box-sizing:border-box}
+@media(max-height:690px){
+  #shopList .locoPreviewBar{order:1}
+  #shopList .shopSec{margin:0}
+  #shopList .tpTile{padding:6px}
+  #shopList .tpTile .tic{display:none}
+}
+body:has(> #tell:not([hidden])) > .veil:not(#tell){visibility:hidden}
+@media(max-width:520px){
+  .tpHead{flex-direction:column;align-items:stretch;gap:5px}
+  .tpHead h2{font-size:19px}.tpRight{justify-content:space-between;gap:4px}
+  .tpXP{padding:4px 6px}.tpBtn{padding:5px 8px}
+  #helpers,#trainPick{padding: max(8px,var(--st)) 8px max(8px,var(--sb))}
+  #helpers .card{padding:10px}
+}
+@media(max-width:720px) and (min-height:521px){
+  #shop{width:100%;height:clamp(385px,63%,530px);max-height:85%;padding:10px 10px max(10px,var(--sb))}
+}
+@media(max-height:520px){
+  #moreMenu{width:min(610px,calc(100% - var(--sl) - var(--sr)));padding:7px}
+  #mmGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  #mmGrid button{min-height:44px}
+  #mmHead{margin:0 4px 5px}
+  #helpers .card{padding:8px 12px}
+  #helpers .card>.label,#shop .shopHead .label{display:none}
+  #helpers h2,#shop h2{font-size:20px;margin:0}
+  #shop{gap:5px;padding: max(6px,var(--st)) max(10px,env(safe-area-inset-right)) max(6px,var(--sb)) 10px}
+  #shop .shopHead{align-items:center}
+  #shopWallet{display:flex;align-items:center;gap:5px;padding:4px 8px}
+  #shopWallet span{font-size:18px}
+  #shop .grp{min-height:44px;padding:3px 1px;font-size:11px}
+  #shop .ic{font-size:17px}
+  #tell .card{padding:10px 14px}#tell h2{font-size:20px}#tellText{height:72px}
+}
+@media(max-height:360px){#mmHead{display:none}}
 </style>
 
 <canvas id="c" aria-label="3D view of the freight train"></canvas>
@@ -846,7 +902,7 @@ body.quizzing #dial,body.shopping #dial{display:none}
       <div class="tpRight">
         <span class="tpXP"><span id="tpXP">0</span> XP</span>
         <button id="tpToShop" class="tpBtn" type="button">Customize →</button>
-        <button id="tpClose" class="tpBtn" type="button">✕</button>
+        <button id="tpClose" class="tpBtn" type="button" aria-label="Close train picker">✕</button>
       </div>
     </div>
     <div id="tpBody" class="tpBody"></div>
@@ -954,9 +1010,11 @@ body.quizzing #dial,body.shopping #dial{display:none}
   <div class="card" role="dialog" aria-labelledby="helpTitle">
     <div class="label">For grown-ups and engineers</div>
     <h2 id="helpTitle">Focus helpers</h2>
+    <div id="helpScroll">
     <div id="helpList"></div>
-    <button id="fixNow" class="ghost" type="button" style="margin:0 10px 0 0">Play a repair now</button>
-    <button id="giftBtn" class="ghost" type="button" style="margin:0 10px 0 0">Gift points</button>
+    <button id="fixNow" class="ghost" type="button">Play a repair now</button>
+    <button id="giftBtn" class="ghost" type="button">Gift points</button>
+    </div>
     <button id="helpClose" class="btn" type="button">Done</button>
   </div>
 </div>
@@ -4309,7 +4367,7 @@ function renderTrainPick(){
     body.append(g2);
   }
 }
-function openTrainPick(){ if(!G.started||G.busy||shopOpen||LIM.locked) return; $('moreMenu').hidden=true; pickOpen=true; G.menu=true; renderTrainPick(); $('trainPick').hidden=false; $('tpClose').focus(); }
+function openTrainPick(){ if(!G.started||G.busy||shopOpen||LIM.locked) return; menuShow(false); pickOpen=true; G.menu=true; renderTrainPick(); $('trainPick').hidden=false; $('tpBody').scrollTop=0; $('tpClose').focus(); }
 function closeTrainPick(){ if(!pickOpen) return; pickOpen=false; G.menu=false; $('trainPick').hidden=true; }
 function addXP(n){ const r0=rankOf(P.total); P.xp+=n; P.total+=n; applyLook(); saveGame(); const r1=rankOf(P.total); return r1>r0?RANKS[r1][1]:null; }
 const nCars=()=>P.sel.loco===2?1:4+P.sel.cars;
@@ -4335,20 +4393,21 @@ let shopOpen=false, shopWant=false, shopTab='loco', pv=null, camKeep=null;
 function canBuy(c){ return c.items.some((it,i)=>!P.own[c.key].includes(i)&&P.xp>=it[2]&&!(c.seq&&!P.own[c.key].includes(i-1))); }
 function clearPreview(){ if(pv){ P.sel[pv.key]=pv.real; pv=null; } }
 function shopOffset(){ const w=canvas.clientWidth||innerWidth, h=canvas.clientHeight||innerHeight; if(!shopOpen){ camera.clearViewOffset(); return; }
-  if(w>720) camera.setViewOffset(w,h,Math.min(420,w)/2,0,w,h); else if(h<=520) camera.setViewOffset(w,h,Math.min(390,w*.58)/2,0,w,h); else camera.setViewOffset(w,h,0,h*.29,w,h); }
+  const side=w>720||h<=520; camera.setViewOffset(w,h,side?$('shop').offsetWidth/2:0,side?0:$('shop').offsetHeight/2,w,h); }
 /* The shop is laid out in five sections, each with its own tabs, so the long lists stay short: Engines, Paint, Sound and smoke, Driver, Power. */
 const SHOP_GROUPS=[['Engines','🚂',['loco','units']],['Paint','🎨',['body','stripe','trim','flag']],['Sound','📯',['horn','smoke']],['Driver','🧢',['driver']],['Power','⚡',['eng','cars']]];
 const TAB_NAME={loco:'Pick an engine',units:'How many',body:'Body colour',stripe:'Stripe',trim:'Handrails',flag:'Flag',horn:'Horn',smoke:'Smoke',driver:'Driver',eng:'Speed',cars:'Cars'};
 let shopFilter='all';
 function renderShop(){ $('shopXP').textContent=P.xp; const tabs=$('shopTabs'); tabs.textContent=''; const loco=pv&&pv.key==='loco'?pv.real:P.sel.loco;
-  const go=key=>{ clearPreview(); shopTab=key; applyLook(); renderShop(); }, grp=SHOP_GROUPS.find(g=>g[2].includes(shopTab))||SHOP_GROUPS[0];
+  const go=key=>{ clearPreview(); shopTab=key; $('shopList').scrollTop=0; applyLook(); renderShop(); }, grp=SHOP_GROUPS.find(g=>g[2].includes(shopTab))||SHOP_GROUPS[0];
   const gbar=document.createElement('div'); gbar.className='shopGroups'; for(const g of SHOP_GROUPS){ const b=document.createElement('button'); b.type='button'; b.className='grp'+(g===grp?' on':''); b.id='grp-'+g[2][0]; const ic=document.createElement('span'); ic.className='ic'; ic.textContent=g[1]; const lb=document.createElement('span'); lb.textContent=g[0]; b.append(ic,lb);
     if(g[2].some(k=>canBuy(cat(k)))){ const dot=document.createElement('i'); dot.title='You can buy something here'; b.append(dot); } b.addEventListener('click',()=>go(g[2].includes(shopTab)?shopTab:g[2][0])); gbar.append(b); } tabs.append(gbar);
+  const root=$('shopList'); root.textContent='';
   if(grp[2].length>1){ const sub=document.createElement('div'); sub.className='shopSubs'; sub.setAttribute('role','tablist'); for(const key of grp[2]){ const c=cat(key), b=document.createElement('button'); b.type='button'; b.className='tab'+(key===shopTab?' on':''); b.id='tab-'+key; b.setAttribute('role','tab'); b.setAttribute('aria-selected',key===shopTab); b.textContent=TAB_NAME[key]||c.tab;
-      if(canBuy(c)){ const dot=document.createElement('i'); dot.title='You can buy something here'; b.append(dot); } b.addEventListener('click',()=>go(key)); sub.append(b); } tabs.append(sub); }
-  const c=cat(shopTab), root=$('shopList'); root.textContent='';
+      if(canBuy(c)){ const dot=document.createElement('i'); dot.title='You can buy something here'; b.append(dot); } b.addEventListener('click',()=>go(key)); sub.append(b); } root.append(sub); }
+  const c=cat(shopTab);
   { const fl=document.createElement('div'); fl.className='shopFilters'; const own=P.own[c.key].length, lab=document.createElement('span'); lab.className='count'; lab.textContent='You have '+own+' of '+c.items.length; fl.append(lab);
-    for(const f of [['all','All'],['mine','Mine'],['buy','Can buy']]){ const b=document.createElement('button'); b.type='button'; b.className='chip'+(shopFilter===f[0]?' on':''); b.id='filter-'+f[0]; b.textContent=f[1]; b.addEventListener('click',()=>{ shopFilter=f[0]; renderShop(); }); fl.append(b); } tabs.append(fl); }
+    for(const f of [['all','All'],['mine','Mine'],['buy','Can buy']]){ const b=document.createElement('button'); b.type='button'; b.className='chip'+(shopFilter===f[0]?' on':''); b.id='filter-'+f[0]; b.textContent=f[1]; b.addEventListener('click',()=>{ shopFilter=f[0]; renderShop(); }); fl.append(b); } root.append(fl); }
   if(c.key==='loco'){
     const cur=c.items[P.sel.loco]; if(cur){ const pb=document.createElement('p'); pb.className='locoPreviewBar'; pb.textContent=(LOCO_META[P.sel.loco]?LOCO_META[P.sel.loco][0]+' ':'')+cur[0]+(cur[1]?' : '+cur[1]:''); root.append(pb); }
     let shownG=0;
@@ -4394,8 +4453,8 @@ function renderShop(){ $('shopXP').textContent=P.xp; const tabs=$('shopTabs'); t
     c.items.forEach((it,i)=>{ if(!seen.has(i)) addRow(it,i); }); }
   else c.items.forEach(addRow);
   if(!shown){ const p=document.createElement('p'); p.className='shopNote'; p.textContent=shopFilter==='mine'?'Nothing here is yours yet.':shopFilter==='buy'?'Nothing here to buy right now. Answer questions and make deliveries to earn XP.':'Nothing here.'; root.append(p); } }
-function openShop(){ if(!G.started||G.busy||shopOpen) return; if(Math.abs(G.v)>.05){ G.v=0; G.acc=0; G.power=0; } shopWant=false;   /* the train stops on the spot for the shop */
-  camKeep={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,fp:G.fp}; if(G.fp) setView(false); cam.pitch=.16; cam.yaw=.9; shopOpen=true; document.body.classList.add('shopping'); shopOffset(); applyLook(); renderShop(); $('shop').hidden=false; $('shopClose').focus(); }
+function openShop(){ if(!G.started||G.busy||G.menu||LIM.locked||shopOpen) return; menuShow(false); if(Math.abs(G.v)>.05){ G.v=0; G.acc=0; G.power=0; } shopWant=false;   /* the train stops on the spot for the shop */
+  camKeep={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,fp:G.fp}; if(G.fp) setView(false); cam.pitch=.16; cam.yaw=.9; shopOpen=true; document.body.classList.add('shopping'); $('shop').hidden=false; shopOffset(); applyLook(); renderShop(); $('shopList').scrollTop=0; $('shopClose').focus(); }
 function closeShop(){ if(!shopOpen) return; clearPreview(); shopOpen=false; document.body.classList.remove('shopping'); $('shop').hidden=true; shopOffset(); applyLook();
   if(camKeep){ cam.yaw=camKeep.yaw; cam.pitch=camKeep.pitch; cam.dist=camKeep.dist; if(camKeep.fp) setView(true); camKeep=null; } saveGame(); }
 $('shopBtn').addEventListener('click',openShop); $('shopClose').addEventListener('click',closeShop);
@@ -4451,6 +4510,13 @@ function initAudio(){ if(AC) return; try{
   // four exhaust beats (no two beats of a real engine sound alike): a crack as the valve opens, a rush of steam up the stack that rings its hollow, and a thump from the smokebox
   const chuffs=[0,1,2,3].map(v=>mkBuf(.62,d=>{ ring(d,50+v*3,.5,15,0); ring(d,(50+v*3)*2.1,.2,24,0); let a=0, b=0, c=0, y1=0, y2=0, e1=1, e2=.9; const ka=pole(2600), kb=pole(520), kc=pole(130), w=2*PI*(205+v*14)/sr, r=Math.exp(-PI*90/sr), c1=2*r*Math.cos(w), c2=r*r, gs=(1-r)*2*Math.sin(w)*6, q1=Math.exp(-7.5/sr), q2=Math.exp(-55/sr);
       for(let i=0;i<d.length;i++){ const n=rnd(); a+=(n-a)*ka; b+=(n-b)*kb; c+=(n-c)*kc; const y=n+c1*y1-c2*y2; y2=y1; y1=y; d[i]=d[i]*Math.min(1,i/(sr*.004))+(a*.55+b*1.7+c*3.2+y*gs)*Math.min(1,i/(sr*.003))*(e1+e2); e1*=q1; e2*=q2; } }));
+  // Rod and crosshead knock. A narrow steel tap over a slower bearing thud.
+  const rods=[0,1].map(i=>mkBuf(.16,d=>{
+    for(const [hz,gain,dec] of [[116,.58,47],[326,.43,54],[879,.22,63],[1840,.18,88],[3470,.12,126]])
+      ring(d,hz*(1+i*.036),gain,dec,0);
+    let e=1; const q=Math.exp(-540/sr);
+    for(let j=0;j<d.length;j++){ d[j]=d[j]*Math.min(1,j/(sr*.0007))+rnd()*.38*e; e*=q; }
+  }));
   // locomotive bell: the knock of the clapper, then the bell's own out-of-tune family of tones (hum, prime, tierce, quint, nominal and the bright ones above), each dying at its own rate
   const bellBuf=mkBuf(1.5,d=>{ for(const [m,amp,dk] of [[.5,.3,1.9],[1,.55,2.6],[1.19,.5,3.2],[1.5,.28,3.8],[2,1,3.4],[2.52,.5,4.6],[3.01,.38,5.8],[3.67,.26,7.5],[4.33,.16,10],[5.42,.09,14]]) ring(d,655*m,amp,dk,Math.random()*6.28);
       let e=1; const q=Math.exp(-900/sr); for(let i=0;i<d.length;i++){ const t=i/sr; d[i]=d[i]*.3*Math.min(1,t/.0015)*Math.min(1,(1.5-t)/.15)+rnd()*.25*e; e*=q; } });
@@ -4479,7 +4545,7 @@ function initAudio(){ if(AC) return; try{
   // steel singing: flange squeal on curves, and brake shoes at the last of a stop. Both are very narrow bands of noise, so they waver the way the real thing does
   const sqG=aG(0), bsG=aG(0), bs1=aF('bandpass',1100,40), bs2=aF('bandpass',1950,55);
   aC(wn,aF('bandpass',2140,70),sqG,echo); aC(wn,aF('bandpass',3420,90),aG(.7),sqG); aC(wn,bs1,bsG,echo); aC(wn,bs2,aG(.5),bsG);
-  A={master,world,cab,echo,rail,rvS,tunS,cabLP,nb,brown,clackBuf,chuffs,bellBuf,clankBuf,pumpBuf,dzA,dzB,hornW,whisW,rumLP,rumG,rollF,rollG,windF,windG,brG,sqG,bsG,bs1,bs2,horns:[],HORN,v:{lc:null,all:[]},ai:null,sl:[],slT:[],
+  A={master,world,cab,echo,rail,rvS,tunS,cabLP,nb,brown,clackBuf,rods,chuffs,bellBuf,clankBuf,pumpBuf,dzA,dzB,hornW,whisW,rumLP,rumG,rollF,rollG,windF,windG,brG,sqG,bsG,bs1,bs2,horns:[],HORN,v:{lc:null,all:[]},ai:null,sl:[],slT:[],
      parked:false,rpm:.2,tb:0,heat:0,fan:0,joint:0,bell:0,bellN:0,lastBrake:0,chuff:0,chuff2:0,lastChuff:0,lastChuff2:0,beat:0,beat2:0,cmp:3,cmpOn:0,cmpN:0,spit:9,aiT:0,echoT:0,pop:false};
  }catch(e){ AC=null; A=null; } audioPark(); }
 /* The engine's own voice. It is built when an engine is chosen and the last one is taken down, so only one kind of engine is ever running. */
@@ -4487,10 +4553,18 @@ function voiceStart(lc){ const k=lc.kind, v={lc,kind:k,all:[]}; AV=v.all;
   try{
   if(k==='diesel'){ // the two engine loops, started together so they stay in step, then the stack and engine room colour the sound (so those tones stay put as the revs climb)
     v.a=aN(A.dzA,0); v.b=aN(A.dzB,0); v.ga=aG(0); v.gb=aG(0); v.pk=aF('peaking',105,1.1,6); v.lp=aF('lowpass',900,.7); v.eg=aG(0); aC(v.a,v.ga,v.pk); aC(v.b,v.gb,v.pk); aC(v.pk,v.lp,v.eg,A.world); aC(v.eg,aF('lowpass',230,.8),aG(.6),A.cab);
-    v.tw=aO('sine',1500); v.tg=aG(0); aC(v.tw,v.tg,A.world);   // turbocharger whine
+    // Turbo air rush follows the engine. Gear mesh follows the axle even when coasting.
+    v.tw=aO('sine',1500); v.tg=aG(0); aC(v.tw,v.tg,A.world);
+    v.intake=aF('bandpass',950,2); v.air=aG(0); aC(aN(A.nb),v.intake,v.air,A.world);
+    v.gear=aO('sine',70); v.mesh=aG(0); aC(v.gear,v.mesh,A.world); aC(v.mesh,aG(.55),A.cab);
+    aC(aN(A.nb),aF('lowpass',12),aG(240),v.tw.detune);
     v.ff=aF('bandpass',380,1.4); v.fg=aG(0); aC(aN(A.nb),v.ff,v.fg,A.world); }   // radiator fan, and the howl of the dynamic brake fans
   else if(k==='steam'){ const sz=lc.bigSteam?1:lc.psi>=250?.9:lc.psi?.28:lc.axles.length<3?.2:lc.chuff<.8?.42:.5; v.sz=sz; v.two=!!lc.bigSteam||lc.axles.length>=14; v.vol=.55+.45*sz;   // how big the engine's voice is, and whether it is two engines under one boiler
-    v.xl=aF('lowpass',900,.6); aC(v.xl,A.echo);   // every exhaust beat goes through this: dull when drifting, sharp when working hard
+    v.xl=aF('lowpass',900,.6); aC(v.xl,A.echo);
+    // Hollow stack response and short cab reflections carry the exhaust on small speakers.
+    aC(v.xl,aF('bandpass',390-155*sz,3.6),aG(.52),A.echo);
+    aC(v.xl,aF('bandpass',570,1.8),aG(.24),A.cab);
+    v.leak=aG(0); aC(aN(A.nb),aF('bandpass',2350,.95),v.leak,A.world);   // every exhaust beat goes through this: dull when drifting, sharp when working hard
     v.rf=aF('bandpass',330,.6); v.rg=aG(0); aC(aN(A.nb),v.rf,v.rg,v.xl);   // the steady roar the beats blur into at speed
     v.fg=aG(0); aC(aN(A.brown),aF('bandpass',420,.45),v.fg,A.world); aC(v.fg,aG(2.2),A.cab);   // the fire and the blower
     if(sz>.8){ v.dg=aG(.0012); aC(aO('sine',1870),v.dg,A.world); } }   // the steam turbine that makes the electric light: a thin steady whine
@@ -4499,8 +4573,9 @@ function voiceStart(lc){ const k=lc.kind, v={lc,kind:k,all:[]}; AV=v.all;
   }catch(e){} AV=null; return v; }
 /* The other train: its own rumble and engine, and a horn whose pitch is bent by how fast the two trains are closing (the Doppler drop as it goes by). Built when it comes near, taken down when it has gone. */
 function aiStart(){ const v={all:[],j:0,arm:false}; AV=v.all;
-  try{ v.g=aG(0); v.lp=aF('lowpass',900,.5); const en=aN(A.dzB,0); en.playbackRate.value=2.1; aC(aN(A.brown),aF('lowpass',170),aG(1),v.lp); aC(en,aF('lowpass',700,.6),aG(.5),v.lp); aC(v.lp,v.g,A.world);
-    v.hg=aG(0); const pk=aF('peaking',1100,.8,6); v.os=[311.1,370,493.9].map(f=>{ const o=aO(A.hornW,f); o.dc=(Math.random()-.5)*16; aC(o,aG(.11),pk); return o; }); aC(pk,aF('lowpass',3000,.6),v.hg,A.echo);
+  try{ v.pan=AC.createStereoPanner?aK(AC.createStereoPanner()):aG(1); v.pan.connect(A.world);
+    v.g=aG(0); v.lp=aF('lowpass',900,.5); const en=v.engine=aN(A.dzB,0); en.playbackRate.value=2.1; aC(aN(A.brown),aF('lowpass',170),aG(1),v.lp); aC(en,aF('lowpass',700,.6),aG(.5),v.lp); aC(v.lp,v.g,v.pan);
+    v.hg=aG(0); const pk=aF('peaking',1100,.8,6); v.os=[311.1,370,493.9].map(f=>{ const o=aO(A.hornW,f); o.dc=(Math.random()-.5)*16; aC(o,aG(.11),pk); return o; }); aC(pk,aF('lowpass',3000,.6),v.hg,v.pan); aC(v.hg,A.rvS);
   }catch(e){} AV=null; return v; }
 function hornStart(hi){ const d=A.HORN[hi]||A.HORN[0], k=d[6], t=AC.currentTime, h={hi,v:0,off:t,lv:.72,at:.03,rt:.1,on:null,rel:null,all:[]}; AV=h.all; const g=h.g=aG(0), f=aF('lowpass',d[2]); aC(f,g,A.echo);
   if(k==='air'){ // each bell speaks a few hundredths of a second after the first, starts flat and settles, and none is quite in tune; a puff of air leads it. It stops cleanly, with a slight sag.
@@ -4548,21 +4623,30 @@ function playTurboWhoosh(){ burst('bandpass',620,.65,.28); tone(180,0,.45,'sawto
 function playFireworkPop(delay){ if(!AC||!A||A.parked) return; burst('lowpass',320,.38,.32,delay); burst('highpass',1800,.24,.14,delay+.02); tone(920,Math.max(0,delay-.28),.26,'sine',.04); }
 // one exhaust beat up the stack: e is which engine of an articulated pair, rate is beats a second. Loud, long and sharp when working hard and slow; soft and short when drifting; fading into the roar as the beats run together
 function chuffBeat(V,e,rate,ld,t){ const blur=1/(1+rate*rate/80), bt=e?A.beat2:A.beat, vol=V.vol*(.13+.87*ld)*(.3+.7*blur)*[1,.8,.92,.74][bt]*(V.two?.8:1)*(.9+Math.random()*.2)*.42, len=clamp(.6/rate,.05,.36)*(1.2-.45*ld);
-  const n=AC.createBufferSource(), g=AC.createGain(); n.buffer=A.chuffs[(bt+e)&3]; n.playbackRate.value=1.52-.82*V.sz+ld*.1+Math.random()*.04; g.gain.setValueAtTime(vol,t); g.gain.setTargetAtTime(0,t+len*.4,len*.3); n.connect(g); g.connect(V.xl); n.onended=()=>{ n.disconnect(); g.disconnect(); }; n.start(t); n.stop(t+len*2.2); }
+  // As the regulator closes the rods remain audible over the fading exhaust.
+  if(rate<12 && (bt&1)===0) sample(A.rods[(bt>>1)^e],t-AC.currentTime+.024,
+    (.105-.05*ld)*V.vol*(V.two?.74:1),1.21-.32*V.sz+e*.055,A.rail);
+  const n=AC.createBufferSource(), g=AC.createGain(); n.buffer=A.chuffs[(bt+e)&3]; const pitch=1.52-.82*V.sz+ld*.1+Math.random()*.04+e*.028;
+  n.playbackRate.setValueAtTime(pitch*1.12,t); n.playbackRate.setTargetAtTime(pitch*.96,t,len*.26); g.gain.setValueAtTime(vol,t); g.gain.setTargetAtTime(0,t+len*.4,len*.3); n.connect(g); g.connect(V.xl); n.onended=()=>{ n.disconnect(); g.disconnect(); }; n.start(t); n.stop(t+len*2.2); }
 function updateAudio(dt){ if(!A) return; const t=AT=AC.currentTime, sp=Math.abs(G.v), lc=LC, isS=lc.kind==='steam', isP=lc.kind==='pump', isE=lc.kind==='electric', dz=lc.kind==='diesel', hi=P.sel.horn===0?(DEF_HORN[P.sel.loco]||0):P.sel.horn===14?0:P.sel.horn>=15?P.sel.horn+6:P.sel.horn, u=Math.min(1,sp/27), inCab=G.fp&&!shopOpen, coal=G.coal||0, pw=G.power, still=sp<.5&&pw<.05;
-  if(A.v.lc!==lc&&!A.parked){ voiceEnd(A.v); A.v=voiceStart(lc); A.cmp=2; A.cmpOn=isS?5:0; A.chuff=0; A.chuff2=(lc.chuff||1.36)*.37; } const V=A.v;
+  if(A.v.lc!==lc&&!A.parked){ voiceEnd(A.v); A.v=voiceStart(lc); A.rpm=.2; A.tb=A.heat=A.fan=0; A.cmp=2; A.cmpOn=isS?5:0; A.chuff=0; A.chuff2=(lc.chuff||1.36)*.37; } const V=A.v;
   const onBr=BR.on&&G.s>BR.s0&&G.s<BR.s1, tun=TUNNEL.mix||0; A.echoT=Math.max(0,A.echoT-dt);
   aSet(A.cabLP.frequency,inCab?(isS?5200:isE?3200:1500):18000,.15); aSet(A.cab.gain,inCab?1:0,.15);
   aSet(A.rvS.gain,(inCab?.5:1)*(.2+tun*.25+(A.echoT>0?.15:0)),.12); aSet(A.tunS.gain,tun*.24,.12);   // a little echo in the open, a lot in the tunnel
   if(dz&&V.eg){ // eight notches of revs, which lag the throttle; the turbo spools up behind the revs; the radiator fan cuts in when the engine has worked hard for a while
     const tgt=.2+.8*Math.max(Math.round(pw*8)/8,coal); A.rpm+=(tgt-A.rpm)*Math.min(1,dt*(tgt>A.rpm?.8:1.1)); const r=A.rpm, ld=Math.max(pw,coal*.6), rate=1+(r-.2)*2.32, db=G.brake>.3&&sp>3?G.brake*Math.min(1,sp/9):0;
     aSet(V.a.playbackRate,rate,.06); aSet(V.b.playbackRate,rate,.06); aSet(V.ga.gain,Math.cos(ld*PI/2),.12); aSet(V.gb.gain,Math.sin(ld*PI/2),.12); aSet(V.lp.frequency,650+500*r+1500*ld,.1); aSet(V.eg.gain,(.17+.12*r+.09*ld)*(1+.2*(nUnits()-1)),.1);
-    A.tb+=((r-.2)/.8*(.3+.7*ld)-A.tb)*Math.min(1,dt*.5); aSet(V.tw.frequency,1500+3300*A.tb,.1); aSet(V.tg.gain,.012*A.tb*A.tb,.1);
+    A.tb+=((r-.2)/.8*(.3+.7*ld)-A.tb)*Math.min(1,dt*.5); aSet(V.tw.frequency,1500+3300*A.tb,.1); aSet(V.tg.gain,.007*A.tb*A.tb,.1);
+    aSet(V.intake.frequency,780+1560*A.tb,.14);
+    aSet(V.air.gain,.008+.065*A.tb+.075*Math.max(0,A.tb-ld),.12);
+    aSet(V.gear.frequency,Math.max(30,sp*62/PI),.045);
+    aSet(V.mesh.gain,Math.min(1,sp/5)*(.004+.012*ld+.009*db),.09);
     A.heat+=(ld*r-A.heat)*Math.min(1,dt*.07); if(A.heat>.5) A.fan=1; else if(A.heat<.25) A.fan=0; aSet(V.ff.frequency,db>.05?620:380,.3); aSet(V.fg.gain,.03*A.fan+.1*db,.4);
     if(still){ A.spit-=dt; if(A.spit<=0){ A.spit=14+Math.random()*16; burst('highpass',4200,.16,.03); burst('bandpass',900,.05,.025); }   // the spitter valve clearing water from the air tanks
       A.cmp-=dt; if(A.cmp<=0){ A.cmp=.14; if(A.cmpOn>0){ A.cmpOn-=.14; sample(A.pumpBuf,0,.07,1.9+Math.random()*.06); } else if(Math.random()<.004){ A.cmpOn=4; } } } }   // the air compressor rattles away for a few seconds now and then
   if(isS&&V.xl){ const sz=V.sz, ld=pw*(.75+.25*(G.psi===undefined?.8:G.psi));
     aSet(V.xl.frequency,(600+3900*Math.pow(ld,1.3))*(1.3-.45*sz)+sp*16,.07); aSet(V.rf.frequency,(250+170*ld)*(1.45-.55*sz),.2); { const rate=sp/(lc.chuff||1.36), bl=rate*rate/(80+rate*rate); aSet(V.rg.gain,V.vol*(.03*Math.min(1,sp/4)+ld*bl*.45),.12); }
+    aSet(V.leak.gain,(.013+.028*ld)*(.6+.4*(G.psi??1))*(1+.12*Math.sin(t*2.1)),.12);
     aSet(V.fg.gain,(.025+.05*ld+coal*.3)*(.5+.5*sz),.12);
     if(still&&sz>.35){ A.cmp-=dt; if(A.cmp<=0){ if(A.cmpOn>0){ A.cmpN^=1; A.cmp=A.cmpN?.42:.6; A.cmpOn-=A.cmp; sample(A.pumpBuf,0,.16,A.cmpN?.9:.78); } else { A.cmp=5+Math.random()*9; A.cmpOn=4+Math.random()*3; } } }   // the air pump thumping away while the engine stands
     { const pop=G.popT>0; if(pop&&!A.pop){ sample(A.pumpBuf,0,.3,1.5); burst('bandpass',1700,1.6,.07); burst('highpass',4200,1.5,.04); } A.pop=pop; } }   // the safety valve lifting: a pop, then a roar of steam
@@ -4586,10 +4670,23 @@ function updateAudio(dt){ if(!A) return; const t=AT=AC.currentTime, sp=Math.abs(
   // air brakes: a hiss from the brake valve and the rigging pulling the shoes on; then the release, air let go down the train and the rigging dropping back
   if(!isP){ if(A.lastBrake<.15&&G.brake>=.15){ burst('bandpass',2100,.9,.045,0,inCab?A.cab:A.world); sample(A.clankBuf,.2,.07,.6); }
     if(A.lastBrake>.7&&G.brake<.7&&!G.busy){ burst('highpass',2600,.55,.07); burst('bandpass',1500,1.1,.03); sample(A.clankBuf,.12,.05,.72); A.cmpOn=Math.max(A.cmpOn,dz?3:5); A.cmp=Math.min(A.cmp,1.2); } } A.lastBrake=G.brake;
-  // rail joints every 39 feet: each axle of the locomotive and the first cars clicks over in turn
-  if(sp>.8){ A.joint+=sp*dt; if(A.joint>=11.9){ A.joint-=11.9; const vol=.4*Math.min(1,.3+sp/13), ax=lc.axles||AX_D, lead=-ax[0], n=Math.min(2,nCars());
-      const hit=o=>{ const d=Math.max(0,o+lead), del=d/sp; if(del<2.6) sample(A.clackBuf,del,vol/(1+d/14),.8+Math.random()*.15,A.rail); };
-      for(const o of ax) hit(o); for(let c=0;c<n;c++){ const cc=carBase()+c*CARN; for(const o of [-6.56,-4.84,4.84,6.56]) hit(cc+o); } } }
+  // Each axle crosses a joint on its own frame. Scheduling a whole train at
+  // the lead axle's speed left ghost clicks for seconds after braking.
+  if(sp>.35&&!A.parked){
+    const pitch=11.9, distance=G.v*dt, ax=lc.axles||AX_D;
+    const hit=o=>{
+      const now=G.roll-o, joint=Math.floor(now/pitch);
+      if(joint===Math.floor((now-distance)/pitch)) return;
+      const frac=clamp((now-(distance>0?joint:joint+1)*pitch)/distance,0,1);
+      const level=(.24+.12*Math.min(1,sp/14))*Math.min(1,sp/3)/(1+Math.abs(o)/19);
+      sample(A.clackBuf,(1-frac)*Math.min(dt,.04),level,.81+Math.random()*.11+(onBr?.08:0),A.rail);
+    };
+    for(const o of ax) hit(o);
+    for(let c=0;c<Math.min(2,nCars());c++){
+      const cc=carBase()+c*CARN; hit(cc-6.56); hit(cc-4.84); hit(cc+4.84); hit(cc+6.56);
+    }
+    A.joint=G.roll%pitch;
+  }
   // wheel-phase synced steam chuff + synchronized stack exhaust pulse! An articulated engine has a second set of cylinders that drifts in and out of step with the first.
   if(isS&&sp>.25){ const cd=lc.chuff||1.36, ld=pw*(.75+.25*(G.psi===undefined?.8:G.psi)), live=V.xl&&!A.parked; A.chuff+=sp*dt; if(A.chuff>=cd&&t-A.lastChuff>.06){ A.chuff%=cd; A.lastChuff=t; A.beat=(A.beat+1)%4; if(live) chuffBeat(V,0,sp/cd,ld,t);
       if(pw>.15&&sp<5.8) burst('highpass',2600,clamp(cd/sp*.7,.12,.5),.012+.035*(1-sp/5.8));   // open cylinder cocks blow a hiss of steam and water with each stroke as the engine starts
@@ -4607,11 +4704,15 @@ function updateAudio(dt){ if(!A) return; const t=AT=AC.currentTime, sp=Math.abs(
   { const ai=AI_TRAIN, rel=wrap(ai.s-G.s), len=18.4+ai.cars.length*16.6, near=rel>0?rel:rel+len<0?-(rel+len):0;
     if(near<470&&!A.ai&&!A.parked) A.ai=aiStart(); else if(near>520&&A.ai){ voiceEnd(A.ai); A.ai=null; }
     if(A.ai&&A.ai.g){ const v=A.ai, dn=Math.hypot(near,7), cl=ai.v-G.v, dh=Math.hypot(rel,7), ttp=Math.abs(cl)>3?-rel/cl:99; A.aiT=Math.max(0,A.aiT-dt);
+      // Project the passing engine onto the listener's right axis as the camera rotates.
+      const dx=ai.loco.position.x-camera.position.x, dz=ai.loco.position.z-camera.position.z, basis=camera.matrixWorld.elements;
+      if(v.pan.pan) aSet(v.pan.pan,.82*(dx*basis[0]+dz*basis[8])/Math.hypot(dx,dz,6),.055);
+      aSet(v.engine.playbackRate,2.1*clamp(1-rel*cl/dh/343,.78,1.22),.065);
       aSet(v.g.gain,.6/(1+dn*dn/700),.12); aSet(v.lp.frequency,300+2600/(1+dn/20),.2);
       if(ttp>1.6&&ttp<8) v.arm=true; else if(ttp<-.9) v.arm=false;
       const on=A.aiT>.44||(A.aiT>0&&A.aiT<.28)||(v.arm&&ttp<1.6&&G.started&&!G.busy&&!shopOpen); aSet(v.hg.gain,on?.55/(1+dh/110):0,.03);
       if(on){ const dop=1731*Math.log(1-rel*cl/dh/343); for(const o of v.os) aSet(o.detune,o.dc+dop,.04); }
-      if(dn<70&&Math.abs(ai.v)>1){ v.j+=Math.abs(ai.v)*dt; if(v.j>5.95){ v.j-=5.95; const vv=.26/(1+dn/10); sample(A.clackBuf,0,vv,.86+Math.random()*.1,A.rail); sample(A.clackBuf,1.72/Math.abs(ai.v),vv*.9,.84+Math.random()*.1,A.rail); } } } } }
+      if(dn<70&&Math.abs(ai.v)>1){ v.j+=Math.abs(ai.v)*dt; if(v.j>5.95){ v.j-=5.95; const vv=.26/(1+dn/10); sample(A.clackBuf,0,vv,.86+Math.random()*.1,v.pan); sample(A.clackBuf,1.72/Math.abs(ai.v),vv*.9,.84+Math.random()*.1,v.pan); } } } } }
 function aiToot(){ if(!AC||!A||A.parked) return; A.aiT=.72; }
 function tunnelEcho(){ if(!AC||!A||A.parked) return; A.echoT=1.8; }   // the tunnel throws the horn back: for a moment the horn is sent much harder into the echo
 const bellOn=()=>G.started&&!G.busy&&Math.abs(G.v)>.6&&ST.some(st=>Math.abs(wrap(G.s-st.s))<130);
@@ -4717,8 +4818,9 @@ $('go').addEventListener('click',()=>{ musicLabel(); rideLabel(); if(!musT) musT
 /* ---------- Tell another parent ---------- */
 /* Uses navigator.share when available, with a smooth clipboard fallback and a toast. If the browser blocks both, falls back to a copy-by-hand card. Zero tracking, zero network requests. */
 const TELL_URL='https://fullsteamquest.com/', TELL_TEXT='Free train game my kid plays in the browser. Real trains, math and reading, no ads or account, 10 minute timer.', TELL_COPIED='Link copied to share with another parent';
-function tellOpen(){ const canShare=typeof navigator.share==='function'; menuShow(false); G.menu=true; $('tellText').value=TELL_TEXT+' '+TELL_URL; $('tellDesc').textContent=canShare?'If your kid likes this, another kid might too. The game sends nothing. Share opens your own messages, and Copy puts the words below on your clipboard.':'If your kid likes this, another kid might too. The game sends nothing. Copy puts the words below on your clipboard.'; $('tellNote').textContent='Select and copy the words above to share.'; $('tellShare').hidden=!canShare; $('tell').hidden=false; $('tellClose').focus(); }
-function tellClose(){ if($('tell').hidden) return; $('tell').hidden=true; G.menu=false; }
+let tellReturnMenu=false;
+function tellOpen(){ if($('tell').hidden) tellReturnMenu=!!G.menu; const canShare=typeof navigator.share==='function'; menuShow(false); G.menu=true; $('tellText').value=TELL_TEXT+' '+TELL_URL; $('tellDesc').textContent=canShare?'If your kid likes this, another kid might too. The game sends nothing. Share opens your own messages, and Copy puts the words below on your clipboard.':'If your kid likes this, another kid might too. The game sends nothing. Copy puts the words below on your clipboard.'; $('tellNote').textContent='Select and copy the words above to share.'; $('tellShare').hidden=!canShare; $('tell').hidden=false; $('tellClose').focus({preventScroll:true}); $('tell').querySelector('.card').scrollTop=0; }
+function tellClose(){ if($('tell').hidden) return; $('tell').hidden=true; G.menu=tellReturnMenu; }
 function tellConfirm(msg){ toast(msg); if(!$('lock').hidden) $('lockNote').textContent=msg; if(!$('tell').hidden) $('tellNote').textContent=msg; }
 function tellCopyArea(text){ let ok=false; const ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); try{ ta.focus(); ta.select(); ta.setSelectionRange(0,text.length); ok=document.execCommand('copy'); }catch(_){} ta.remove(); return ok; }
 function tellByHand(){ const text=TELL_TEXT+' '+TELL_URL; if(tellCopyArea(text)){ tellConfirm(TELL_COPIED); return; } tellOpen(); const b=$('tellText'); try{ b.focus(); b.select(); b.setSelectionRange(0,b.value.length); }catch(_){} }
@@ -8870,13 +8972,14 @@ function renderHelp(){ const root=$('helpList'); root.textContent='';
   for(const h of HELP){ const b=document.createElement('button'); b.type='button'; b.className='tog'; b.id='help-'+h[0]; b.setAttribute('role','switch'); b.setAttribute('aria-checked',String(H[h[0]]));
     const sw=document.createElement('i'), tx=document.createElement('span'), nm=document.createElement('strong'), ds=document.createElement('em'); nm.textContent=h[1]; ds.textContent=h[2]; tx.append(nm,ds); b.append(sw,tx);
     b.addEventListener('click',()=>{ H[h[0]]=!H[h[0]]; applyHelp(); saveGame(); renderHelp(); }); root.append(b); }
-  { const rows=SUBJ_BAG.map(s=>{ const a=skGet('S:'+s); return [s,a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):-1,need('S:'+s)]; }).sort((a,b)=>b[2]-a[2]), p=document.createElement('p'); p.className='shopNote'; p.id='skillNote'; p.textContent='Right on the first try, last 12 questions per subject. Weakest first; these are asked most and pay a challenge bonus: '+rows.map(r=>r[0]+' '+(r[1]<0?'not asked yet':r[1]+'%')).join(' · ')+'. Levels (1 to 3): '+TIERED.map(s=>s+' '+lvlOf(s)).join(', ')+'. Questions waiting for review: '+P.srs.length+'.'; root.append(p); } }
-$('helpBtn').addEventListener('click',()=>{ if(!G.started||G.busy||shopOpen) return; G.menu=true; renderHelp(); $('helpers').hidden=false; $('helpClose').focus(); });
+  { const rows=SUBJ_BAG.map(s=>{ const a=skGet('S:'+s); return [s,a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):-1,need('S:'+s)]; }).sort((a,b)=>b[2]-a[2]), p=document.createElement('p'); p.className='shopNote'; p.id='skillNote'; p.textContent='Right on the first try, last 12 questions per subject. Weakest first; these are asked most and pay a challenge bonus: '+rows.map(r=>r[0]+' '+(r[1]<0?'not asked yet':r[1]+'%')).join(' · ')+'. Levels (1 to 3): '+TIERED.map(s=>s+' '+lvlOf(s)).join(', ')+'. Questions waiting for review: '+P.srs.length+'.'; root.append(p); }
+}
+$('helpBtn').addEventListener('click',()=>{ if(!G.started||G.busy||shopOpen) return; G.menu=true; renderHelp(); $('helpers').hidden=false; $('helpScroll').scrollTop=0; $('helpClose').focus(); });
 $('helpClose').addEventListener('click',()=>{ G.menu=false; $('helpers').hidden=true; });
 const MOVES=['Stand up. Reach for the sky, then touch your toes 5 times.','Do 10 jumping jacks.','Take 5 slow, deep dragon breaths.','Shake out your arms and legs like a wet dog.','March on the spot and pull the train whistle 10 times.','Stretch your arms wide like a bridge and count to 10.'];
 let brkT=0, brkNext=null;
 let brkKind='move';
-function showPause(kind,next){ const th=kind==='thanks'; brkKind=kind; brkNext=next; G.menu=true; if(!th) G.playT=0; $('brkLabel').textContent=th?'Thankful stop':'Movement break'; $('brkTitle').textContent=th?'What are you thankful for?':'Time to move!';
+function showPause(kind,next){ menuShow(false); const th=kind==='thanks'; brkKind=kind; brkNext=next; G.menu=true; if(!th) G.playT=0; $('brkLabel').textContent=th?'Thankful stop':'Movement break'; $('brkTitle').textContent=th?'What are you thankful for?':'Time to move!';
   const words=pick(th?THANKS:MOVES); $('brkText').textContent=words; if(th&&!muted) fixSpeak('Thankful stop. '+words+' Say it out loud.');
   let n=th?8:15; $('brkCount').textContent=n; $('brkDone').disabled=true; $('brkDone').textContent=th?'Say it out loud…':'Keep going…'; $('brk').hidden=false; clearInterval(brkT);
   brkT=setInterval(()=>{ n--; $('brkCount').textContent=Math.max(0,n); if(n<=0){ clearInterval(brkT); $('brkDone').disabled=false; $('brkDone').textContent=th?'I said it! +5 XP':'Done! +5 XP'; $('brkDone').focus(); } },1000); }
@@ -9046,6 +9149,8 @@ addEventListener('keydown',e=>{ if(e.code==='KeyB'&&SW.zone&&!e.repeat) switchSe
 const keymap={ArrowUp:'power',KeyW:'power',ArrowDown:'brake',KeyS:'brake',Space:'brake',KeyH:'horn',KeyX:'coal',KeyZ:'turbo'};
 function toggleDir(){ if(G.busy||!G.started||shopOpen) return; if(Math.abs(G.v)<.4){ G.dir=-G.dir; } else toast('Stop the train first. Then you can change direction.'); }
 addEventListener('keydown',e=>{ if(!$('quiz').hidden){ const n='1234'.indexOf(e.key); if(n>=0){ answer(n); e.preventDefault(); } return; }
+  if(LIM.locked) return;
+  if(G.menu&&!pickOpen){ if(e.code==='Escape'&&!$('helpers').hidden) $('helpClose').click(); return; }
   if(pickOpen){ if(e.code==='Escape'||e.code==='KeyL') closeTrainPick(); return; }
   if(shopOpen){ if(e.code==='Escape') closeShop(); return; }
   if(!G.started) return; const m=keymap[e.code]; if(m){ input[m]=true; e.preventDefault(); } else if(e.repeat) return;
@@ -9079,7 +9184,7 @@ function leverAt(e){ const r=LV.body.getBoundingClientRect(), k=r.width; return 
   el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('lostpointercapture',up); }
 /* The picture: tap or swipe sideways to change the view on touch and mouse. Multi-touch cancels the tap so two-finger gestures never switch views. */
 let drag=null, vtT=0;
-function menuShow(on){ const m=$('moreMenu'); $('moreBtn').setAttribute('aria-expanded',String(on)); if(m.hidden===!on) return; m.hidden=!on; if(on){ $('bRev').disabled=Math.abs(G.v)>=.4; $('bRev').textContent=G.dir>0?'Reverse':'Forward'; } }
+function menuShow(on){ if(on&&(G.menu||LIM.locked||shopOpen||G.busy)) return; const m=$('moreMenu'); $('moreBtn').setAttribute('aria-expanded',String(on)); if(m.hidden===!on) return; m.hidden=!on; if(on){ m.scrollTop=0; $('bRev').disabled=Math.abs(G.v)>=.4; $('bRev').textContent=G.dir>0?'Reverse':'Forward'; } }
 function viewTag(){ const t=$('viewTag'); if(!t.firstChild){ const b=document.createElement('b'); t.append(b); for(let i=0;i<VIEWS.length;i++) t.append(document.createElement('i')); }
   t.firstChild.textContent=VIEWS[viewI].n+' view'; for(let i=0;i<VIEWS.length;i++) t.children[i+1].className=i===viewI?'on':''; t.classList.add('show'); clearTimeout(vtT); vtT=setTimeout(()=>t.classList.remove('show'),1400); }
 canvas.addEventListener('pointerdown',e=>{ if(!$('moreMenu').hidden){ menuShow(false); drag=null; return; } if(drag){ drag=null; return; } drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),mouse:e.pointerType==='mouse'}; });
@@ -9603,7 +9708,7 @@ function limitShow(){ const el=$('lockIn'); el.textContent=LIM.entry.replace('-'
 /* Unlock problem: a two-digit number times a one-digit number. Too hard for a young child, quick for an adult by hand. Typed answer, no choices to guess from. */
 function limitProblem(){ let a=ri(12,29), b=ri(3,9); if(a%10===0) a+=ri(1,9); if(a===LIM.a&&b===LIM.b) b=b<9?b+1:3; LIM.a=a; LIM.b=b;
   LIM.ans=a*b; LIM.entry=''; $('lockQ').textContent=(Math.random()<.5?a+' × '+b:b+' × '+a)+' = ?'; $('lockNote').textContent=''; limitShow(); }
-function limitLock(){ if(LIM.gift) giftClose(); lockDefault(); minsView(false); LIM.locked=true; LIM.used=LIMIT_S; limitSave(); input.power=input.brake=input.horn=input.coal=false; drag=null;
+function limitLock(){ menuShow(false); tellClose(); if(LIM.gift) giftClose(); lockDefault(); minsView(false); LIM.locked=true; LIM.used=LIMIT_S; limitSave(); input.power=input.brake=input.horn=input.coal=false; drag=null;
   try{ if(canSpeak) speechSynthesis.cancel(); }catch(_){}
   if(A) A.master.gain.setTargetAtTime(0,AC.currentTime,.3); audioPark(); musicTick();
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
