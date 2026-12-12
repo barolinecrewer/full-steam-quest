@@ -101,6 +101,7 @@ try{
     // driving view, started with a real tap
     await press('#go',60,d.touch); await sleep(1200);
     check(await ev('window.__game.G.started'),(d.touch?'tap':'click')+' on Start begins the game');
+    check(await ev("window.__gameMusic.level===0 && !window.__gameMusic.state().on && document.getElementById('musicBtn').textContent==='Lo-fi: off'"),'lo-fi music starts off for a new player');
     check(await ev(reduced?'__game.cam.departure===1&&__game.cam.yaw<1':'__game.cam.departure===0&&__game.cam.yaw>2'),reduced?'reduced motion starts behind the engine':'opening view faces the engine');
     const HUD=['#dial','#strip','#bPower','#bBrake','#bHorn','#minimap','#switch','#toast','#cRev','#bCoal','#bTurbo','#wUnit'], phone=d.touch&&(d.w<700||d.h<520);
     p=await layout(HUD,{need:['#strip','#bPower','#bBrake','#bHorn'],targets:['#moreBtn','#bHorn','#bPower','#bBrake','.cbtn']});

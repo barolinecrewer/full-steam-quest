@@ -854,7 +854,7 @@ body:has(> #tell:not([hidden])) > .veil:not(#tell){visibility:hidden}
     <button id="bRev" type="button" title="Change direction (R)">Reverse</button>
     <button id="rideBtn" type="button" aria-pressed="false" title="Drive with the questions off">Just ride: off</button>
     <button id="mute" type="button">Sound on</button>
-    <button id="musicBtn" type="button">Lo-fi: soft</button>
+    <button id="musicBtn" type="button">Lo-fi: off</button>
     <button id="saveBtn" type="button">Save game</button>
     <button id="helpBtn" type="button">Helpers</button>
     <button id="bpBtn" type="button">Blueprint</button>
@@ -4207,7 +4207,7 @@ const SHOP=[
  {key:'driver',tab:'Driver',note:'Rides on the open engines (The Sunbeam, Little Kettle, and T. rex Express).',items:[['Engineer','Striped cap, overalls and a red neckerchief',0],['Steam fireman','Flat cap, goggles and soot. Made for the Titan.',60],['Conductor','Navy coat, gold buttons and a moustache. Made for the Northern Star.',60],['Zombie driver','Green skin and a wild eye. Made for the Zombie Freight.',80],['Sparkle knight','Shining helmet with a rainbow plume. Made for the Unicorn Express.',80],['Army sergeant','Steel helmet and olive uniform. Made for the Army Transport.',80],['Dino explorer','Safari hat, binoculars and a tooth necklace. Made for the T. rex Express.',80],['Top hat engineer','Tall hat, side whiskers and a bow tie, from 1829. Made for the Sunbeam.',60]]}
 ];
 const P={xp:0,own:{},sel:{}};
-const H={readFirst:true,autoRead:false,fewer:false,bigText:false,calm:false,breaks:true,nudge:true,repairs:false,twoP:false,thanks:false,focusGoal:true,tapContinue:true,three:false,keepStreak:true,autoLong:false,pauseClock:false,coolMac:false,arcade:false,musicOff:false,musicLoud:false,justRide:false};
+const H={readFirst:true,autoRead:false,fewer:false,bigText:false,calm:false,breaks:true,nudge:true,repairs:false,twoP:false,thanks:false,focusGoal:true,tapContinue:true,three:false,keepStreak:true,autoLong:false,pauseClock:false,coolMac:false,arcade:false,musicOff:true,musicLoud:false,justRide:false};
 function resetP(){ P.xp=0; P.total=0; P.streak=0; P.meter=0; P.turn=0; P.grade=2; P.fixed=[]; P.adapt={}; P.srs=[]; P.qn=0;   /* adapt: level per subject; srs: review queue; qn: how many questions he has answered */ SHOP.forEach(c=>{ P.own[c.key]=[0]; P.sel[c.key]=0; }); P.own.loco=[0,1]; P.sel.loco=1; }   // every game starts on the Titan steam engine, already owned
 resetP();
 function loadP(o){ resetP(); if(!o||typeof o!=='object') return; const bbNew=!o.bb, bbPaid=bbNew&&o.own&&Array.isArray(o.own.loco)&&o.own.loco.includes(1); P.xp=Math.max(0,o.xp|0); P.total=Math.max(P.xp,o.total|0); P.streak=Math.max(0,o.streak|0); P.meter=clamp(o.meter|0,0,4); P.turn=o.turn===1?1:0; if(Array.isArray(o.fixed)) P.fixed=[...new Set(o.fixed.filter(k=>typeof k==='string'))].slice(0,12); P.adapt=cleanAdapt(o.adapt); P.srs=cleanSrs(o.srs); P.qn=Math.max(0,o.qn|0);   /* a save from before these existed simply starts at level 1 with an empty review list */ if(o.help&&typeof o.help==='object') for(const k in H) if(typeof o.help[k]==='boolean') H[k]=o.help[k]; if(!o.help||typeof o.help.arcade!=='boolean') H.arcade=true;   /* a game saved before the real-railroad change keeps its turbo, dinosaur and volcano until someone turns them off */ if(!o.rp) H.repairs=false; /* breakdowns are off unless turned back on in Helpers */
