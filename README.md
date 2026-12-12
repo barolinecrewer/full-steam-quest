@@ -85,7 +85,7 @@ Engine and shop items are saved by position, never by name, so display names can
 
 **Phones and tablets (touch):**
 
-- **Drive lever (right side):** push up to go, leave in the middle to coast, pull down to brake. It stays where you put it.
+- **Go and Brake** are on the right. Hold Go to speed up. Release to coast. Hold Brake to stop.
 - **Horn (bottom left):** hold to blow the horn or steam whistle. Near a road crossing, the long-long-short-long whistle code appears right beside it.
 - **Top status strip:** shows the next station, distance, signal light, speed, XP, play timer, and the menu button (Shop, Pick a train, View, Sky/weather, Reverse, Sound, Save game, Helpers, Full screen).
 - **Come-and-go buttons:** Reverse appears when stopped past a platform (or while backing up), Stoke fire appears on steam engines when pressure runs low, and Turbo appears when Arcade extras is turned on in Helpers.
@@ -107,7 +107,7 @@ Engine and shop items are saved by position, never by name, so display names can
 - `M`: Mute or unmute sound
 - `F`: Sky fireworks (when Arcade extras is on)
 - `1` to `4`: Pick a quiz answer
-- You can also drag the on-screen drive lever with a mouse.
+- You can also hold the Go and Brake buttons with a mouse.
 
 ## Rendering and the title screen
 

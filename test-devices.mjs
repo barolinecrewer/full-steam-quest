@@ -4,9 +4,8 @@
 // no overlapping HUD parts, touch targets are at least 44px, all 23 engines build, and the anonymous event hooks fire
 // (in 'debug' mode, which sends nothing).
 // On touch devices it plays the way a kid would, with real touch events only (CDP Input.dispatchTouchEvent): tap Start,
-// push the drive lever up and let go (the train keeps going), tap or swipe the picture to change the view, sound the crossing
-// whistle long-long-short-long on the horn, overshoot and use Reverse, open the Shop from the menu, then pull the lever
-// down to stop at the platform, which opens the dock question.
+// hold Go, release to coast, tap or swipe to change cameras, use the horn with Go, reverse,
+// open the Shop, and hold Brake until the dock question opens.
 // It also measures how much of the driving picture is covered by painted controls and holds it to a budget:
 // under 20% on a phone held upright, under 15% on a phone held sideways (measured the same way, the old button pad and panels covered 40% to 68% on these phones).
 import {spawn} from 'node:child_process'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import os from 'node:os';
@@ -76,8 +75,8 @@ try{
   const slide=async(a,b,keep,others=[])=>{ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[...others,tp(a,9)]}); await sleep(40);
     for(let i=1;i<=8;i++){ await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[...others,tp({x:a.x+(b.x-a.x)*i/8,y:a.y+(b.y-a.y)*i/8},9)]}); await sleep(16); }
     if(!keep){ await sleep(40); await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:others}); } };
-  const lever=async()=>ev(`(()=>{const b=document.getElementById('lvBody').getBoundingClientRect(),k=document.getElementById('lvKnob').getBoundingClientRect();return {x:b.left+b.width/2,top:b.top+k.height/2,bot:b.bottom-k.height/2,mid:b.top+b.height/2,now:k.top+k.height/2}})()`);
-  const leverTo=async where=>{ const l=await lever(); await slide({x:l.x,y:l.now},{x:l.x,y:l[where]}); await sleep(120); };
+  const down=async sel=>{await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[tp(await center(sel))]});await sleep(100);};
+  const up=async()=>{await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(100);};
   const until=async(expr,ms=6000)=>{ for(let t=0;t<ms;t+=100){ if(await ev(expr)) return true; await sleep(100); } return false; };
   const shot=async name=>{ if(!shotDir) return; fs.mkdirSync(shotDir,{recursive:true}); const r=await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(path.join(shotDir,name+'.png'),Buffer.from(r.data,'base64')); };
   await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable');
@@ -100,41 +99,58 @@ try{
     // driving view, started with a real tap
     await press('#go',60,d.touch); await sleep(1200);
     check(await ev('window.__game.G.started'),(d.touch?'tap':'click')+' on Start begins the game');
-    const HUD=['#dial','#strip','#bPower','#bHorn','#minimap','#switch','#toast','#cRev','#bCoal','#bTurbo','#wUnit'], phone=d.touch&&(d.w<700||d.h<520);
-    p=await layout(HUD,{need:['#strip','#bPower','#bHorn'],targets:['#moreBtn','#bHorn','#bPower','.cbtn']});
+    const HUD=['#dial','#strip','#bPower','#bBrake','#bHorn','#minimap','#switch','#toast','#cRev','#bCoal','#bTurbo','#wUnit'], phone=d.touch&&(d.w<700||d.h<520);
+    p=await layout(HUD,{need:['#strip','#bPower','#bBrake','#bHorn'],targets:['#moreBtn','#bHorn','#bPower','#bBrake','.cbtn']});
     check(!p.length,'driving view fits, nothing clipped or overlapping'+(p.length?': '+p.join('; '):''));
     const cover=await ev(`(${COVER})()`), budget=!phone?.2:d.h>d.w?.2:.15;
     check(cover<budget,`controls cover ${(cover*100).toFixed(1)}% of the driving picture (budget ${budget*100}%)`);
     check(await ev("(()=>{const x=innerWidth*.5,y=innerHeight*.5,el=document.elementFromPoint(x,y);return el&&el.id==='c'})()"),'the middle of the screen is clear');
-    check(await until("document.getElementById('bPower').classList.contains('hGo')",3000),'the lever shows which way to push, with no reading needed'); await shot(tag+'-2-driving');
-    check(!(await layout(['#lvTip','#dial'])).length,'lever prompt clears the dial');
+    check(await until("document.getElementById('bPower').classList.contains('cue')",3000),'Go is highlighted at rest'); await shot(tag+'-2-driving');
     const G='window.__game.G', IN='window.__game.input';
     if(!d.touch){
-      // keyboard and mouse: the up arrow drives and moves the on-screen lever with it, and the mouse can drag the lever too
+      // Keyboard and mouse holds both release to coast.
       await send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowUp',code:'ArrowUp',windowsVirtualKeyCode:38}); await sleep(1500);
-      check(await ev(G+".v>0.05&&document.getElementById('bPower').dataset.s==='1'"),'holding the up arrow moves the train and the lever shows it');
+      check(await ev(G+".v>0.05&&document.getElementById('bPower').classList.contains('down')"),'holding the up arrow moves the train and Go lights up');
       await send('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowUp',code:'ArrowUp',windowsVirtualKeyCode:38}); await sleep(200);
-      check(await ev("!"+IN+".power&&document.getElementById('bPower').dataset.s==='0'"),'letting go of the key coasts');
+      check(await ev("!"+IN+".power&&!document.getElementById('bPower').classList.contains('down')"),'letting go of the key coasts');
       await send('Input.dispatchKeyEvent',{type:'keyDown',key:'v',code:'KeyV',windowsVirtualKeyCode:86}); await send('Input.dispatchKeyEvent',{type:'keyUp',key:'v',code:'KeyV',windowsVirtualKeyCode:86}); await sleep(150);
       check(await ev("document.getElementById('viewLbl').textContent==='Side view'"),'V changes the view');
       await send('Input.dispatchKeyEvent',{type:'keyDown',key:'h',code:'KeyH',windowsVirtualKeyCode:72}); await sleep(150); const hk=await ev(IN+'.horn'); await send('Input.dispatchKeyEvent',{type:'keyUp',key:'h',code:'KeyH',windowsVirtualKeyCode:72});
       check(hk&&!(await ev(IN+'.horn')),'H sounds the horn');
-      const l=await lever(); await send('Input.dispatchMouseEvent',{type:'mousePressed',x:l.x,y:l.now,button:'left',clickCount:1}); await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:l.x,y:l.bot,button:'left',buttons:1}); await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:l.x,y:l.bot,button:'left',clickCount:1}); await sleep(150);
-      check(await ev(IN+'.brake&&!'+IN+'.power'),'the mouse can pull the lever down to brake');
+      const brake=await center('#bBrake');
+      const mouse=async type=>{await send('Input.dispatchMouseEvent',{type,...brake,button:'left',clickCount:1});await sleep(120);};
+      await mouse('mousePressed');
+      check(await ev(IN+'.brake&&!'+IN+'.power'),'mouse holds Brake');
+      await mouse('mouseReleased');
+      check(await ev('!'+IN+'.brake'),'mouse release clears Brake');
       await ev(`(()=>{const g=window.__game,st=g.ST[g.G.target];g.G.s=((st.s-30)%g.L+g.L)%g.L;g.G.v=6})()`);
+      await mouse('mousePressed');
     } else {
-      // 1. go: push the lever up and let go. It stays up and the train keeps pulling.
-      await leverTo('top'); await sleep(1500);
-      check(await ev(G+'.v>0.05&&'+IN+'.power&&!'+IN+'.brake'),'pushing the lever up moves the train, and it keeps going after the finger lifts');
-      check(await ev("!document.getElementById('bPower').classList.contains('hGo')"),'the push hint goes away once the lever is used');
+      await down('#bPower'); await sleep(1400);
+      check(await ev(G+'.v>0.05&&'+IN+'.power&&!'+IN+'.brake'),'Go drives while held');
+      await up();
+      check(await ev(G+'.v>0&&!'+IN+'.power&&!'+IN+'.brake'),'lifting the finger coasts');
+      const gas=await center('#bPower'), brake=await center('#bBrake');
+      await slide(gas,{x:gas.x-80,y:gas.y},true);
+      check(await ev('!'+IN+'.power'),'sliding off Go releases power before lifting'); await up();
+      await down('#bPower');
+      await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[tp(gas),tp(brake,1)]});await sleep(180);
+      check(await ev(IN+".brake&&document.getElementById('bBrake').classList.contains('down')&&!document.getElementById('bPower').classList.contains('down')"),'Brake takes priority over Go');
+      await send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await sleep(150);
+      check(await ev('!'+IN+'.power&&!'+IN+'.brake'),'cancelled fingers release both buttons');
+      // Releasing a captured pointer must not tap the menu that replaced the controls.
+      await down('#bPower');
+      await ev("document.getElementById('moreBtn').click()");
+      await up();
+      check(await ev("!window.__game.input.power&&!document.getElementById('moreMenu').hidden&&!window.__game.G.menu"),'lifting Go leaves the menu open without choosing an item');
+      await tap('#moreBtn'); await sleep(160);
       // 2. camera: tap or swipe the picture to switch views
       const v0=await ev("document.getElementById('viewLbl').textContent"), cx=d.w*.5, cy=d.h*.45;
       await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[tp({x:cx,y:cy})]}); await sleep(60); await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); await sleep(150);
       const v1=await ev("document.getElementById('viewLbl').textContent");
       await slide({x:cx-60,y:cy},{x:cx+60,y:cy}); await sleep(150); const v2=await ev("document.getElementById('viewLbl').textContent");
       check(v1!==v0&&v2===v0,`tapping the picture steps to the next view and swiping steps back (${v0} > ${v1} > ${v2})`);
-      // 3. coast, then the crossing whistle: long, long, short, long on the horn, with the lever left alone
-      await leverTo('mid'); check(await ev('!'+IN+'.power&&!'+IN+'.brake'),'the middle of the lever coasts');
+      // Crossing whistle while coasting.
       await ev(`(()=>{const g=window.__game,cr=g.CROSSINGS.find(c=>!g.SIGNALS.some(S=>{const k=((S.trig-(c.s+c.w0))%g.L+g.L)%g.L;return k<140}))||g.CROSSINGS[0];g.G.s=((cr.s+cr.w0+4)%g.L+g.L)%g.L;g.G.v=3;})()`); await sleep(400);
       check(await until("!document.getElementById('wUnit').hidden&&document.getElementById('wUnit').checkVisibility()",2000),'the whistle code shows up by the horn at a crossing');
       p=await layout(HUD,{targets:['#bHorn']}); check(!p.length,'the whistle code fits'+(p.length?': '+p.join('; '):''));
@@ -142,16 +158,17 @@ try{
       // each blast is held until the game itself has counted it long enough (a slow test machine runs the game clock slow), like a kid watching the code light up
       for(const need of [.62,.62,.12,.62]){ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[tp(hp,3)]}); await until('window.__game.WHIS.hold>='+need,4000); await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); await until('window.__game.WHIS.hold===0',2000); await sleep(120); }
       check(await ev('window.__game.WHIS.done&&window.__game.P.xp>='+(xp0+10)),'long, long, short, long on the horn earns the crossing whistle'); await shot(tag+'-2b-whistle');
-      // two fingers at once: the horn held while the other thumb works the lever
-      { const l=await lever(); await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[tp(hp,3)]}); await sleep(80); await slide({x:l.x,y:l.now},{x:l.x,y:l.top},true,[tp(hp,3)]);
-        const both=await ev(IN+'.horn&&'+IN+'.power'); await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); await sleep(120);
-        check(both&&await ev('!'+IN+'.horn&&'+IN+'.power'),'horn and lever work together under two thumbs'); }
+      // Sound the horn while driving with the other thumb.
+      await down('#bPower');
+      await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[tp(gas),tp(hp,3)]}); await sleep(150);
+      const both=await ev(IN+'.horn&&'+IN+'.power'); await up();
+      check(both&&await ev('!'+IN+'.horn&&!'+IN+'.power'),'two thumbs can drive and sound the horn together');
       // 4. too far: stopped past the platform, the Reverse button appears. Back up, stop, and go forward again.
-      await leverTo('bot'); await ev(`(()=>{const g=window.__game,st=g.ST[g.G.target];g.G.s=(st.s+75)%g.L;g.G.v=0})()`);
+      await ev(`(()=>{const g=window.__game,st=g.ST[g.G.target];g.G.s=(st.s+75)%g.L;g.G.v=0})()`);
       check(await until("!document.getElementById('cRev').hidden&&document.getElementById('cRev').checkVisibility()",2500),'Reverse shows up when the train has stopped past the platform');
       p=await layout(HUD,{targets:['.cbtn']}); check(!p.length,'Reverse fits'+(p.length?': '+p.join('; '):'')); await shot(tag+'-2c-reverse');
-      await tap('#cRev'); await sleep(150); const dirB=await ev(G+'.dir'); await leverTo('top'); await sleep(1400); const vB=await ev(G+'.v');
-      await leverTo('bot'); const stopped=await until('Math.abs('+G+'.v)<.01',6000); await tap('#cRev'); await sleep(150);
+      await tap('#cRev'); await sleep(150); const dirB=await ev(G+'.dir'); await down('#bPower'); await sleep(1400); const vB=await ev(G+'.v'); await up();
+      await down('#bBrake'); const stopped=await until('Math.abs('+G+'.v)<.01',6000); await up(); await tap('#cRev'); await sleep(150);
       check(dirB===-1&&vB<-.05&&stopped&&await ev(G+'.dir===1'),'Reverse backs the train up, and Forward sets it right again');
       // the fireman's job: Stoke fire is not on screen until the steam has dropped, then it is a hold button by the horn
       { const hid0=await ev("document.getElementById('bCoal').hidden"); await ev(G+'.psi=.3'); const shown=await until("!document.getElementById('bCoal').hidden&&document.getElementById('bCoal').checkVisibility()",2000);
@@ -197,12 +214,17 @@ try{
       await slide(box,{x:box.x,y:box.y-box.h*.68}); await sleep(300);
       check(box.h>=120&&await ev("document.getElementById('shopList').scrollTop>0"),'Paint items scroll by touch in a usable list');
       await panel('shop',['shopClose','grp-loco']); await tap('#grp-loco'); await sleep(180); await tap('#shopClose'); await sleep(200);
-      // 6. roll up to the platform and pull the lever down to stop there
-      await ev(`(()=>{const g=window.__game,st=g.ST[g.G.target];g.G.s=((st.s-40)%g.L+g.L)%g.L;g.G.v=6})()`); await leverTo('mid'); await sleep(200); await shot(tag+'-2f-approach');
-      await leverTo('bot');
+      // 6. roll up to the platform and hold Brake to stop there
+      await ev(`(()=>{const g=window.__game,st=g.ST[g.G.target];g.G.s=((st.s-40)%g.L+g.L)%g.L;g.G.v=6})()`); await sleep(200); await shot(tag+'-2f-approach');
+      await down('#bBrake');
     }
     // stopping at the platform opens the dock question by itself
-    check(await until("document.body.classList.contains('quizzing')&&!document.getElementById('quiz').hidden",9000),(d.touch?'pulling the lever down stops the train at the platform':'braking at the platform')+' and the dock question opens'); await sleep(700);
+    check(await until("document.body.classList.contains('quizzing')&&!document.getElementById('quiz').hidden",9000),(d.touch?'holding Brake stops the train at the platform':'braking at the platform')+' and the dock question opens'); await sleep(700);
+    if(d.touch){
+      await up();
+      check(await ev("!window.__game.input.brake&&!(window.__fsqEvents||[]).some(e=>e[0]==='question_answered')"),'lifting Brake leaves the question unanswered');
+    }
+    else await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:10,y:10,button:'left',clickCount:1});
     check(await ev("document.body.classList.contains('quizzing')&&document.getElementById('qText').textContent.length>3"),'quiz opens with a question');
     p=await layout(['#quiz .card'],{need:['#quiz .card'],targets:['#quiz .choice','#qHintBtn'],scrolls:true});
     const fits=await ev("(()=>{const c=document.querySelector('#quiz .card');return c.scrollHeight<=c.clientHeight+2||getComputedStyle(c).overflowY!=='visible'})()");

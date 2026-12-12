@@ -514,10 +514,8 @@ body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscro
 }
 /* ================= Driving screen (checked by test-devices.mjs on phones, tablets and a laptop) =================
    The train owns the picture. One slim strip on top says where to stop, how far, the signal and the speed.
-   One lever on the right edge drives: up to go, middle to coast, down to brake. It stays where you leave it.
-   The horn is one round button under the left thumb. Rare things live in the menu or show up only when they matter.
-   Touch areas are bigger than what is drawn: the lever and horn boxes are see-through and only the small parts inside are painted. */
-:root{--edge:14px;--knob:56px;--lvH:196px;--horn:62px;--lvBot:max(22px,6vh);--glass:rgba(13,15,18,.74);
+   Hold Go or Brake under the right thumb, horn under the left. */
+:root{--edge:14px;--hudGap:56px;--horn:62px;--padBottom:max(22px,6vh);--glass:rgba(13,15,18,.74);
   --sl:max(var(--edge),env(safe-area-inset-left,0px));--sr:max(var(--edge),env(safe-area-inset-right,0px));--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #strip{position:fixed;z-index:6;top:calc(8px + var(--st));left:var(--sl);width:min(430px,calc(100% - var(--sl) - var(--sr)));box-sizing:border-box;
@@ -583,40 +581,25 @@ html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;te
 #tellNote{flex-basis:100%;min-height:1.3em;color:var(--amber);font:600 15px/1.3 var(--display);letter-spacing:.04em}
 @media (max-height:520px){#mmGrid{grid-template-columns:1fr 1fr 1fr}#moreMenu button{min-height:46px;font-size:14px;padding:6px 10px}#mmHead{margin-bottom:8px}}
 
-/* the drive lever */
-#bPower{position:fixed;z-index:7;right:calc(var(--sr) - 14px);bottom:calc(var(--lvBot) + var(--sb) - 22px);width:calc(var(--knob) + 40px);height:calc(var(--lvH) + 44px);
-  touch-action:none;cursor:grab;outline:0;--f:0;--p:0;--b:0}
-#lvBody{position:absolute;left:20px;right:20px;top:22px;bottom:22px;pointer-events:none}
-#lvTrack{position:absolute;left:50%;top:calc(var(--knob)/2 - 8px);bottom:calc(var(--knob)/2 - 8px);width:16px;margin-left:-8px;box-sizing:border-box;border-radius:8px;overflow:hidden;background:var(--glass);border:1px solid rgba(236,232,223,.28)}
-#lvTrack i{position:absolute;left:0;right:0;height:50%;transition:transform .15s linear}
-#lvP{bottom:50%;transform-origin:50% 100%;transform:scaleY(var(--p));background:linear-gradient(0deg,rgba(115,192,121,.35),var(--go))}
-#lvB{top:50%;transform-origin:50% 0;transform:scaleY(var(--b));background:linear-gradient(180deg,rgba(223,90,78,.35),var(--stop))}
-#lvKnob,#lvGhost{position:absolute;left:0;top:0;width:var(--knob);height:var(--knob);box-sizing:border-box;border-radius:50%}
-#lvKnob{display:grid;place-items:center;color:var(--ink);background:radial-gradient(circle at 36% 30%,#4c525a,#22262b 72%);border:2px solid rgba(236,232,223,.6);box-shadow:0 6px 14px rgba(0,0,0,.45);
-  transform:translateY(calc((1 - var(--f))*(var(--lvH) - var(--knob))/2));transition:transform .26s cubic-bezier(.3,1.35,.5,1),border-color .2s,color .2s}
-#bPower.drag{cursor:grabbing} #bPower.drag #lvKnob{transition:border-color .2s,color .2s;box-shadow:0 3px 8px rgba(0,0,0,.5),0 0 0 6px rgba(236,232,223,.12)}
-#lvKnob svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#lvKnob path{opacity:.3;transition:opacity .2s}
-#bPower[data-s="1"] #lvKnob{border-color:var(--go);color:#b6f2ba} #bPower[data-s="1"] .kU{opacity:1}
-#bPower[data-s="0"] .kM{opacity:.9}
-#bPower[data-s="-1"] #lvKnob{border-color:var(--stop);color:#ffb3aa} #bPower[data-s="-1"] .kD{opacity:1}
-.lvLab{position:absolute;left:0;right:0;text-align:center;font:700 11px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:rgba(236,232,223,.85);text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.6);pointer-events:none;transition:color .2s}
-.lvLab.up{top:6px} .lvLab.dn{bottom:6px}
-#bPower[data-s="1"] .lvLab.up{color:var(--go)} #bPower[data-s="-1"] .lvLab.dn{color:#ff8a7e}
-.lvLab kbd,#bHorn kbd,.cbtn kbd{font:700 10px var(--display);color:#1b1b1b;background:linear-gradient(#f4f2ec,#cbc8bf);border:0;border-radius:4px;padding:1px 5px;margin-left:5px;letter-spacing:0;text-shadow:none}
-@media (pointer:coarse){.lvLab kbd,#bHorn kbd,.cbtn kbd{display:none}}
-/* the moving hint: a ghost of the knob shows which way to push. Still (not moving) when calm mode or reduced motion is on. */
-#lvGhost{border:2px dashed var(--go);opacity:0;pointer-events:none;transform:translateY(0)}
-#bPower.hGo #lvGhost,#bPower.nudge #lvGhost{opacity:.7}
-#bPower.hStop #lvGhost{opacity:.7;border-color:#ff8a7e;transform:translateY(calc(var(--lvH) - var(--knob)))}
-#lvTip{position:absolute;right:calc(100% - 14px);top:50%;transform:translateY(-50%);padding:7px 12px;border-radius:11px;white-space:nowrap;background:var(--glass);border:1px solid rgba(236,232,223,.22);
-  font:700 15px/1 var(--display);letter-spacing:.05em;color:var(--ink);opacity:0;transition:opacity .35s;pointer-events:none}
-#bPower.tip #lvTip{opacity:1}
-@keyframes lvGo{0%{transform:translateY(calc((var(--lvH) - var(--knob))/2));opacity:0}18%{opacity:.8}68%{transform:translateY(0);opacity:.8}100%{transform:translateY(0);opacity:0}}
-@keyframes lvStop{0%{transform:translateY(calc((var(--lvH) - var(--knob))/2));opacity:0}18%{opacity:.8}68%{transform:translateY(calc(var(--lvH) - var(--knob)));opacity:.8}100%{transform:translateY(calc(var(--lvH) - var(--knob)));opacity:0}}
-
+/* Separate momentary controls. Keep the hit areas still when the face depresses. */
+#drivePad{position:fixed;z-index:7;right:var(--sr);bottom:calc(var(--padBottom) + var(--sb));display:grid;gap:12px}
+#drivePad button{touch-action:none;cursor:pointer;position:relative;width:clamp(78px,22vw,104px);height:clamp(56px,8vh,76px);
+  border:2px solid #07141c;border-radius:15px;padding:0;display:grid;place-content:center;justify-items:center;gap:3px;
+  font:700 22px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:#071d23;
+  background:linear-gradient(#ffffff35,transparent 70%),var(--face);box-shadow:inset 0 2px #fff6,inset 0 -4px #05111c38,0 3px 0 #07141c,0 5px 12px #0006}
+#bPower{--face:#70e4ac} #bBrake{--face:#ff8a75}
+#drivePad small{font:700 11px/1 var(--display);letter-spacing:.18em}
+#drivePad span{display:flex;align-items:center;gap:5px}
+#drivePad svg{width:14px;height:14px;fill:currentColor}
+#drivePad button.down{background:var(--face);box-shadow:inset 0 4px 7px #081b2680; padding-top:4px}
+#drivePad button.cue,#drivePad button:focus-visible{outline:3px solid #fff4cf;outline-offset:2px}
+#drivePad kbd{position:absolute;top:5px;right:5px}
+@media(max-height:520px),(max-width:360px){#drivePad{gap:10px}#drivePad button{height:54px;width:80px;font-size:19px}}
+@media(pointer:coarse) and (min-width:700px) and (min-height:600px){#drivePad button{height:82px;width:112px;font-size:26px}}
+#drivePad kbd,#bHorn kbd,.cbtn kbd{font:700 10px var(--display);color:#1b1b1b;background:linear-gradient(#f4f2ec,#cbc8bf);border:0;border-radius:4px;padding:1px 5px;margin-left:5px;letter-spacing:0;text-shadow:none}
+@media (pointer:coarse){#drivePad kbd,#bHorn kbd,.cbtn kbd{display:none}}
 /* the horn, and the few buttons that come and go beside it */
-#bHorn{position:fixed;z-index:7;left:calc(var(--sl) - 12px);bottom:calc(var(--lvBot) + var(--sb) - 12px);width:calc(var(--horn) + 24px);height:calc(var(--horn) + 24px);padding:0;border:0;background:none;
+#bHorn{position:fixed;z-index:7;left:calc(var(--sl) - 12px);bottom:calc(var(--padBottom) + var(--sb) - 12px);width:calc(var(--horn) + 24px);height:calc(var(--horn) + 24px);padding:0;border:0;background:none;
   display:grid;place-items:center;color:var(--ink);touch-action:none;cursor:pointer;outline:0}
 #bHorn i{width:var(--horn);height:var(--horn);box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:2px solid rgba(236,232,223,.55);box-shadow:0 6px 14px rgba(0,0,0,.4);
   transition:transform .14s ease,background .15s,color .15s,border-color .15s,box-shadow .3s}
@@ -625,7 +608,7 @@ html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;te
 #bHorn.nudge i{border-color:var(--amber);box-shadow:0 0 0 5px rgba(240,176,60,.28),0 6px 14px rgba(0,0,0,.4)}
 #bHorn:focus-visible i{outline:3px solid var(--amber);outline-offset:2px}
 #bHorn kbd{position:absolute;top:8px;right:4px;margin:0}
-#ctx{position:fixed;z-index:7;left:var(--sl);bottom:calc(var(--lvBot) + var(--sb) + var(--horn) + 14px);display:flex;flex-direction:column-reverse;align-items:flex-start;gap:8px;pointer-events:none}
+#ctx{position:fixed;z-index:7;left:var(--sl);bottom:calc(var(--padBottom) + var(--sb) + var(--horn) + 14px);display:flex;flex-direction:column-reverse;align-items:flex-start;gap:8px;pointer-events:none}
 #ctx>*{pointer-events:auto}
 .cbtn{position:relative;min-height:44px;min-width:44px;box-sizing:border-box;padding:6px 14px 6px 11px;display:flex;align-items:center;gap:7px;border-radius:22px;overflow:hidden;cursor:pointer;touch-action:none;white-space:nowrap;
   color:var(--ink);background:var(--glass);border:1px solid rgba(236,232,223,.38);font:700 13px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;transition:background .15s,color .15s,border-color .15s,transform .14s ease}
@@ -644,15 +627,13 @@ html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;te
 #wCode i{display:block;height:8px;width:22px;border-radius:4px;background:rgba(236,232,223,.22);transition:background .15s}
 #wCode i.s{width:8px} #wCode i.next{background:var(--amber)} #wCode i.on{background:var(--go);box-shadow:0 0 8px rgba(115,192,121,.8)}
 @media (prefers-reduced-motion:no-preference){
-  #bPower.hGo #lvGhost,#bPower.nudge #lvGhost{animation:lvGo 1.7s cubic-bezier(.4,0,.2,1) infinite}
-  #bPower.hStop #lvGhost{animation:lvStop 1.3s cubic-bezier(.4,0,.2,1) infinite}
   #strip.brake #apCue{animation:cueBreathe 1.2s ease-in-out infinite}
   #bHorn.nudge i,.cbtn.nudge{animation:softRing 1.5s ease-in-out infinite}
 }
 @keyframes softRing{50%{box-shadow:0 0 0 9px rgba(240,176,60,.1),0 6px 14px rgba(0,0,0,.4)}}
 
 /* short messages, the view name, the switch and the map */
-#toast{position:fixed;z-index:9;left:50%;bottom:calc(20px + var(--sb));transform:translate(-50%,6px);box-sizing:border-box;max-width:min(460px,calc(100% - 2*var(--knob) - 120px));padding:8px 16px;border-radius:12px;
+#toast{position:fixed;z-index:9;left:50%;bottom:calc(20px + var(--sb));transform:translate(-50%,6px);box-sizing:border-box;max-width:min(460px,calc(100% - 2*var(--hudGap) - 120px));padding:8px 16px;border-radius:12px;
   font:700 clamp(15px,2vw,19px)/1.25 var(--display);letter-spacing:.03em;text-align:center;text-wrap:balance;border-bottom:2px solid var(--go);opacity:0;transition:opacity .4s ease,transform .4s ease;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #viewTag{position:fixed;z-index:8;left:50%;top:calc(var(--stripH,60px) + 18px + var(--st));transform:translateX(-50%);padding:5px 12px;border-radius:99px;background:var(--glass);
@@ -672,25 +653,25 @@ html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;te
 @media (max-width:620px) and (min-height:521px){
   #toast{bottom:auto;top:calc(var(--stripH,60px) + 16px + var(--st));max-width:calc(100% - var(--sl) - var(--sr))}
   #switch:not([hidden])~#toast{top:calc(var(--stripH,60px) + 130px + var(--st))}
-  #viewTag{top:auto;bottom:calc(var(--lvBot) + var(--sb) + 8px)}
+  #viewTag{top:auto;bottom:calc(var(--padBottom) + var(--sb) + 8px)}
 }
-/* short screens (a phone held sideways): a shorter lever, and the come-and-go buttons line up beside the horn */
+/* short screens (a phone held sideways): the extra buttons line up beside the horn */
 @media (max-height:520px){
-  :root{--lvH:150px;--lvBot:22px;--horn:58px}
-  #ctx{left:calc(var(--sl) + var(--horn) + 12px);bottom:calc(var(--lvBot) + var(--sb) + (var(--horn) - 44px)/2);flex-direction:row;align-items:center}
+  :root{--padBottom:22px;--horn:58px}
+  #ctx{left:calc(var(--sl) + var(--horn) + 12px);bottom:calc(var(--padBottom) + var(--sb) + (var(--horn) - 44px)/2);flex-direction:row;align-items:center}
   #strip{width:min(400px,calc(100% - var(--sl) - var(--sr)))}
-  #toast{bottom:calc(var(--lvBot) + var(--sb) + var(--horn) + 14px);max-width:min(440px,calc(100% - 2*var(--knob) - 130px))}
+  #toast{bottom:calc(var(--padBottom) + var(--sb) + var(--horn) + 14px);max-width:min(440px,calc(100% - 2*var(--hudGap) - 130px))}
   #moreMenu{width:min(480px,calc(100% - var(--sl) - var(--sr)))}
 }
 @media (max-width:400px){#orderText small span{display:none}#orderText{font-size:17px}#apDist{font-size:18px}#strip{column-gap:8px}}
 @media (max-width:340px){#orderText{font-size:16px}#apDist{font-size:17px}#strip{column-gap:6px;padding-left:11px}#stB{gap:6px;letter-spacing:.03em}}
 /* tablets: bigger controls that sit where the thumbs rest when two hands hold the sides */
 @media (pointer:coarse) and (min-width:700px) and (min-height:600px){
-  :root{--edge:22px;--knob:68px;--lvH:250px;--horn:76px;--lvBot:max(40px,13vh)}
+  :root{--edge:22px;--hudGap:68px;--horn:76px;--padBottom:max(40px,13vh)}
   #strip{width:min(470px,calc(100% - var(--sl) - var(--sr)));padding:8px 8px 12px 18px;column-gap:14px;border-radius:16px;top:calc(14px + var(--st))}
   #orderText{font-size:21px} #apDist{font-size:22px} #stB{font-size:15px} #speed{font-size:19px} #xpNum{font-size:19px} #timeLeft{font-size:13px}
   #moreBtn{width:48px;height:48px} #strip{grid-template-columns:minmax(0,1fr) auto 48px}
-  #bHorn svg{width:34px;height:34px} #lvKnob svg{width:32px;height:32px} .lvLab{font-size:12px}
+  #bHorn svg{width:34px;height:34px}
   .cbtn{min-height:50px;font-size:15px;padding:8px 18px 8px 14px;border-radius:25px}
   #moreMenu button{min-height:56px;font-size:16px}
   #minimap{width:118px} #minimap svg{width:104px;height:104px}
@@ -698,12 +679,12 @@ html{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;te
 @media (max-width:720px) and (max-height:520px){#shop{top:0;left:auto;right:0;height:auto;width:min(390px,58%);padding-top:calc(10px + var(--st));border-top:0;border-left:1px solid var(--line);box-shadow:-18px 0 50px rgba(0,0,0,.45);gap:6px}
   #shop h2{font-size:20px} #shop .shopHead .label{display:none} .grp{padding:4px 2px;font-size:11px} .grp .ic{font-size:17px} #shopClose{min-height:44px;padding:8px 20px;font-size:17px}}
 /* a laptop or desktop with room to spare: slightly larger controls */
-@media (pointer:fine) and (min-width:1000px) and (min-height:640px){:root{--edge:18px;--knob:62px;--lvH:220px;--horn:68px}
+@media (pointer:fine) and (min-width:1000px) and (min-height:640px){:root{--edge:18px;--hudGap:62px;--horn:68px}
   #strip{width:460px;padding:7px 7px 11px 16px} #orderText{font-size:20px} #apDist{font-size:21px} #stB{font-size:14px} #speed,#xpNum{font-size:18px}}
-@media (min-width:2200px) and (min-height:1150px){:root{--knob:72px;--lvH:260px;--horn:80px;--edge:26px}}
+@media (min-width:2200px) and (min-height:1150px){:root{--hudGap:72px;--horn:80px;--edge:26px}}
 body.quizzing #strip{z-index:auto}
-body.quizzing #bPower,body.quizzing #bHorn,body.quizzing #ctx,body.quizzing #toast,body.quizzing #viewTag,body.quizzing #minimap,body.quizzing #cabWipers,body.quizzing #moreMenu{visibility:hidden}
-body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #ctx,body.shopping #toast,body.shopping #viewTag,body.shopping #minimap,body.shopping #cabWipers,body.shopping #moreMenu{display:none}
+body.quizzing #drivePad,body.quizzing #bHorn,body.quizzing #ctx,body.quizzing #toast,body.quizzing #viewTag,body.quizzing #minimap,body.quizzing #cabWipers,body.quizzing #moreMenu{visibility:hidden}
+body.shopping #strip,body.shopping #drivePad,body.shopping #bHorn,body.shopping #ctx,body.shopping #toast,body.shopping #viewTag,body.shopping #minimap,body.shopping #cabWipers,body.shopping #moreMenu{display:none}
 /* Summit title and cab instruments */
 :root{--amber:#ffbf57;--ink:#fff5e1;--dim:#bdcccf;--go:#7ce3ba;--panel-solid:#0c1c25;--line:#b8dce333;--glass:#081b26ed}
 #start{justify-content:flex-start;padding: max(14px,var(--st)) var(--sr) max(14px,var(--sb)) max(5vw,var(--sl));background:linear-gradient(90deg,#031019fa 0%,#061620dc 25%,#07182270 48%,transparent 73%),linear-gradient(0deg,#030e18ad,transparent 43%),#0a1923 url(docs/img/summit.jpg) 77% center/cover no-repeat}
@@ -754,11 +735,8 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
 #apDist,#speed{color:#ffcf77}
 #strip.stop #apDist{color:var(--go)}
 #strip.brake #apDist{color:#ff9788}
-#lvKnob,#bHorn i{border:2px solid #b8cbd2;background:radial-gradient(circle at 48% 28%,#385260,#132938 68%);box-shadow:0 5px 12px #0008,inset 0 0 0 3px #07151d,inset 0 0 0 4px #66818b}
-#lvTrack{background:#04111a;border-color:#91adb9;box-shadow:0 0 0 5px #091822d9}
-#lvBody:before{content:"";position:absolute;inset:15% 0;background:repeating-linear-gradient(#ffefc6 0 2px,transparent 2px 10%);clip-path:polygon(0 0,14% 0,14% 100%,0 100%,0 0,86% 0,100% 0,100% 100%,86% 100%,86% 0);filter:drop-shadow(0 1px 1px black)}
-#bPower[data-s="1"] #lvKnob,#bHorn.down i{background:#135544}
-#bPower[data-s="-1"] #lvKnob{background:#71352e}
+#bHorn i{border:2px solid #b8cbd2;background:radial-gradient(circle at 48% 28%,#385260,#132938 68%);box-shadow:0 5px 12px #0008,inset 0 0 0 3px #07151d,inset 0 0 0 4px #66818b}
+#bHorn.down i{background:#135544}
 #quiz{background:#020b1380} #quiz .card{border-top:3px solid var(--amber)}
 #qLabel{color:#ffcf77} #qArt svg{border-radius:7px}
 .choice:not(.right):not(.wrong):not(.saying){background:linear-gradient(115deg,#254151,#1b3341);border:1px solid #68838e;color:#fff9ea;border-radius:7px}
@@ -766,8 +744,7 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
 .choice small{color:#ffce79}
 #dial{display:none}
 @media(min-width:980px) and (min-height:620px){
- #lvTip{top:auto;bottom:174px;transform:none}
- #dial{display:grid;position:fixed;bottom:var(--lvBot);right:calc(var(--sr) + var(--knob) + 62px);width:124px;height:124px;place-content:center;text-align:center;border-radius:50%;background:radial-gradient(#152f40,#06141bf7 68%);box-shadow:0 5px 16px #0007,inset 0 0 0 2px #aec2cb77;pointer-events:none;color:var(--ink);font:600 12px var(--display);letter-spacing:.12em}
+ #dial{display:grid;position:fixed;bottom:var(--padBottom);right:calc(var(--sr) + var(--hudGap) + 62px);width:124px;height:124px;place-content:center;text-align:center;border-radius:50%;background:radial-gradient(#152f40,#06141bf7 68%);box-shadow:0 5px 16px #0007,inset 0 0 0 2px #aec2cb77;pointer-events:none;color:var(--ink);font:600 12px var(--display);letter-spacing:.12em}
  #dial:before,#dial:after{content:"";position:absolute;inset:7px;border-radius:50%;background:repeating-conic-gradient(from 225deg,#90adb9 0 1deg,transparent 1deg 9deg);mask:radial-gradient(transparent 61%,black 62%)}
  #dial:after{inset:14px;background:conic-gradient(from 225deg,var(--amber) var(--arc,0deg),#406072 0 270deg,transparent 0);mask:radial-gradient(transparent 62%,black 63%)}
  #dial b{font:700 38px/1 var(--display);letter-spacing:0;font-variant-numeric:tabular-nums} #dial span{color:#ffc669}
@@ -793,7 +770,7 @@ body.quizzing #dial,body.shopping #dial{display:none}
 #mmGrid #fsBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6'/%3E%3C/svg%3E")}
 #mmGrid #tellBtn{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M12 15V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2'/%3E%3C/svg%3E")}
 /* Keep the controls for the current screen, including its exit, clear of the driving HUD. */
-body:has(> #moreMenu:not([hidden]),> .veil:not([hidden]),> #shop:not([hidden])) :is(#dial,#bPower,#bHorn,#ctx,#minimap,#viewTag,#cabWipers,#switch,#calm){visibility:hidden}
+body:has(> #moreMenu:not([hidden]),> .veil:not([hidden]),> #shop:not([hidden])) :is(#dial,#drivePad,#bHorn,#ctx,#minimap,#viewTag,#cabWipers,#switch,#calm){visibility:hidden}
 body:has(> .veil:not([hidden]),> #shop:not([hidden])) :is(#strip,#moreMenu,#toast){visibility:hidden}
 body:has(> #lock:not([hidden])) > .veil:not(#lock):not(#tell),body:has(> #lock:not([hidden])) > #shop{visibility:hidden}
 #moreMenu,#shopList,#helpScroll,#tell .card,.tpBody{overscroll-behavior:contain;touch-action:pan-y}
@@ -951,12 +928,9 @@ body:has(> #tell:not([hidden])) > .veil:not(#tell){visibility:hidden}
   <div id="swBtns"><button id="swMain" type="button" class="on">Main line</button><button id="swBridge" type="button">Lake bridge</button></div>
   <div id="swCue"></div>
 </div>
-<div id="bPower" hidden role="slider" tabindex="-1" aria-label="Drive lever. Up to go, down to brake." aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0" aria-valuetext="Coast" data-s="0">
-  <span class="lvLab up">Go<kbd>↑</kbd></span>
-  <div id="lvBody"><div id="lvTrack"><i id="lvP"></i><i id="lvB"></i></div><i id="lvGhost"></i>
-    <div id="lvKnob"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="kU" d="M6 10l6-5 6 5"/><path class="kM" d="M7 12h10"/><path class="kD" d="M6 14l6 5 6-5"/></svg></div></div>
-  <span class="lvLab dn">Brake<kbd>↓</kbd></span>
-  <span id="lvTip" aria-hidden="true"></span>
+<div id="drivePad" role="group" aria-label="Drive" hidden>
+  <button id="bPower" type="button" aria-label="Hold to go"><small>Hold</small><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14l12-7z"/></svg>Go</span><kbd>↑</kbd></button>
+  <button id="bBrake" type="button" aria-label="Hold to brake"><small>Hold</small><span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2"/></svg>Brake</span><kbd>↓</kbd></button>
 </div>
 <button id="bHorn" type="button" hidden aria-label="Horn. Hold to blow."><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6l-6 4zM16.2 9.2a4 4 0 010 5.6M18.6 6.8a7.5 7.5 0 010 10.4"/></svg></i><kbd>H</kbd></button>
 <div id="ctx" hidden>
@@ -9211,35 +9185,46 @@ addEventListener('keydown',e=>{ if(!$('quiz').hidden){ const n='1234'.indexOf(e.
   if(!G.started) return; const m=keymap[e.code]; if(m){ input[m]=true; e.preventDefault(); } else if(e.repeat) return;
   else if(e.code==='KeyR') toggleDir(); else if(e.code==='KeyV'||e.code==='KeyC') nextView(); else if(e.code==='KeyM') $('mute').click(); else if(e.code==='KeyT') setSky(SKY.mode+1); else if(e.code==='KeyF'){ if(H.arcade){ launchFireworks(5); toast('Sky fireworks!'); } } else if(e.code==='BracketLeft') cycleLoco(-1); else if(e.code==='BracketRight') cycleLoco(1); else if(e.code==='KeyL') openTrainPick(); });
 addEventListener('keyup',e=>{ const m=keymap[e.code]; if(m) input[m]=false; });
-addEventListener('blur',()=>{ input.power=input.brake=input.horn=input.coal=input.turbo=false; });
+addEventListener('blur',()=>letGo());
 /* A light tap in the hand where the phone has one (Android). Does nothing on iPhone, and nothing in calm mode. */
 function hapt(ms){ try{ if(!calm&&navigator.vibrate) navigator.vibrate(ms); }catch(_){} }
-/* Hold buttons (horn, stoke fire, turbo). The finger keeps the button even if it slides off the edge, so a long whistle blast is not cut short. */
-function hold(id,key){ const b=$(id); let pid=null;
-  const on=e=>{ e.preventDefault(); if(pid!==null&&input[key]) return; pid=e.pointerId; try{ b.setPointerCapture(pid); }catch(_){} input[key]=true; b.classList.add('down'); hapt(key==='horn'?14:8); },
-        off=e=>{ if(pid===null||(e&&e.pointerId!==pid)) return; pid=null; input[key]=false; b.classList.remove('down'); b.blur(); };
-  b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off); b.addEventListener('pointercancel',off); b.addEventListener('lostpointercapture',off);
-  b.addEventListener('pointerleave',e=>{ try{ if(b.hasPointerCapture(e.pointerId)) return; }catch(_){} off(e); }); }
+// Pointer capture keeps release events reliable even outside the window.
+// Sliding off a drive button coasts. A finger blowing the whistle can drift.
+const heldPointers=new Map();
+function hold(id,key,drive=false){
+  const b=$(id);
+  // A panel can appear under a held finger. Suppress the browser's follow-up
+  // touch click so lifting off the train cannot select a menu item or answer.
+  b.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  const release=e=>{
+    if(heldPointers.get(key)!==e.pointerId) return;
+    heldPointers.delete(key);
+    input[key]=false;
+    b.classList.remove('down');
+    b.blur();
+  };
+  b.addEventListener('pointerdown',e=>{
+    if(e.button!==0||heldPointers.has(key)||!G.started||G.busy||G.menu||shopOpen||LIM.locked) return;
+    e.preventDefault();
+    heldPointers.set(key,e.pointerId);
+    try{ b.setPointerCapture(e.pointerId); }catch(_){}
+    input[key]=true;
+    b.classList.add('down');
+    hapt(key==='horn'?14:8);
+  });
+  if(drive) b.addEventListener('pointermove',e=>{
+    if(heldPointers.get(key)!==e.pointerId) return;
+    const r=b.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) release(e);
+  });
+  for(const event of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(event,release);
+  b.addEventListener('pointerleave',e=>{ if(!b.hasPointerCapture(e.pointerId)) release(e); });
+}
+hold('bPower','power',true); hold('bBrake','brake',true);
 hold('bHorn','horn'); hold('bCoal','coal'); hold('bTurbo','turbo');
-/* The drive lever: one control for go, coast and brake. Drag the knob or tap the track. It stays where it is put, like the handle in a real cab,
-   and it only ever sets input.power and input.brake, the same two switches the arrow keys set, so the driving physics is untouched.
-   When a key or anything else changes those switches, updateHUD() moves the knob to match. */
-const LV={el:$('bPower'),body:$('lvBody'),pid:null,off:0,cur:0,shown:null,used:false,braked:0,still:0,tip:'',fill:''};
-function leverPos(s){ LV.el.style.setProperty('--f',s); }
-function leverState(s,user){ if(s===LV.cur&&input.power===(s>0)&&input.brake===(s<0)) return; LV.cur=s; input.power=s>0; input.brake=s<0; if(user){ hapt(s?12:7); if(s>0) LV.used=true; if(s<0) LV.braked++; } leverLook(s); }
-function leverLook(s){ LV.el.dataset.s=s; LV.el.setAttribute('aria-valuenow',s); LV.el.setAttribute('aria-valuetext',s>0?'Power':s<0?'Brake':'Coast'); }
-function leverAt(e){ const r=LV.body.getBoundingClientRect(), k=r.width; return 1-2*((e.clientY-r.top-k/2)/Math.max(1,r.height-k)); }
-{ const el=LV.el;
-  const move=e=>{ const f=clamp(leverAt(e)+LV.off,-1,1); leverPos(f.toFixed(3)); const s=f>(LV.cur>0?.2:.36)?1:f<(LV.cur<0?-.2:-.36)?-1:0; leverState(s,true); };
-  el.addEventListener('pointerdown',e=>{ e.preventDefault(); if(!G.started) return; LV.pid=e.pointerId; try{ el.setPointerCapture(e.pointerId); }catch(_){}
-    const f=leverAt(e); LV.off=Math.abs(f-LV.cur)<.34?LV.cur-f:0;   /* grabbing the knob does not make it jump; touching the track elsewhere brings the knob to the finger */
-    el.classList.add('drag'); LV.shown=null; move(e); });
-  el.addEventListener('pointermove',e=>{ if(e.pointerId===LV.pid) move(e); });
-  const up=e=>{ if(LV.pid===null||(e&&e.pointerId!==LV.pid)) return; LV.pid=null; el.classList.remove('drag'); LV.shown=null; };
-  el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('lostpointercapture',up); }
 /* The picture: tap or swipe sideways to change the view on touch and mouse. Multi-touch cancels the tap so two-finger gestures never switch views. */
 let drag=null, vtT=0;
-function menuShow(on){ if(on&&(G.menu||LIM.locked||shopOpen||G.busy)) return; const m=$('moreMenu'); $('moreBtn').setAttribute('aria-expanded',String(on)); if(m.hidden===!on) return; m.hidden=!on; if(on){ m.scrollTop=0; $('bRev').disabled=Math.abs(G.v)>=.4; $('bRev').textContent=G.dir>0?'Reverse':'Forward'; } }
+function menuShow(on){ if(on&&(G.menu||LIM.locked||shopOpen||G.busy)) return; const m=$('moreMenu'); $('moreBtn').setAttribute('aria-expanded',String(on)); if(m.hidden===!on) return; m.hidden=!on; if(on){ letGo(); m.scrollTop=0; $('bRev').disabled=Math.abs(G.v)>=.4; $('bRev').textContent=G.dir>0?'Reverse':'Forward'; } }
 function viewTag(){ const t=$('viewTag'); if(!t.firstChild){ const b=document.createElement('b'); t.append(b); for(let i=0;i<VIEWS.length;i++) t.append(document.createElement('i')); }
   t.firstChild.textContent=VIEWS[viewI].n+' view'; for(let i=0;i<VIEWS.length;i++) t.children[i+1].className=i===viewI?'on':''; t.classList.add('show'); clearTimeout(vtT); vtT=setTimeout(()=>t.classList.remove('show'),1400); }
 canvas.addEventListener('pointerdown',e=>{ if(!$('moreMenu').hidden){ menuShow(false); drag=null; return; } if(drag){ drag=null; return; } drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),mouse:e.pointerType==='mouse'}; });
@@ -9276,7 +9261,7 @@ function setGrade(g,announce){ g=clamp(g|0,0,8); const changed=P.grade!==g; P.gr
   if(announce&&changed) toast('Questions set to '+gradeInfo(g).name+'.'); }
 $('lvlBtns').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.dataset.g===undefined) return; setGrade(+b.dataset.g,false); });
 function begin(){ if(G.started) return; setGrade(startGrade,false); trackEvent('game_start',{fresh:!!freshGame,grade:P.grade,two_player:!!H.twoP,touch:matchMedia('(pointer:coarse)').matches}); tkLoco=P.sel.loco; if(freshGame){ freshGame=false; const base=P.grade===3?3:2; for(const s of TIERED) P.adapt[s]={lvl:base,hist:[]}; }
-  $('start').hidden=true; $('dial').hidden=false; last=performance.now(); requestAnimationFrame(loop); for(const id of ['strip','bPower','bHorn','ctx','minimap']) $(id).hidden=false; initAudio(); G.started=true; updateLocoBar();
+  $('start').hidden=true; $('dial').hidden=false; last=performance.now(); requestAnimationFrame(loop); for(const id of ['strip','drivePad','bHorn','ctx','minimap']) $(id).hidden=false; initAudio(); G.started=true; updateLocoBar();
   if(!matchMedia('(pointer:coarse)').matches) toast('Hold the up arrow to go. Hold the down arrow to brake.'); }
 $('go').addEventListener('click',begin); $('go').addEventListener('click',()=>{ try{ stayAwake(); }catch(_){} });
 let eraseArmed=false;
@@ -9307,14 +9292,20 @@ function updateHUD(){ const sp=Math.abs(G.v), mph=Math.round(sp*2.23694); if(mph
   { const c=(show?'ap ':'')+cls; if(c!==hud.apCls){ hud.apCls=c; $('strip').className='panel '+c; } }
   { const can=$('shopBtn').classList.contains('can'); if(can!==hud.can){ hud.can=can; $('moreBtn').classList.toggle('can',can); } }
   if(G.busy&&!$('moreMenu').hidden) menuShow(false);
-  // the lever follows the two switches it sets, so the arrow keys move it too, and its track fills as the power or the brakes come on
-  { const el=LV.el, s=input.brake?-1:input.power?1:0; if(LV.pid===null&&s!==LV.shown){ LV.shown=s; LV.cur=s; leverPos(s); leverLook(s); }
-    const fill=Math.round(G.power*12)+'|'+Math.round(G.brake*12); if(fill!==LV.fill){ LV.fill=fill; el.style.setProperty('--p',(Math.round(G.power*12)/12).toFixed(3)); el.style.setProperty('--b',(Math.round(G.brake*12)/12).toFixed(3)); }
-    /* which way to push: shown at the very start until the lever has been used once, again if the train sits still for a while, and when it is time to brake for a platform */
-    const idle=!locked&&!G.anim&&sp<.3&&s<=0&&!inZ; LV.still=idle?LV.still+1:0;
-    const go=idle&&LV.still>(LV.used?480:30), stop=!locked&&show&&cls==='brake'&&r<0&&G.v>.4&&s>=0, tip=go&&(!LV.used||LV.still>480)?'Push up to go':stop&&LV.braked<3?'Pull down to brake':'';
-    if(go!==LV.hGo){ LV.hGo=go; el.classList.toggle('hGo',go); } if(stop!==LV.hStop){ LV.hStop=stop; el.classList.toggle('hStop',stop); }
-    if(tip!==LV.tip){ if(tip) $('lvTip').textContent=tip; LV.tip=tip; el.classList.toggle('tip',!!tip); } }
+  // Brake wins if two thumbs press together. Reflect keyboard input too.
+  if(locked&&heldPointers.size) letGo();
+  const driveState=input.brake?-1:input.power?1:0;
+  if(hud.driveState!==driveState){
+    hud.driveState=driveState;
+    $('bPower').classList.toggle('down',driveState===1);
+    $('bBrake').classList.toggle('down',driveState===-1);
+  }
+  const cueButton=locked||G.anim||driveState<0?'':sp>.4&&(inZ||cls==='brake')?'bBrake':sp<.3&&!inZ&&!driveState?'bPower':'';
+  if(hud.cueButton!==cueButton){
+    if(hud.cueButton) $(hud.cueButton).classList.remove('cue');
+    if(cueButton) $(cueButton).classList.add('cue');
+    hud.cueButton=cueButton;
+  }
   // come-and-go buttons: Reverse only when stopped past the platform (or already backing up), Stoke fire only when the steam has dropped
   { const rev=!locked&&!G.anim&&sp<.4&&(G.dir<0||(r>32&&r<260)), nud=rev&&G.dir>0; if(rev!==hud.rev){ hud.rev=rev; $('cRev').hidden=!rev; } if(nud!==hud.revN){ hud.revN=nud; $('cRev').classList.toggle('nudge',nud); }
     if(CTX.coal&&CTX.steam){ const p=G.psi===undefined?.8:G.psi, bc=$('bCoal'); if(!CTX.coalOn){ if(p<.5||bc.classList.contains('nudge')) CTX.coalOn=true; } else if(p>.72&&!input.coal&&!(G.popT>0)) CTX.coalOn=false; }
@@ -9452,7 +9443,7 @@ function step(dt){
   if(!locked){ G.playT=(G.playT||0)+dt;
     if(G.v>1) for(const S of SIGNALS){ const sg=S.trig; if(BRS.some(br=>br.on&&sg>br.a&&sg<br.b)) continue; const a=wrap(sPrev-sg), b=wrap(G.s-sg); if(a<0&&b>=0&&b<40){ if(G.time-lastQuizT>8){ curSig=S; signalQuiz(); } else S.cleared=true; break; } }
     if(H.repairs&&!G.busy&&G.v>5){ G.wear=(G.wear||0)+G.v*dt; if(G.wear>(G.nextBreak||1500)&&G.deliveries>=1&&G.time-lastQuizT>10&&Math.abs(wrap(G.s-ST[G.target].s))>220){ G.wear=0; G.nextBreak=2600+Math.random()*2200; breakdown(); } }
-    if(input.power||input.brake||Math.abs(G.v)>.3||Math.abs(wrap(G.s-ST[G.target].s))<=32) G.idle=0; else { G.idle=(G.idle||0)+dt; if(H.nudge&&G.idle>12){ G.idle=0; toast('Push the lever up to drive to '+ST[G.target].name+'.'); const b=$('bPower'); b.classList.add('nudge'); setTimeout(()=>b.classList.remove('nudge'),5000); } } }
+    if(input.power||input.brake||Math.abs(G.v)>.3||Math.abs(wrap(G.s-ST[G.target].s))<=32) G.idle=0; else { G.idle=(G.idle||0)+dt; if(H.nudge&&G.idle>12){ G.idle=0; toast('Hold Go to drive to '+ST[G.target].name+'.'); } } }
   if(!locked){ const r=wrap(G.s-ST[G.target].s); if(Math.abs(r)<=32&&Math.abs(G.v)<.02&&!input.power) arrive(); }
   const n=nCars(), sw=Math.min(1,(held||sp)/12), jBump=Math.exp(-(((G.s%11.9)+11.9)%11.9/11.9)*14)*.024*sw;
   placeVehicle(loco,G.s,LC.half);
@@ -9788,7 +9779,7 @@ function limitShow(){ const el=$('lockIn'); el.textContent=LIM.entry.replace('-'
 /* Unlock problem: a two-digit number times a one-digit number. Too hard for a young child, quick for an adult by hand. Typed answer, no choices to guess from. */
 function limitProblem(){ let a=ri(12,29), b=ri(3,9); if(a%10===0) a+=ri(1,9); if(a===LIM.a&&b===LIM.b) b=b<9?b+1:3; LIM.a=a; LIM.b=b;
   LIM.ans=a*b; LIM.entry=''; $('lockQ').textContent=(Math.random()<.5?a+' × '+b:b+' × '+a)+' = ?'; $('lockNote').textContent=''; limitShow(); }
-function limitLock(){ menuShow(false); tellClose(); if(LIM.gift) giftClose(); lockDefault(); minsView(false); LIM.locked=true; LIM.used=LIMIT_S; limitSave(); input.power=input.brake=input.horn=input.coal=false; drag=null;
+function limitLock(){ menuShow(false); tellClose(); if(LIM.gift) giftClose(); lockDefault(); minsView(false); LIM.locked=true; LIM.used=LIMIT_S; limitSave(); letGo(); drag=null;
   try{ if(canSpeak) speechSynthesis.cancel(); }catch(_){}
   if(A) A.master.gain.setTargetAtTime(0,AC.currentTime,.3); audioPark(); musicTick();
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
@@ -9858,7 +9849,7 @@ let last=performance.now(), veilT=0;
 let glLost=false, loopErr=0, glT=0;
 function glNote(msg,reload){ const n=$('glNote'); if(!msg){ n.hidden=true; return; } $('glText').textContent=msg; $('glReload').hidden=!reload; n.hidden=false; }
 $('glReload').addEventListener('click',()=>{ try{ saveGame(); limitSave(); }catch(_){} location.reload(); });
-const letGo=()=>{ input.power=input.brake=input.horn=input.coal=input.turbo=false; for(const b of document.querySelectorAll('#bHorn.down,.cbtn.down')) b.classList.remove('down'); };
+const letGo=()=>{ heldPointers.clear(); input.power=input.brake=input.horn=input.coal=input.turbo=false; for(const b of document.querySelectorAll('#drivePad .down,#bHorn.down,.cbtn.down')) b.classList.remove('down'); };
 canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); glLost=true; letGo(); try{ saveGame(); limitSave(); }catch(_){} clearTimeout(glT); glT=setTimeout(()=>{ if(glLost) glNote('The picture has paused. Your game is saved.',true); },4000); });
 canvas.addEventListener('webglcontextrestored',()=>{ clearTimeout(glT);
   /* The sky and its reflections were painted once into graphics memory at the start and went with the old graphics, so the clean way back is to load the page again: the game is already saved and
