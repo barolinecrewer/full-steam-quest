@@ -4,7 +4,7 @@
 // no overlapping HUD parts, touch targets are at least 44px, all 23 engines build, and the anonymous event hooks fire
 // (in 'debug' mode, which sends nothing).
 // On touch devices it plays the way a kid would, with real touch events only (CDP Input.dispatchTouchEvent): tap Start,
-// push the drive lever up and let go (the train keeps going), swipe the picture to change the view, sound the crossing
+// push the drive lever up and let go (the train keeps going), tap or swipe the picture to change the view, sound the crossing
 // whistle long-long-short-long on the horn, overshoot and use Reverse, open the Shop from the menu, then pull the lever
 // down to stop at the platform, which opens the dock question.
 // It also measures how much of the driving picture is covered by painted controls and holds it to a budget:
@@ -125,12 +125,12 @@ try{
       await leverTo('top'); await sleep(1500);
       check(await ev(G+'.v>0.05&&'+IN+'.power&&!'+IN+'.brake'),'pushing the lever up moves the train, and it keeps going after the finger lifts');
       check(await ev("!document.getElementById('bPower').classList.contains('hGo')"),'the push hint goes away once the lever is used');
-      // 2. camera: swipe the picture
+      // 2. camera: tap or swipe the picture to switch views
       const v0=await ev("document.getElementById('viewLbl').textContent"), cx=d.w*.5, cy=d.h*.45;
-      await slide({x:cx+60,y:cy},{x:cx-60,y:cy}); await sleep(150); const v1=await ev("document.getElementById('viewLbl').textContent");
       await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[tp({x:cx,y:cy})]}); await sleep(60); await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); await sleep(150);
-      const v1b=await ev("document.getElementById('viewLbl').textContent"); await slide({x:cx-60,y:cy},{x:cx+60,y:cy}); await sleep(150); const v2=await ev("document.getElementById('viewLbl').textContent");
-      check(v1!==v0&&v1b===v1&&v2===v0,`a swipe on the picture changes the view and a stray tap does not (${v0} > ${v1} > ${v2})`);
+      const v1=await ev("document.getElementById('viewLbl').textContent");
+      await slide({x:cx-60,y:cy},{x:cx+60,y:cy}); await sleep(150); const v2=await ev("document.getElementById('viewLbl').textContent");
+      check(v1!==v0&&v2===v0,`tapping the picture steps to the next view and swiping steps back (${v0} > ${v1} > ${v2})`);
       // 3. coast, then the crossing whistle: long, long, short, long on the horn, with the lever left alone
       await leverTo('mid'); check(await ev('!'+IN+'.power&&!'+IN+'.brake'),'the middle of the lever coasts');
       await ev(`(()=>{const g=window.__game,cr=g.CROSSINGS.find(c=>!g.SIGNALS.some(S=>{const k=((S.trig-(c.s+c.w0))%g.L+g.L)%g.L;return k<140}))||g.CROSSINGS[0];g.G.s=((cr.s+cr.w0+4)%g.L+g.L)%g.L;g.G.v=3;})()`); await sleep(400);

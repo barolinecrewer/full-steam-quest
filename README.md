@@ -87,7 +87,7 @@ Engine and shop items are saved by position, never by name, so display names can
 - **Horn (bottom left):** hold to blow the horn or steam whistle. Near a road crossing, the long-long-short-long whistle code appears right beside it.
 - **Top status strip:** shows the next station, distance, signal light, speed, XP, play timer, and the menu button (Shop, Pick a train, View, Sky/weather, Reverse, Sound, Save game, Helpers, Full screen).
 - **Come-and-go buttons:** Reverse appears when stopped past a platform (or while backing up), Stoke fire appears on steam engines when pressure runs low, and Turbo appears when Arcade extras is turned on in Helpers.
-- **Swipe sideways** on the 3D view to switch camera views. A stray tap does not change the view.
+- **Tap or swipe sideways** on the 3D view to switch camera views (Chase, Side, Front, High, Cab).
 - **Switch bar:** appears ahead of the Lake Bridge and Mountain Pass junctions so you can throw the switch (or wait when Express 77 has the crossing).
 
 **Chromebook, laptop and desktop (keyboard and mouse):**

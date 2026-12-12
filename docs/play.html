@@ -3772,7 +3772,7 @@ const CAR0=18.75, CARN=16.75, START_S=ST[0].s-220;
 const G={roll:0,psi0:0,curv:0,s:START_S,v:0,acc:0,power:0,brake:0,dir:1,loaded:false,deliveries:0,phase:'pickup',target:0,busy:false,started:false,anim:null,time:0,cont:[0,1,2,3,4],cargo:[0,0,0,0,0],fp:false};
 const input={power:false,brake:false,horn:false,coal:false,turbo:false};
 const cam={yaw:.5,pitch:.13,dist:27,psi:0,init:false,fy:0,fpit:-.03};
-/* The camera has a few fixed views. Swipe the picture sideways, press V, click the picture with a mouse, or use View in the menu to step to the next one. */
+/* The camera has a few fixed views. Tap or swipe the picture, press V, click the picture with a mouse, or use View in the menu to step to the next one. */
 const VIEWS=[{n:'Chase',yaw:.5,pitch:.13,k:1},{n:'Side',yaw:1.45,pitch:.07,k:.95},{n:'Front',yaw:2.55,pitch:.1,k:.85},{n:'High',yaw:.35,pitch:.8,k:2.1},{n:'Cab',fp:true}];
 let viewI=0;
 function nextView(d){ if(!G.started||G.busy||shopOpen||G.menu||LIM.locked) return; viewI=(viewI+(d<0?VIEWS.length-1:1))%VIEWS.length; setView(!!VIEWS[viewI].fp); viewTag(); }
@@ -8686,14 +8686,14 @@ function leverAt(e){ const r=LV.body.getBoundingClientRect(), k=r.width; return 
   el.addEventListener('pointermove',e=>{ if(e.pointerId===LV.pid) move(e); });
   const up=e=>{ if(LV.pid===null||(e&&e.pointerId!==LV.pid)) return; LV.pid=null; el.classList.remove('drag'); LV.shown=null; };
   el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('lostpointercapture',up); }
-/* The picture: swipe sideways to change the view. A mouse click steps to the next view as before. A finger tap does nothing, so a stray thumb cannot spin the camera. */
+/* The picture: tap or swipe sideways to change the view on touch and mouse. Multi-touch cancels the tap so two-finger gestures never switch views. */
 let drag=null, vtT=0;
 function menuShow(on){ const m=$('moreMenu'); $('moreBtn').setAttribute('aria-expanded',String(on)); if(m.hidden===!on) return; m.hidden=!on; if(on){ $('bRev').disabled=Math.abs(G.v)>=.4; $('bRev').textContent=G.dir>0?'⇄ Reverse':'⇄ Forward'; } }
 function viewTag(){ const t=$('viewTag'); if(!t.firstChild){ const b=document.createElement('b'); t.append(b); for(let i=0;i<VIEWS.length;i++) t.append(document.createElement('i')); }
   t.firstChild.textContent=VIEWS[viewI].n+' view'; for(let i=0;i<VIEWS.length;i++) t.children[i+1].className=i===viewI?'on':''; t.classList.add('show'); clearTimeout(vtT); vtT=setTimeout(()=>t.classList.remove('show'),1400); }
-canvas.addEventListener('pointerdown',e=>{ if(!$('moreMenu').hidden){ menuShow(false); drag=null; return; } drag={id:e.pointerId,x:e.clientX,y:e.clientY,mouse:e.pointerType==='mouse'}; });
+canvas.addEventListener('pointerdown',e=>{ if(!$('moreMenu').hidden){ menuShow(false); drag=null; return; } if(drag){ drag=null; return; } drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),mouse:e.pointerType==='mouse'}; });
 canvas.addEventListener('pointerup',e=>{ const d=drag; if(!d||d.id!==e.pointerId) return; drag=null; const dx=e.clientX-d.x, dy=e.clientY-d.y;
-  if(Math.abs(dx)>=36&&Math.abs(dx)>Math.abs(dy)*1.3){ nextView(dx<0?1:-1); hapt(6); } else if(d.mouse&&Math.hypot(dx,dy)<8) nextView(1); });
+  if(Math.abs(dx)>=36&&Math.abs(dx)>Math.abs(dy)*1.3){ nextView(dx<0?1:-1); hapt(6); } else if(Math.hypot(dx,dy)<14&&performance.now()-d.t<450){ nextView(1); if(!d.mouse) hapt(6); } });
 canvas.addEventListener('pointercancel',()=>{ drag=null; });
 /* Things a browser does with fingers that a game does not want: the long-press menu, pinch zoom, double-tap zoom. Text boxes and links keep theirs. */
 addEventListener('contextmenu',e=>{ if(!(e.target.closest&&e.target.closest('a,input,textarea'))) e.preventDefault(); });
