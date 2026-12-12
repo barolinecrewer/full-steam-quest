@@ -39,7 +39,7 @@ for drop in ['<meta charset="utf-8">\n','<title>Full Steam Quest</title>\n','<me
     g=g.replace(drop,'',1)
 import re as _re
 g,_n=_re.subn(r'<meta name="claude:search" content="[^"]*">\n','',g,count=1); assert _n==1
-DESC='A free 3D train game a dad built for his second grader. Drive to the platform, answer a question to load the freight, and deliver it. For ages 7 to 9, with real railroad signals and whistle codes. Open source, one file, no ads, no accounts and no tracking.'
+DESC='A free 3D train game a dad built for his second grader, with K to 8 grade levels. Drive to the platform, answer a question to load the freight, and deliver it. Real railroad signals and whistle codes, open source, one file, no ads, no accounts and no tracking.'
 head=f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">

@@ -13,7 +13,7 @@ I'm Nick, a dad. My son is in second grade, loves trains, and wanted screen time
 It was supposed to be a small thing for one kid. It grew:
 
 - 23 engines to earn, from an 1830s teakettle to a bullet train.
-- Questions in math, reading, science, history and geography, and logic, at three levels. Level 1 is second grade work and level 3 is third grade, so it suits roughly ages 7 to 9.
+- Questions in math, reading, science, history and geography, and logic, with a K to 8 grade picker on the start screen and in Helpers (Kindergarten counting and phonics up through 8th grade algebra, slope, chemistry, and civics).
 - Real railroad rules: three-light signals, the long-long-short-long crossing whistle, loaded trains that brake slower, steam engines that need firing.
 - A 10-minute play timer that only a grown-up can unlock, and focus settings like calm mode, bigger text and fewer choices.
 

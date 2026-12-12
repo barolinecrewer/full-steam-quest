@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Play Full Steam Quest</title>
-<meta name="description" content="A free 3D train game a dad built for his second grader. Drive to the platform, answer a question to load the freight, and deliver it. For ages 7 to 9, with real railroad signals and whistle codes. Open source, one file, no ads, no accounts and no tracking.">
+<meta name="description" content="A free 3D train game a dad built for his second grader, with K to 8 grade levels. Drive to the platform, answer a question to load the freight, and deliver it. Real railroad signals and whistle codes, open source, one file, no ads, no accounts and no tracking.">
 <link rel="canonical" href="https://fullsteamquest.com/play.html">
 <meta name="theme-color" content="#0d0f10">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="app.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Full Steam Quest">
-<meta property="og:description" content="A free 3D train game a dad built for his second grader. Drive to the platform, answer a question to load the freight, and deliver it. For ages 7 to 9, with real railroad signals and whistle codes. Open source, one file, no ads, no accounts and no tracking.">
+<meta property="og:description" content="A free 3D train game a dad built for his second grader, with K to 8 grade levels. Drive to the platform, answer a question to load the freight, and deliver it. Real railroad signals and whistle codes, open source, one file, no ads, no accounts and no tracking.">
 <meta property="og:url" content="https://fullsteamquest.com/play.html">
 <meta property="og:image" content="https://fullsteamquest.com/og.png">
 <meta property="og:image:width" content="1200">
@@ -462,18 +462,21 @@ body.big #qText{font-size:clamp(25px,4.2vw,33px)} body.big #qText.short{font-siz
 #calmFact{display:block;margin-top:8px;font-size:14px;line-height:1.35;color:var(--dim)}
 #calmFact:empty{display:none}
 #start .card{max-height:calc(100% - 16px);overflow-y:auto}
-#lvlRow{margin:0 0 14px}
-#lvlBtns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
-#lvlBtns button{font:600 16px var(--display);letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;background:#22262a;border:2px solid var(--line);color:var(--ink);cursor:pointer}
-#lvlBtns button.on{border-color:var(--amber);color:var(--amber)}
-#lvlBtns button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-#lvlRow small{font-size:13px;color:var(--dim)}
+#lvlRow{margin:0 0 12px}
+#lvlBtns,.gradeGrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:6px 0 5px}
+#lvlBtns button,.gradeGrid button{font:700 16px var(--display);letter-spacing:.04em;text-transform:uppercase;padding:8px 0;text-align:center;background:#22262a;border:2px solid var(--line);border-radius:6px;color:var(--ink);cursor:pointer;min-width:0}
+#lvlBtns button.on,.gradeGrid button.on{border-color:var(--amber);color:#17130a;background:var(--amber)}
+#lvlBtns button:focus-visible,.gradeGrid button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#lvlRow small,.helpGrade small{display:block;font-size:13px;line-height:1.3;color:var(--dim)}
+.helpGrade{padding:10px 12px;border:1px solid var(--line);background:rgba(255,255,255,.03);margin-bottom:4px}
+.helpGrade .label{margin-bottom:2px}
+@media (max-width:460px){#lvlBtns,.gradeGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #glNote{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;padding:18px 22px;text-align:center;max-width:min(420px,calc(100% - 32px));border-top:4px solid var(--amber)}
 #glNote p{margin:0 0 12px;font-size:17px;line-height:1.4}
 /* ---------- Launch hardening: touch targets and small-screen HUD (checked by test-devices.mjs) ---------- */
 @media (pointer:coarse){
 
-  #lvlBtns button,#twoBtn,#rideStart,#newGame,#tpClose,#tpToShop{min-height:44px;min-width:44px}
+  #lvlBtns button,.gradeGrid button,#twoBtn,#rideStart,#newGame,#tpClose,#tpToShop{min-height:44px;min-width:44px}
   #start p a{display:inline-block;padding:12px 0}
 }
 body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -936,7 +939,7 @@ body.shopping #strip,body.shopping #bPower,body.shopping #bHorn,body.shopping #c
     </div>
     <div class="sB">
     <p><a href="parents.html" style="color:var(--amber)">For grown-ups: how it works and what the settings do</a></p>
-    <div id="lvlRow" hidden><div class="label">Question level</div><div id="lvlBtns" role="group" aria-label="Question level"><button type="button" data-l="1" aria-pressed="false">Starter</button><button type="button" data-l="2" class="on" aria-pressed="true">Middle</button><button type="button" data-l="3" aria-pressed="false">Challenger</button></div><small>Pick where to begin. The game moves each subject up or down by itself as you play.</small></div>
+    <div id="lvlRow"><div class="label">What grade questions do you want?</div><div id="lvlBtns" role="group" aria-label="Grade level (K to 8)"><button type="button" data-g="0" aria-pressed="false">K</button><button type="button" data-g="1" aria-pressed="false">1</button><button type="button" data-g="2" class="on" aria-pressed="true">2</button><button type="button" data-g="3" aria-pressed="false">3</button><button type="button" data-g="4" aria-pressed="false">4</button><button type="button" data-g="5" aria-pressed="false">5</button><button type="button" data-g="6" aria-pressed="false">6</button><button type="button" data-g="7" aria-pressed="false">7</button><button type="button" data-g="8" aria-pressed="false">8</button></div><small id="lvlNote">2nd grade: place value, time &amp; money, reading passages, matter, and logic.</small></div>
     <p id="boot" role="status">Building the railroad…<i></i></p>
     <p id="err" hidden></p>
     <div class="startBtns"><button id="go" class="btn" type="button" disabled>Start engine</button><button id="newGame" class="ghost" type="button" hidden>New game</button><button id="twoBtn" class="ghost" type="button" aria-pressed="false" title="A kid and a grown-up take turns. The grown-up gets 8th grade questions.">Two players: off</button><button id="rideStart" class="ghost" type="button" aria-pressed="false" title="Drive freely with no quiz questions.">Just ride: off</button></div>
@@ -3802,7 +3805,7 @@ const SHOP=[
 ];
 const P={xp:0,own:{},sel:{}};
 const H={readFirst:true,autoRead:false,fewer:false,bigText:false,calm:false,breaks:true,nudge:true,repairs:false,twoP:false,thanks:false,focusGoal:true,tapContinue:true,three:false,keepStreak:true,autoLong:false,pauseClock:false,coolMac:false,arcade:false,musicOff:false,musicLoud:false,justRide:false};
-function resetP(){ P.xp=0; P.total=0; P.streak=0; P.meter=0; P.turn=0; P.fixed=[]; P.adapt={}; P.srs=[]; P.qn=0;   /* adapt: level per subject; srs: review queue; qn: how many questions he has answered */ SHOP.forEach(c=>{ P.own[c.key]=[0]; P.sel[c.key]=0; }); P.own.loco=[0,1]; P.sel.loco=1; }   // every game starts on the Titan steam engine, already owned
+function resetP(){ P.xp=0; P.total=0; P.streak=0; P.meter=0; P.turn=0; P.grade=2; P.fixed=[]; P.adapt={}; P.srs=[]; P.qn=0;   /* adapt: level per subject; srs: review queue; qn: how many questions he has answered */ SHOP.forEach(c=>{ P.own[c.key]=[0]; P.sel[c.key]=0; }); P.own.loco=[0,1]; P.sel.loco=1; }   // every game starts on the Titan steam engine, already owned
 resetP();
 function loadP(o){ resetP(); if(!o||typeof o!=='object') return; const bbNew=!o.bb, bbPaid=bbNew&&o.own&&Array.isArray(o.own.loco)&&o.own.loco.includes(1); P.xp=Math.max(0,o.xp|0); P.total=Math.max(P.xp,o.total|0); P.streak=Math.max(0,o.streak|0); P.meter=clamp(o.meter|0,0,4); P.turn=o.turn===1?1:0; if(Array.isArray(o.fixed)) P.fixed=[...new Set(o.fixed.filter(k=>typeof k==='string'))].slice(0,12); P.adapt=cleanAdapt(o.adapt); P.srs=cleanSrs(o.srs); P.qn=Math.max(0,o.qn|0);   /* a save from before these existed simply starts at level 1 with an empty review list */ if(o.help&&typeof o.help==='object') for(const k in H) if(typeof o.help[k]==='boolean') H[k]=o.help[k]; if(!o.help||typeof o.help.arcade!=='boolean') H.arcade=true;   /* a game saved before the real-railroad change keeps its turbo, dinosaur and volcano until someone turns them off */ if(!o.rp) H.repairs=false; /* breakdowns are off unless turned back on in Helpers */
   if(o.ownB||o.ownS){ o={own:{body:o.ownB,stripe:o.ownS,eng:[0,1,2].slice(0,(o.eng|0)+1)},sel:{body:o.body,stripe:o.stripe,eng:o.eng}}; }
@@ -3810,7 +3813,7 @@ function loadP(o){ resetP(); if(!o||typeof o!=='object') return; const bbNew=!o.
     const se=o.sel&&o.sel[c.key]; if(P.own[c.key].includes(se)) P.sel[c.key]=se; });
   // a save from before the Titan became the starting engine: switch to it once, and give back the 300 XP if it had been bought
   if(bbNew){ P.sel.loco=1; if(bbPaid) P.xp+=300; }
-  if(typeof o.sky==='number') setSky(clamp(o.sky|0,0,3),true); }
+  P.grade=typeof o.grade==='number'?clamp(o.grade|0,0,8):2; if(typeof o.sky==='number') setSky(clamp(o.sky|0,0,3),true); }
 const TRIMS=[[.3,.6],[.15,.6],[1,.2]];
 const cat=k=>SHOP.find(c=>c.key===k);
 const RANKS=[[0,'Trainee'],[80,'Brakeman'],[200,'Fireman'],[400,'Engineer'],[800,'Senior Engineer'],[1500,'Master Engineer']];
@@ -4013,7 +4016,7 @@ const nCars=()=>P.sel.loco===2?1:4+P.sel.cars;
 
 /* ---------- saving ---------- */
 const SAVE_KEY='dfr-save-v2';
-function snapshot(){ const sel=Object.assign({},P.sel); if(pv) sel[pv.key]=pv.real; return {v:2,P:{xp:P.xp,total:P.total,streak:P.streak,meter:P.meter,own:P.own,sel,help:H,fixed:P.fixed,turn:P.turn,bb:1,rp:1,adapt:P.adapt,srs:P.srs,qn:P.qn,sky:SKY.mode},d:G.deliveries,s:G.s,loaded:G.loaded,phase:G.phase,target:G.target,dir:G.dir,cont:G.cont,cargo:G.cargo}; }
+function snapshot(){ const sel=Object.assign({},P.sel); if(pv) sel[pv.key]=pv.real; return {v:2,P:{xp:P.xp,total:P.total,streak:P.streak,meter:P.meter,own:P.own,sel,help:H,fixed:P.fixed,turn:P.turn,grade:P.grade,bb:1,rp:1,adapt:P.adapt,srs:P.srs,qn:P.qn,sky:SKY.mode},d:G.deliveries,s:G.s,loaded:G.loaded,phase:G.phase,target:G.target,dir:G.dir,cont:G.cont,cargo:G.cargo}; }
 let savedJS='';   // the save as last written, so the timed save can skip writing when nothing has changed since
 function saveGame(show){ let ok=false; if(G.started&&!G.anim){ try{ const js=JSON.stringify(snapshot()); if(js!==savedJS||show){ localStorage.setItem(SAVE_KEY,js); savedJS=js; } ok=true; }catch(_){} }
   if(tkLoco!==null&&!(pv&&pv.key==='loco')&&P.sel.loco!==tkLoco){ tkLoco=P.sel.loco; trackEvent('train_switched',{loco:tkLoco,owned:P.own.loco.length}); }
@@ -5065,12 +5068,415 @@ const GOAL_W={Math:34,Reading:24,Science:18,'History & Geography':14,Reasoning:1
 function nextSubj(){ const active=H.focusGoal?TRAD_SUBJ:SUBJ_BAG; const last2=recentSubj.slice(-2), opts=active.filter(s=>!last2.includes(s)); const pool=opts.length?opts:active; let s;
   const rec=recentSubj.slice(-14); s=(recentSubj.length>=14&&pool.find(x=>!rec.includes(x)))||wPick(pool,x=>(GOAL_W[x]||10)*(.75+need('S:'+x)*1.1));
   recentSubj.push(s); if(recentSubj.length>30) recentSubj.shift(); try{ localStorage.setItem(SUBJ_KEY,JSON.stringify(recentSubj)); }catch(_){} return s; }
+
+/* ---------- K-8 grade catalog and grade-aligned question engine ---------- */
+const GRADES=[
+ {g:0,short:'K',name:'Kindergarten',note:'Kindergarten: counting, letter sounds, shapes, seasons, and stories.'},
+ {g:1,short:'1',name:'1st grade',note:'1st grade: adding & subtracting to 20, phonics, plants, and maps.'},
+ {g:2,short:'2',name:'2nd grade',note:'2nd grade: place value, time & money, reading passages, matter, and logic.'},
+ {g:3,short:'3',name:'3rd grade',note:'3rd grade: multiplication, fractions, area, forces, history, and reasoning.'},
+ {g:4,short:'4',name:'4th grade',note:'4th grade: multi-digit math, decimals, roots & idioms, energy, and US geography.'},
+ {g:5,short:'5',name:'5th grade',note:'5th grade: fraction operations, volume, grammar, ecosystems, and US history.'},
+ {g:6,short:'6',name:'6th grade',note:'6th grade: ratios, negative numbers, algebra, Earth science, and world history.'},
+ {g:7,short:'7',name:'7th grade',note:'7th grade: proportions, two-step equations, probability, cells, and civics.'},
+ {g:8,short:'8',name:'8th grade',note:'8th grade: linear functions, slope, Pythagorean theorem, chemistry, and civics.'}
+];
+const gradeInfo=g=>GRADES[clamp(g|0,0,8)]||GRADES[2];
+const K8_HINTS={
+ kCount:'Point to each boxcar one by one as you count.', kAdd:'Count all the objects together from 1.', kSub:'Start at the bigger number and count backward.',
+ kComp:'Picture the numbers on a number line. Larger numbers are to the right.', kMiss:'Say the numbers out loud in order to hear what comes next.', kShape:'Count the straight sides and corners on the shape.',
+ g1Add:'Count on from the bigger number.', g1Sub:'Count back from the first number, or think what adds up to it.', g1Ten:'What number joins with this one to make 10?',
+ g1Place:'The left digit tells how many tens. The right digit tells how many ones.', g1Time:'Look at the short hour hand first. Half past means 30 minutes.', g1Coin:'A penny is 1 cent, a nickel is 5 cents, a dime is 10 cents.',
+ g4Mul:'Break the big number into tens and ones, multiply each part, then add them.', g4Div:'Find the biggest multiple that fits, then see how many are left over.',
+ g4Frac:'Multiply or divide both top and bottom by the same number.', g4Dec:'The first place after the decimal point is tenths. The second is hundredths.',
+ g4Area:'Perimeter adds all four sides. Area multiplies length times width.', g4Angle:'A right angle is 90 degrees. Acute is smaller than 90; obtuse is bigger than 90.',
+ g5Pemdas:'Do parentheses first, then multiply or divide, then add or subtract.', g5Frac:'Find a common denominator before adding or subtracting fractions.',
+ g5Vol:'Multiply length times width times height.', g5Pow10:'Multiplying by 10 shifts digits left; dividing by 10 shifts digits right.',
+ g5Rate:'Distance equals speed times time.', g5Dec:'Line up the decimal points before you add or subtract.',
+ g6Ratio:'Divide to find the rate for 1 unit, then scale up.', g6Neg:'Moving right on a number line adds; moving left subtracts. Absolute value is distance from 0.',
+ g6Alg:'Undo the operation on x by doing the opposite to both sides.', g6Tri:'A triangle is half of a rectangle: (base x height) / 2.',
+ g6Stat:'Mean is the average. Median is the middle number after sorting.', g6Gcf:'List the factors or multiples of both numbers and find the match.',
+ g7Prop:'Find the unit rate y / x, then multiply by the new x.', g7Pct:'Multiply by the percent as a decimal to find the change, then add or subtract.',
+ g7Int:'Same signs multiply to positive; different signs multiply to negative.', g7Eq2:'Undo addition or subtraction first, then divide by the number in front of x.',
+ g7Circ:'Circumference is pi times diameter (2 x pi x r). Area is pi x r squared.', g7Scale:'Multiply the model measurement by the scale factor.',
+ g7Prob:'Divide the number of favorable outcomes by the total equally likely outcomes.',
+ linear:'Undo the constant term first, then divide by the coefficient of x.', slope:'Slope is rise over run: (y2 - y1) / (x2 - x1).',
+ pyth:'Use a squared + b squared = c squared, where c is the longest side.', expo:'When multiplying matching bases, add the exponents. When dividing, subtract them.',
+ roots:'Ask what number times itself equals the number inside the root.', scinot:'Move the decimal so one nonzero digit is to its left and count the places.',
+ percent:'Convert the percent to a decimal and multiply.', system:'Add or subtract the two equations to eliminate one variable.',
+ func:'Substitute the given input for x and follow order of operations.', volume:'Use the volume formula for the solid (cylinder: pi r squared h; cone: one third of that).',
+ angles:'Supplementary angles sum to 180 degrees; complementary angles sum to 90 degrees.', stats:'Sort the numbers for median, or add and divide by the count for mean.',
+ simplify:'Combine like terms with matching variables.', ops:'Follow PEMDAS: parentheses, exponents, multiply/divide, add/subtract.',
+ intercept:'In y = mx + b, m is the slope and b is the y-intercept.', seq:'Look at how each term changes from the one before it.',
+ logic:'Test each choice carefully against every rule in the statement.', prob:'Count the favorable outcomes and divide by total outcomes.'
+};
+const k8Gcd=(a,b)=>{ a=Math.abs(a); b=Math.abs(b); while(b){ const t=b; b=a%b; a=t; } return a||1; };
+const k8SvgCars=(n,col)=>{ const cols=['#c94a38','#3b76ad','#3e8e56','#d4922a']; const c=col||cols[n%cols.length]; const rows=n>8?2:1, per=rows===2?Math.ceil(n/2):n;
+  const w=Math.max(220,per*42+24), h=rows===2?108:64; let g='';
+  for(let i=0;i<n;i++){ const r=rows===2&&i>=per?1:0, k=rows===2&&i>=per?i-per:i, x=14+k*42, y=12+r*44;
+    g+=`<rect x="${x}" y="${y}" width="32" height="22" rx="3" fill="${c}" stroke="#1c1c1c" stroke-width="2"/><circle cx="${x+8}" cy="${y+25}" r="4" fill="#333"/><circle cx="${x+24}" cy="${y+25}" r="4" fill="#333"/>`; }
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:min(${w}px,100%);height:auto;background:#f7f4ec;border-radius:8px;border:2px solid #222">${g}</svg>`; };
+
+const K8_MATH={
+ 0:[
+  ()=>{ const n=ri(3,12); return {q:'How many train cars are shown?',a:n,choices:optsN(n,[n-1,n+1,n+2,Math.max(1,n-2)]),art:k8SvgCars(n),kind:'kCount',why:'Count each car one by one: there are '+n+' cars.'}; },
+  ()=>{ const a=ri(1,5), b=ri(1,5); return {q:a+' + '+b+' = ?',a:a+b,choices:optsN(a+b,[a+b-1,a+b+1,a+b+2]),kind:'kAdd',why:'Put '+a+' and '+b+' together to make '+(a+b)+'.'}; },
+  ()=>{ const a=ri(4,10), b=ri(1,a-1); return {q:'A train has '+a+' cars. '+b+' cars uncouple. How many are left?',a:a-b,choices:optsN(a-b,[a-b+1,a-b-1,a+b]),kind:'kSub',why:a+' take away '+b+' leaves '+(a-b)+'.'}; },
+  ()=>{ const a=ri(2,18), b=ri(2,18); const x=a===b?a+2:a, big=Math.max(x,b), sml=Math.min(x,b), askBig=Math.random()<.5;
+    const d1=clamp(big+ri(1,2),1,20), d2=clamp(sml-ri(1,2),1,20);
+    const pool=[...new Set([x,b,askBig?Math.max(1,sml-1):big+1,askBig?Math.max(1,Math.floor((x+b)/2)):big+2])].filter(v=>v!==(askBig?big:sml));
+    while(pool.length<3){ const c=askBig?ri(1,big-1):ri(sml+1,20); if(c!==(askBig?big:sml)&&!pool.includes(c)) pool.push(c); }
+    return mc('Which number is '+(askBig?'BIGGEST':'SMALLEST')+'?',String(askBig?big:sml),pool.slice(0,3).map(String),(askBig?big:sml)+' is the '+(askBig?'biggest':'smallest')+' number here.',{kind:'kComp'}); },
+  ()=>{ const s=ri(1,14); return {q:'Count on: '+s+', '+(s+1)+', '+(s+2)+', ___',a:s+3,choices:optsN(s+3,[s+2,s+4,s+5]),kind:'kMiss',why:'Counting by ones after '+(s+2)+' is '+(s+3)+'.'}; },
+  ()=>{ const sh=[['triangle',3],['square',4],['circle',0],['rectangle',4]]; const p=pick(sh);
+    return p[0]==='circle'?mc('Which shape has NO straight sides or corners?','circle',['triangle','square','rectangle'],'A circle is round with 0 straight sides.',{kind:'kShape'})
+      :mc('How many sides does a '+p[0]+' have?',String(p[1]),['2','3','4','5'].filter(x=>x!==String(p[1])).slice(0,3),'A '+p[0]+' has '+p[1]+' straight sides.',{kind:'kShape'}); }
+ ],
+ 1:[
+  ()=>{ const a=ri(5,12), b=ri(3,8); return {q:a+' + '+b+' = ?',a:a+b,choices:optsN(a+b,[a+b-1,a+b+1,a+b+2]),kind:'g1Add',why:a+' plus '+b+' equals '+(a+b)+'.'}; },
+  ()=>{ const a=ri(11,19), b=ri(3,9); return {q:a+' - '+b+' = ?',a:a-b,choices:optsN(a-b,[a-b+1,a-b-1,a-b+2]),kind:'g1Sub',why:a+' minus '+b+' equals '+(a-b)+'.'}; },
+  ()=>{ const a=ri(1,9); return {q:a+' + ___ = 10',a:10-a,choices:optsN(10-a,[10-a+1,Math.max(0,10-a-1),10]),kind:'g1Ten',why:a+' and '+(10-a)+' make 10.'}; },
+  ()=>{ const t=ri(2,8), o=ri(1,9); return {q:'What number has '+t+' tens and '+o+' ones?',a:t*10+o,choices:optsN(t*10+o,[o*10+t,t*10+o+10,t*10+o-1]),kind:'g1Place',why:t+' tens is '+(t*10)+', plus '+o+' ones is '+(t*10+o)+'.'}; },
+  ()=>{ const h=ri(1,11), half=Math.random()<.5; const ans=h+(half?':30':':00'); const wr=[h+(half?':00':':30'),((h%12)+1)+(half?':30':':00'),((h%12)+1)+(half?':00':':30')];
+    return mc('The train leaves at '+(half?'half past ':'')+h+(half?'':' o’clock')+'. How do we write that time?',ans,wr,(half?'Half past '+h+' is '+h+':30.':h+' o’clock is '+h+':00.'),{kind:'g1Time'}); },
+  ()=>{ const d=ri(1,5), p=ri(1,4), tot=d*10+p; return {q:'You have '+d+' dime'+(d>1?'s':'')+' and '+p+' penn'+(p>1?'ies':'y')+'. How many cents is that?',a:tot,choices:optsN(tot,[tot+5,tot-5,d+p]),kind:'g1Coin',why:d+' dimes = '+(d*10)+' cents, plus '+p+' cents = '+tot+' cents.'}; }
+ ],
+ 4:[
+  ()=>{ const a=ri(14,48), b=ri(3,8); return {q:'A freight train hauls '+b+' cars with '+a+' crates each. How many crates in all?',a:a*b,choices:optsN(a*b,[a*b+b,a*b-b,a+b]),kind:'g4Mul',why:a+' x '+b+' = '+(a*b)+' crates.'}; },
+  ()=>{ const d=ri(3,8), q=ri(4,12), r=ri(1,d-1), n=d*q+r; return mc('What is '+n+' ÷ '+d+'?',q+' remainder '+r,[q+' remainder '+(r===1?2:1),(q-1)+' remainder '+r,(q+1)+' remainder '+r],d+' x '+q+' = '+(d*q)+', with '+r+' left over.',{kind:'g4Div'}); },
+  ()=>{ const num=ri(1,3), den=ri(num+1,6), k=ri(2,4); const ans=(num*k)+'/'+(den*k);
+    return mc('Which fraction is equivalent to '+num+'/'+den+'?',ans,[(num*k+1)+'/'+(den*k),(num*k)+'/'+(den*k+1),(num+k)+'/'+(den+k)],'Multiply top and bottom of '+num+'/'+den+' by '+k+' to get '+ans+'.',{kind:'g4Frac'}); },
+  ()=>{ const pool=[1,2,3,5,6,7,8,9], a=pick(pool), b=pick(pool.filter(x=>x!==a));
+    return mc('In the number 4.'+a+b+', which digit is in the HUNDREDTHS place?',String(b),[String(a),'4','0'],'The first digit after the decimal is tenths ('+a+'); the second is hundredths ('+b+').',{kind:'g4Dec'}); },
+  ()=>{ const w=ri(6,15), h=ri(4,11), askP=Math.random()<.5, ans=askP?2*(w+h):w*h;
+    return {q:'A train depot roof is '+w+' m long and '+h+' m wide. What is its '+(askP?'PERIMETER (in m)':'AREA (in sq m)')+'?',a:ans,choices:optsN(ans,[askP?w*h:2*(w+h),ans+4,Math.max(4,ans-4)]),kind:'g4Area',why:askP?'Perimeter = 2 x ('+w+' + '+h+') = '+ans+' m.':'Area = '+w+' x '+h+' = '+ans+' sq m.'}; },
+  ()=>{ const ang=pick([[35,'acute'],[55,'acute'],[90,'right'],[125,'obtuse'],[140,'obtuse']]);
+    return mc('An angle measures '+ang[0]+' degrees. What kind of angle is it?',ang[1],['acute','right','obtuse','straight'].filter(x=>x!==ang[1]).slice(0,3),ang[0]+' degrees is '+(ang[1]==='right'?'exact 90 degrees (right)':ang[1]==='acute'?'less than 90 degrees (acute)':'greater than 90 degrees (obtuse)')+'.',{kind:'g4Angle'}); }
+ ],
+ 5:[
+  ()=>{ const a=ri(3,9), b=ri(2,7), c=ri(2,6), ans=a*(b+c); return {q:'Evaluate: '+a+' x ('+b+' + '+c+')',a:ans,choices:optsN(ans,[a*b+c,a+b+c,ans+a]),kind:'g5Pemdas',why:'Parentheses first: '+b+' + '+c+' = '+(b+c)+'. Then '+a+' x '+(b+c)+' = '+ans+'.'}; },
+  ()=>{ const p=pick([['1/2','1/4','3/4','1/2 = 2/4, and 2/4 + 1/4 = 3/4.'],['1/2','1/3','5/6','1/2 = 3/6 and 1/3 = 2/6, so 3/6 + 2/6 = 5/6.'],['2/3','1/6','5/6','2/3 = 4/6, and 4/6 + 1/6 = 5/6.'],['3/4','1/8','7/8','3/4 = 6/8, and 6/8 + 1/8 = 7/8.'],['5/6','1/2','1/3','5/6 - 3/6 = 2/6 = 1/3.']]);
+    const isSub=p[2]==='1/3'; const wr=['2/5','3/5','4/7','5/8','2/6','3/8'].filter(x=>x!==p[2]).slice(0,3);
+    return mc('What is '+p[0]+(isSub?' - ':' + ')+p[1]+'?',p[2],wr,p[3],{kind:'g5Frac'}); },
+  ()=>{ const l=ri(4,9), w=ri(3,6), h=ri(2,5), v=l*w*h; return {q:'A shipping container is '+l+' ft long, '+w+' ft wide, and '+h+' ft tall. What is its volume (cubic ft)?',a:v,choices:optsN(v,[l*w+h,2*(l+w+h),v+w]),kind:'g5Vol',why:'Volume = '+l+' x '+w+' x '+h+' = '+v+' cubic ft.'}; },
+  ()=>{ const n=(ri(12,89)/10).toFixed(1), mul=pick([10,100]), ans=Math.round(Number(n)*mul);
+    return {q:n+' x '+mul+' = ?',a:ans,choices:optsN(ans,[Math.round(ans/10),ans*10,ans+mul]),kind:'g5Pow10',why:'Multiplying by '+mul+' shifts the decimal right '+(mul===10?1:2)+' place'+(mul===10?'':'s')+' to '+ans+'.'}; },
+  ()=>{ const r=ri(35,65), t=ri(2,5), d=r*t; return {q:'A freight train travels at '+r+' mph for '+t+' hours. How many miles does it travel?',a:d,choices:optsN(d,[r+t,d+r,Math.max(10,d-r)]),kind:'g5Rate',why:'Distance = speed x time = '+r+' x '+t+' = '+d+' miles.'}; },
+  ()=>{ const a=ri(12,48), b=ri(11,39), sum=((a+b)/10).toFixed(1);
+    return mc((a/10).toFixed(1)+' + '+(b/10).toFixed(1)+' = ?',sum,[((a+b+10)/10).toFixed(1),((a+b-10)/10).toFixed(1),((a+b+1)/10).toFixed(1)],'Line up the decimals: '+(a/10).toFixed(1)+' + '+(b/10).toFixed(1)+' = '+sum+'.',{kind:'g5Dec'}); }
+ ],
+ 6:[
+  ()=>{ const hr=ri(2,5), rate=ri(40,65), dist=hr*rate; return {q:'A train travels '+dist+' miles in '+hr+' hours. What is its unit rate (miles per hour)?',a:rate,choices:optsN(rate,[rate+5,rate-5,dist+hr]),kind:'g6Ratio',why:dist+' miles ÷ '+hr+' hours = '+rate+' miles per hour.'}; },
+  ()=>{ const a=ri(-12,-2), b=ri(4,15); return {q:a+' + '+b+' = ?',a:a+b,choices:optsN(a+b,[a-b,-(a+b),a+b+2]),kind:'g6Neg',why:'Start at '+a+' on the number line and move '+b+' units right to '+(a+b)+'.'}; },
+  ()=>{ const k=ri(3,9), x=ri(4,12), c=k*x; return {q:'Solve for x:   '+k+'x = '+c,a:x,choices:optsN(x,[x+1,x-1,c-k]),kind:'g6Alg',why:'Divide both sides by '+k+': x = '+c+' ÷ '+k+' = '+x+'.'}; },
+  ()=>{ const b=ri(4,14)*2, h=ri(3,11), area=b*h/2; return {q:'What is the area of a triangle with base '+b+' cm and height '+h+' cm?',a:area,choices:optsN(area,[b*h,b+h,area+b]),kind:'g6Tri',why:'Area = (base x height) / 2 = ('+b+' x '+h+') / 2 = '+area+' sq cm.'}; },
+  ()=>{ const m=ri(6,16), arr=[m-4,m-1,m,m+2,m+3]; const mean=m; return {q:'Find the MEAN (average) of: '+arr.join(', '),a:mean,choices:optsN(mean,[mean+1,mean-1,mean+2]),kind:'g6Stat',why:'Add all 5 numbers ('+(mean*5)+') and divide by 5 to get '+mean+'.'}; },
+  ()=>{ const pairs=[[12,18,6],[16,24,8],[15,25,5],[14,21,7],[18,27,9],[20,30,10]]; const p=pick(pairs);
+    return {q:'What is the greatest common factor (GCF) of '+p[0]+' and '+p[1]+'?',a:p[2],choices:optsN(p[2],[2,3,p[2]*2,p[2]+1]),kind:'g6Gcf',why:p[2]+' is the largest whole number that divides both '+p[0]+' and '+p[1]+' evenly.'}; }
+ ],
+ 7:[
+  ()=>{ const a=ri(2,6), x=ri(-5,8)||3, b=ri(2,12), c=a*x+b; return {q:'Solve for x:   '+a+'x + '+b+' = '+c,a:x,choices:optsN(x,[x+1,x-1,-x,x+2]),kind:'g7Eq2',why:'Subtract '+b+' to get '+a+'x = '+(c-b)+', then divide by '+a+' to get x = '+x+'.'}; },
+  ()=>{ const base=pick([40,50,60,80,100,120]), pct=pick([10,15,20,25]), inc=Math.random()<.5, chg=base*pct/100, ans=inc?base+chg:base-chg;
+    return {q:'A $'+base+' train set is '+(inc?'marked UP':'on SALE for')+' '+pct+'% '+(inc?'more':'off')+'. What is the new price (in $)?',a:ans,choices:optsN(ans,[inc?base-chg:base+chg,chg,ans+5]),kind:'g7Pct',why:pct+'% of '+base+' is '+chg+'. '+base+(inc?' + ':' - ')+chg+' = $'+ans+'.'}; },
+  ()=>{ const a=ri(-9,-2), b=ri(-8,7)||-3; return {q:'('+a+') x ('+b+') = ?',a:a*b,choices:optsN(a*b,[-a*b,a+b,a*b+a]),kind:'g7Int',why:(b<0?'Negative times negative is positive: ':'Negative times positive is negative: ')+a+' x '+b+' = '+(a*b)+'.'}; },
+  ()=>{ const r=ri(3,9), askA=Math.random()<.5, val=askA?r*r:2*r;
+    return mc('A locomotive wheel has radius '+r+' units. What is its '+(askA?'AREA':'CIRCUMFERENCE')+' in terms of π?',val+'π',[(askA?2*r:r*r)+'π',(val+2)+'π',(val+r)+'π'],askA?'Area = πr² = π('+r+'²) = '+val+'π.':'Circumference = 2πr = 2π('+r+') = '+val+'π.',{kind:'g7Circ'}); },
+  ()=>{ const sc=pick([['HO',87],['O',48],['N',160]]), mod=pick([2,3,4,5]), real=Math.round(sc[1]*mod);
+    return {q:'An '+sc[0]+'-scale model train uses a 1:'+sc[1]+' scale. A model car is '+mod+' inches long. How many inches long is the real car?',a:real,choices:optsN(real,[sc[1]+mod,real+sc[1],Math.max(10,real-sc[1])]),kind:'g7Scale',why:'Multiply model length by scale: '+mod+' x '+sc[1]+' = '+real+' inches.'}; },
+  ()=>{ const red=ri(2,5), blue=ri(2,5), tot=red+blue; const g=k8Gcd(red,tot); const ans=(red/g)+'/'+(tot/g);
+    const wr=[((blue/k8Gcd(blue,tot))+'/'+(tot/k8Gcd(blue,tot))),'1/'+tot,red+'/'+(tot+2)].filter(x=>x!==ans);
+    while(wr.length<3) wr.push(ri(1,tot-1)+'/'+(tot+1));
+    return mc('A yard has '+red+' red boxcars and '+blue+' blue boxcars. Pick one at random. What is the probability it is red?',ans,wr.slice(0,3),red+' red out of '+tot+' total simplifies to '+ans+'.',{kind:'g7Prob'}); }
+ ]
+};
+
+const K8_BANKS={
+ 0:{
+  Reading:[
+   ['Which word starts with the same sound as TRAIN?','tree','ball','sun','fish','Both TRAIN and TREE start with the /t/ sound.','Say the first sound of TRAIN out loud.'],
+   ['Which word rhymes with TRACK?','back','frog','cup','bell','TRACK and BACK end with the same -ack sound.','Listen to the ending sound of TRACK.'],
+   ['Which word rhymes with CAR?','star','dog','hat','ship','CAR and STAR both end with the -ar sound.','Listen to the end of CAR.'],
+   ['What is the opposite of FAST?','slow','loud','red','tall','FAST and SLOW are opposites.','If a train is not fast, it is...'],
+   ['What is the opposite of BIG?','small','blue','round','warm','BIG and SMALL are opposites.','Think of a tiny mouse next to a giant engine.'],
+   ['Which letter makes the /m/ sound at the start of MILL?','M','S','T','B','M makes the /m/ sound in MILL.','Press your lips together for the /m/ sound.'],
+   ['Which word is spelled with the sounds /c/ - /a/ - /t/?','cat','dog','hat','cup','Blend /c/ + /a/ + /t/ to make CAT.','Say each sound slowly and blend them.'],
+   ['Sam saw a red train go up the hill. What color was the train?','red','blue','green','yellow','The story says Sam saw a red train.','Read the first sentence again.'],
+   ['Which word rhymes with BELL?','shell','cake','moon','boat','BELL and SHELL both end with -ell.','Listen to the ending of BELL.'],
+   ['What is the opposite of UP?','down','over','next','near','UP and DOWN are opposites.','The train went up the hill, then went...']
+  ],
+  Science:[
+   ['Which of these is a LIVING thing?','a pine tree','a steel rail','a rock','a wooden box','Trees grow and need water and sunlight, so they are living.','Does it grow and need water?'],
+   ['Which season is usually the coldest and brings snow?','winter','summer','spring','fall','Winter is the coldest season of the year.','When do you wear a heavy coat and mittens?'],
+   ['Which body part do you use to HEAR a train whistle?','ears','eyes','nose','knees','Ears pick up sound waves like whistles and bells.','Which sense listens to sounds?'],
+   ['What gives the Earth light and warmth during the day?','the Sun','the Moon','a lamp','a cloud','The Sun lights up the sky and warms our planet during the day.','Look up in the daytime sky.'],
+   ['Which of these will FLOAT on water?','a wooden log','a heavy iron wheel','a brick','a pebble','Wood is lighter than iron or stone and floats on water.','Think about what floats in a lake or tub.'],
+   ['Where do fish live?','in water','in tree nests','underground in burrows','in the clouds','Fish breathe underwater using gills.','Think of lakes, rivers, and oceans.'],
+   ['What falls from dark rain clouds to help plants grow?','rain','sand','leaves','rocks','Clouds drop rain that waters soil and plants.','What makes puddles outside?'],
+   ['Which sense do you use to tell if cocoa is sweet?','taste','hearing','sight','smell','Your tongue tastes sweet, salty, sour, and bitter flavors.','Which sense uses your mouth?']
+  ],
+  'History & Geography':[
+   ['Who drives a train locomotive?','an engineer','a baker','a dentist','a lifeguard','The engineer drives the locomotive and watches the signals.','Who sits in the cab and works the throttle?'],
+   ['Who helps put out fires in a town?','a firefighter','a librarian','a mail carrier','a pilot','Firefighters keep communities safe from fires.','Who rides the red truck with a ladder?'],
+   ['Which one travels on steel tracks?','a train','a sailboat','an airplane','a submarine','Trains roll on steel rails.','Look at what your vehicle is riding on!'],
+   ['What does a red traffic light tell cars to do?','stop','go fast','turn around','honk','Red means stop at roads and on railroads too.','Think of red, yellow, green.'],
+   ['Which place has many tall buildings, streets, and people living close together?','a city','a desert','an ocean','a cave','Cities are busy places with lots of people and buildings.','Where do skyscrapers stand?'],
+   ['What do we use a map for?','to find where places are','to cook dinner','to measure temperature','to play music','Maps show roads, rivers, towns, and tracks.','Think of the Rail Map in the corner of the screen.'],
+   ['How do you take turns fairly on a playground?','wait in line and share','push ahead','take the swing all day','hide the ball','Waiting your turn keeps play fair and fun for everyone.','What helps everyone have a turn?'],
+   ['Which vehicle carries people across the sky?','an airplane','a freight train','a tugboat','a bicycle','Airplanes fly through the air with wings and engines.','Which one has wings?']
+  ],
+  Reasoning:[
+   ['What comes next: red, blue, red, blue, ___?','red','green','yellow','blue','The colors trade back and forth: red, blue, red, blue, red.','Look at how the two colors repeat.'],
+   ['Which one does NOT belong: apple, banana, orange, hammer?','hammer','apple','banana','orange','A hammer is a tool. The other three are fruits.','Three of these are foods you can eat.'],
+   ['Which one does NOT belong: train, bus, truck, carrot?','carrot','train','bus','truck','A carrot is a vegetable. The other three are vehicles.','Three of these carry people or freight.'],
+   ['What comes next: star, star, moon, star, star, ___?','moon','sun','star','cloud','The pattern repeats: two stars, then one moon.','Say the pattern out loud.'],
+   ['Which is the BIGGEST animal?','an elephant','a kitten','a frog','a ladybug','Elephants are the largest land animals.','Picture each animal standing next to you.'],
+   ['Shoe is to foot as hat is to ___.','head','hand','ear','nose','You wear a shoe on your foot and a hat on your head.','Where do you wear a hat?']
+  ]
+ },
+ 1:{
+  Reading:[
+   ['Which word starts with the /sh/ sound?','ship','cat','ball','frog','SH together makes the /sh/ sound in SHIP.','Look for the letters S and H together.'],
+   ['Which word starts with the /ch/ sound?','choo','sun','tree','map','CH makes the /ch/ sound at the start of CHOO.','Look for C and H together.'],
+   ['Which word has a LONG A sound, like in TRAIN?','cake','cat','hat','man','CAKE has the long A sound (silent E makes A say its name).','Listen for the letter A saying its own name.'],
+   ['Which punctuation mark belongs at the end: "Where is the train___"','?','.','!',',' ,'Questions end with a question mark (?).','Is this sentence asking something?'],
+   ['Which word is a VERB (an action word)?','jump','boxcar','blue','tall','JUMP is something you can do, so it is a verb.','Which word names an action?'],
+   ['Which word is a NOUN (a person, place, or thing)?','station','run','bright','quickly','STATION is a place, so it is a noun.','Find the word that names a place or thing.'],
+   ['How many syllables are in the word "EN-GINE"?','2','1','3','4','Clap it out: EN - GINE has 2 syllables.','Clap once for each beat of the word.'],
+   ['"The big black engine pulled four cars up the hill." Where did the engine go?','up the hill','under the ocean','into a barn','to the moon','The sentence says it pulled four cars up the hill.','Check the end of the sentence.'],
+   ['What is the plural (more than one) of "box"?','boxes','boxs','boxies','boxen','Words ending in X add -es to make the plural: boxes.','Say "one box, two..." out loud.'],
+   ['Which word is a compound word made from two smaller words?','railroad','happy','engine','ticket','RAIL + ROAD = RAILROAD.','Look for two real words joined together.']
+  ],
+  Science:[
+   ['Which part of a plant drinks up water from the soil?','the roots','the petals','the seeds','the fruit','Roots hold the plant in place and pull water from the ground.','Which part grows underground?'],
+   ['What pulls a magnet toward a steel paperclip?','magnetic force','wind','gravity only','sunlight','Magnets attract iron and steel objects.','Think of what sticks to a fridge magnet.'],
+   ['What makes sound when a bell rings?','vibrations','shadows','ice','dust','Sound happens when something vibrates (moves back and forth very fast).','Feel your throat hum when you talk.'],
+   ['Which of these is a SOLID?','an iron rail','orange juice','steam','air','A solid keeps its own shape.','Which one does not pour like water?'],
+   ['Why does the Sun seem to move across the sky each day?','Earth spins (rotates)','the Sun zooms in circles around Earth','clouds push it','trains pull it','Earth spins once every 24 hours, making day and night.','Think of spinning like a top.'],
+   ['What do plants need from the sky to make their own food?','sunlight','snowflakes','smoke','thunder','Green leaves use sunlight, water, and air to make food.','Why do houseplants lean toward a window?'],
+   ['Which material lets light shine right through it?','clear glass','a brick wall','a wooden plank','a steel door','Clear glass is transparent, so light passes through it.','Think of the cab window on a train.'],
+   ['What happens to ice cubes if you leave them in the warm sun?','they melt into liquid water','they turn into rocks','they freeze harder','they turn into wood','Heat melts solid ice into liquid water.','Think of a snowman on a warm spring day.']
+  ],
+  'History & Geography':[
+   ['On most maps, which direction is at the TOP?','North','South','East','West','North is usually at the top of a compass rose.','Remember Never Eat Soggy Waffles (N, E, S, W).'],
+   ['What are the four main directions on a compass?','North, South, East, West','Up, Down, Left, Right','Spring, Summer, Fall, Winter','Red, Yellow, Green, Blue','A compass shows North, South, East, and West.','Think of the letters N, S, E, W.'],
+   ['Which bird is a national symbol of the United States?','the bald eagle','the penguin','the flamingo','the parrot','The bald eagle has been a US symbol since 1782.','Look for eagles soaring over the valley in the game!'],
+   ['Long ago, before cars and trains, how did people cross the country?','by horse and wagon','by jet plane','by subway','by rocket','Before railroads, travelers rode horses or covered wagons.','What came before engines?'],
+   ['A haircut or a train ride is an example of a ___.','service','crop','mineral','toy','A service is helpful work someone does for you; a good is an item you can hold.','Can you put a train ride in a pocket, or is it work done for you?'],
+   ['Who leads a town or city?','the mayor','the coach','the astronaut','the conductor','Voters choose a mayor to lead a city or town.','Who works at City Hall?'],
+   ['Which landform is a large body of fresh water surrounded by land?','a lake','a mountain','a desert','a canyon','A lake has land all around it.','Think of the Lake Bridge branch in the game.'],
+   ['Why do communities have rules and laws?','to keep people safe and fair','to make games boring','to stop trains from running','to hide maps','Rules help neighborhoods stay safe and treat people fairly.','Think of why crossing gates come down for trains.']
+  ],
+  Reasoning:[
+   ['Skip count by 5s: 5, 10, 15, 20, ___','25','21','22','30','Add 5 each time: 20 + 5 = 25.','Add 5 to 20.'],
+   ['Skip count by 2s: 4, 6, 8, 10, ___','12','11','13','14','Add 2 each time: 10 + 2 = 12.','Add 2 to 10.'],
+   ['Fish is to swim as bird is to ___.','fly','bark','dig','drive','Fish move by swimming; birds move by flying.','How does a bird get around?'],
+   ['Which one does NOT belong: nickel, dime, quarter, pencil?','pencil','nickel','dime','quarter','A pencil is a writing tool; the others are coins.','Three of these are money.'],
+   ['Day is to sun as night is to ___.','stars','rain','grass','sand','The sun shines in the day; stars shine at night.','What shines in the night sky?'],
+   ['Milo is taller than Sam. Sam is taller than Leo. Who is the SHORTEST?','Leo','Milo','Sam','All are the same','Order from tallest to shortest: Milo, Sam, Leo.','Put the three names in height order.']
+  ]
+ },
+ 4:{
+  Reading:[
+   ['The prefix "re-" means again. What does REBUILD mean?','build again','never build','break down','paint blue','RE- (again) + BUILD = build again.','Think of words like replay and reread.'],
+   ['Which sentence uses THEIR, THERE, or THEY’RE correctly?','Their train arrived on time.','There train arrived on time.','They’re train arrived on time.','Theirs train arrived on time.','THEIR shows ownership (the train belonging to them).','THEIR = belongs to them; THERE = place; THEY’RE = they are.'],
+   ['What does the idiom "hit the road" mean?','begin a trip','punch the asphalt','stop working','fix a tire','Idioms have a figurative meaning: "hit the road" means to set out on a journey.','Does it mean literally hitting pavement, or starting a trip?'],
+   ['In "The steam engine climbed the steep grade slowly," which word is an ADVERB?','slowly','steep','climbed','engine','SLOWLY describes HOW the engine climbed, so it is an adverb.','Adverbs often end in -ly and tell how an action happens.'],
+   ['"The rails gleamed like silver ribbons in the moonlight." What figurative language is this?','a simile','an onomatopoeia','an alliteration','a hyperbole','A simile compares two things using "like" or "as".','Notice the word "like" comparing rails to ribbons.'],
+   ['The root "port" means to carry. What does TRANSPORT mean?','carry across from one place to another','build a wall','listen closely','measure weight','TRANS- (across) + PORT (carry) = carry across.','Think of portable and import.'],
+   ['"Heavy snow buried the pass, so the crew coupled the rotary plow to the front." Why did they add the plow?','to clear snow off the tracks','to paint the station','to haul grain faster','to make the whistle louder','The text states heavy snow buried the pass, causing them to add the plow.','Look for the cause-and-effect clue "so".'],
+   ['Which word is a synonym for ENORMOUS?','gigantic','tiny','quiet','fragile','ENORMOUS and GIGANTIC both mean very large.','Think of a giant 4-8-8-4 steam engine.'],
+   ['Which word is spelled correctly?','necessary','neccessary','nesessary','neccesary','NECESSARY has one C and two S’s (one collar, two sleeves).','Remember: one C, two S’s.'],
+   ['In a story, what is the SETTING?','where and when the story takes place','the main problem only','the author’s name','the list of chapters','Setting tells the time and place of a story.','Think of the mountain valley at sunset.']
+  ],
+  Science:[
+   ['When a faster freight train collides with a bumper, why does it transfer more energy than a slow one?','faster objects have more kinetic energy','faster trains weigh less','slow trains have no mass','bumpers make speed','Moving energy (kinetic energy) increases with speed.','Think of rolling a marble slowly vs quickly.'],
+   ['What process breaks down solid rock into smaller pieces through wind, water, or ice?','weathering','evaporation','photosynthesis','condensation','Weathering breaks rock down; erosion carries the pieces away.','Weathering breaks it; erosion takes it.'],
+   ['Which material is a good ELECTRICAL CONDUCTOR?','copper wire','rubber boots','wooden ties','glass insulators','Metals like copper let electric current flow easily.','What are power cords made of inside the plastic?'],
+   ['In a sound wave, what does higher AMPLITUDE sound like?','louder','quieter','higher pitch only','slower','Bigger wave height (amplitude) carries more energy and sounds louder.','Think of turning up an amp.'],
+   ['Which type of rock forms when melted magma or lava cools and hardens?','igneous rock','sedimentary rock','limestone only','sandstone','Igneous means "born of fire" from cooled molten rock.','Think of ignite / volcano lava cooling.'],
+   ['How do a camel’s wide feet or a mountain goat’s hooves help them survive?','they are structural adaptations for their habitat','they are learned tricks','they change every hour','they stop gravity','Adaptations are body traits or behaviors that help organisms survive in their environment.','Why can a mountain goat grip steep cliffs?'],
+   ['In a simple closed electric circuit, what happens if you open the switch?','electricity stops flowing','the bulb gets brighter','the wire melts','the battery recharges','An open switch breaks the loop so current cannot flow.','Current needs an unbroken path.'],
+   ['What moves sediment from a mountainside down into a valley river?','erosion','magnetism','hibernation','orbit','Water, wind, and gravity erode and carry rock particles downhill.','Weathering breaks rock; this process moves it.']
+  ],
+  'History & Geography':[
+   ['In 1869, where did the eastern and western tracks of the First Transcontinental Railroad meet?','Promontory Summit, Utah','Miami, Florida','Boston, Massachusetts','Seattle, Washington','The Golden Spike was driven at Promontory Summit, Utah in May 1869.','It was in the American West, in Utah.'],
+   ['Which mountain range runs along the EASTERN side of the United States?','the Appalachian Mountains','the Rocky Mountains','the Andes','the Alps','The Appalachians run along the east; the Rockies are in the west.','East coast = Appalachians; West = Rockies.'],
+   ['Which branch of the US government writes and passes laws?','the legislative branch (Congress)','the judicial branch','the executive branch','the post office','Congress (Senate and House) is the legislative branch.','Legislate means to make laws.'],
+   ['What is the capital of California?','Sacramento','Los Angeles','San Francisco','San Diego','Sacramento is California’s state capital and was the western start of the Transcontinental Railroad.','It is not the biggest city in California.'],
+   ['On a map, lines that run east-west and measure distance north or south of the Equator are called ___.','latitude','longitude','altitude','meridians','Latitude lines run flat like ladder rungs north and south of the Equator.','Think "lat is flat".'],
+   ['Which river is the longest river system in North America, draining much of the central US?','the Mississippi-Missouri River','the Thames','the Nile','the Amazon','The Mississippi-Missouri system drains the heartland of the United States.','It flows south into the Gulf of Mexico.'],
+   ['Why did many towns in the 1800s grow rapidly once a railroad reached them?','trains brought people, mail, and markets for farm and factory goods','trains stopped rain','trains turned salt water fresh','railroads banned stores','Rail connections cut travel from months to days and opened national markets.','How did farmers ship grain before trucks existed?'],
+   ['What are the two parts of the United States Congress?','the Senate and the House of Representatives','the President and the Cabinet','the Supreme Court and Jury','the Army and Navy','Congress is bicameral: the Senate and the House of Representatives.','One chamber has 100 members; the other has 435.']
+  ],
+  Reasoning:[
+   ['What comes next: 3, 6, 12, 24, ___?','48','36','30','42','Each term doubles: 24 x 2 = 48.','Multiply each number by 2.'],
+   ['Engine is to train as heart is to ___.','body','station','wheel','map','The engine powers the train; the heart powers the body.','What role does each play?'],
+   ['Every diesel on Track 2 is blue. Unit 40 is on Track 2. What MUST be true?','Unit 40 is blue','Unit 40 is red','All blue trains are on Track 2','Track 1 has no diesels','Since every diesel on Track 2 is blue and Unit 40 is there, Unit 40 must be blue.','Apply the rule directly to Unit 40.'],
+   ['What comes next: 1, 4, 9, 16, 25, ___?','36','30','32','35','These are square numbers: 1², 2², 3², 4², 5², 6² = 36.','Think 1x1, 2x2, 3x3, 4x4, 5x5...'],
+   ['Three trains arrive: North before South, and West after South. Which arrived FIRST?','North','South','West','Cannot tell','Order: North, then South, then West.','Line them up from first to last.'],
+   ['Which one does NOT belong: inch, foot, mile, kilogram?','kilogram','inch','foot','mile','A kilogram measures mass; the other three measure length.','Three measure distance.']
+  ]
+ },
+ 5:{
+  Reading:[
+   ['"The wind whispered secrets through the pine trees." What literary device is used?','personification','simile','hyperbole','irony','Giving human actions ("whispered secrets") to wind is personification.','Notice a non-human thing doing something human.'],
+   ['Choose the correct correlative conjunction pair: "___ the engineer ___ the fireman saw the signal."','Neither ... nor','Either ... nor','Both ... or','Neither ... or','NEITHER pairs with NOR (EITHER pairs with OR).','Match neither with nor.'],
+   ['What is the THEME of a story?','the underlying message or lesson about life','the order of events','the list of characters','the first paragraph','Theme is the central insight or lesson the story conveys, not just the plot.','Ask what the story teaches about people or life.'],
+   ['In "By noon, the freight train had crossed three valleys," what verb tense is "had crossed"?','past perfect','present progressive','future','simple present','HAD + past participle forms the past perfect tense (an action finished before another past time).','Notice the helping verb "had".'],
+   ['The Greek root "therm" means heat. What does a THERMOMETER measure?','temperature (heat)','distance','speed','air pressure','THERM (heat) + METER (measure) = instrument that measures heat.','Think of thermos and thermal.'],
+   ['"Although the climb was grueling, the locomotive crested the pass." Using context clues, what does GRUELING mean?','extremely tiring and difficult','short and breezy','colorful','musical','The contrast word "although" shows the climb was hard before succeeding.','Look at the clue word "although".'],
+   ['Which sentence is written in FIRST-PERSON point of view?','I pulled the throttle back and watched the gauge climb.','You pull the throttle back carefully.','He pulled the throttle back at the crossing.','The crew checked every coupling.','First person uses pronouns like I, me, and we.','Look for I or we as the narrator.'],
+   ['Which word means the opposite of SCARCE?','abundant','rare','empty','narrow','SCARCE means in short supply; ABUNDANT means plentiful.','If coal is scarce, there is very little of it.'],
+   ['What does a bibliography or works cited page do in a research report?','lists the sources where the information came from','summarizes the plot','defines vocabulary words','draws the cover art','A bibliography credits the books, articles, and websites used.','Think of giving credit to your sources.'],
+   ['Which punctuation properly separates an introductory clause: "When the gate lowers___ cars must stop."','a comma (,)','a question mark (?)','a colon (:)','a period (.)','Place a comma after an introductory dependent clause.','Pause naturally after "lowers".']
+  ],
+  Science:[
+   ['When wood burns in a steam engine firebox and turns into ash, smoke, and gas, what kind of change is that?','a chemical change','a physical change only','freezing','condensation','Burning creates brand-new substances, which is a chemical change.','Can you turn ash and smoke back into wood?'],
+   ['If 50 grams of ice melt completely in a sealed jar, how much does the liquid water weigh?','50 grams','25 grams','100 grams','0 grams','Conservation of matter: mass stays the same during a phase change.','Nothing entered or left the sealed jar.'],
+   ['In an ecosystem, what role do green plants play?','producers','decomposers','top predators','scavengers','Plants produce their own food using sunlight through photosynthesis.','They form the base of the food web.'],
+   ['What invisible force keeps Earth orbiting the Sun and pulls trains downhill on mountain grades?','gravity','friction','static electricity','buoyancy','Gravity is the attractive force between masses.','Why does a ball always fall back down?'],
+   ['During the water cycle, what is it called when water vapor cools in the sky and forms cloud droplets?','condensation','evaporation','runoff','transpiration','Gas cooling back into liquid droplets is condensation.','Think of water drops forming on a cold glass.'],
+   ['What happens to the total mass when you dissolve 10 g of salt into 100 g of water?','it equals 110 g','it stays 100 g','it drops to 90 g','the salt vanishes forever','Dissolving mixes particles without destroying mass: 100 + 10 = 110 g.','Matter is conserved even when you cannot see it.'],
+   ['Which layer of gases surrounds Earth and gives us weather and breathable air?','the atmosphere','the lithosphere','the hydrosphere','the inner core','Atmo- means vapor/air; the atmosphere is Earth’s blanket of air.','Think of the four spheres: geo, hydro, bio, atmo.'],
+   ['Why does the Moon appear to change shape over a month?','we see different amounts of its sunlit side as it orbits Earth','Earth’s shadow covers it every night','the Moon shrinks and grows','clouds cut pieces off it','Moon phases depend on the angle between the Sun, Earth, and Moon.','Half the Moon is always lit by the Sun.']
+  ],
+  'History & Geography':[
+   ['In what year was the Declaration of Independence signed?','1776','1492','1865','1920','The Continental Congress adopted the Declaration of Independence on July 4, 1776.','Think of the Fourth of July.'],
+   ['What are the first ten amendments to the US Constitution called?','the Bill of Rights','the Magna Carta','the Articles of Confederation','the Federalist Papers','The Bill of Rights protects core freedoms like speech, religion, and trial by jury.','They protect individual rights.'],
+   ['Why did American railroads introduce four standard US time zones in 1883?','so train schedules would match across cities instead of using hundreds of local sun times','to make days longer','to invent daylight savings','to match ship compasses','Before 1883, towns set clocks by local noon, making rail timetables dangerous and confusing.','Imagine every station having a different clock!'],
+   ['In economics, if a popular cargo is in short supply while many buyers want it, what usually happens to its price?','the price goes up','the price drops to zero','it becomes illegal','demand disappears','High demand + low supply pushes prices upward.','Think of supply and demand.'],
+   ['Which document is the supreme law of the United States?','the US Constitution','the Mayflower Compact','the Gettysburg Address','the Monroe Doctrine','The Constitution establishes the framework of the US government and is the supreme law.','It starts with "We the People".'],
+   ['Which ocean separates North America from Europe?','the Atlantic Ocean','the Pacific Ocean','the Indian Ocean','the Southern Ocean','The Atlantic lies east of North America and west of Europe.','Think of the East Coast.'],
+   ['Who was the commander of the Continental Army during the American Revolution?','George Washington','Thomas Jefferson','Benjamin Franklin','John Adams','George Washington led the Continental Army and became the first US President.','He is on the one-dollar bill.'],
+   ['What did the Louisiana Purchase of 1803 do to the size of the United States?','roughly doubled its territory','cut it in half','added Alaska only','ended the Civil War','Buying the Louisiana Territory from France doubled the young nation’s land area.','It stretched from the Mississippi to the Rockies.']
+  ],
+  Reasoning:[
+   ['What comes next: 2, 5, 11, 23, ___?','47','35','45','46','Each term is (previous x 2) + 1: 23 x 2 + 1 = 47.','Try doubling each number and adding 1.'],
+   ['If all squares are rectangles, and Shape A is a square, then Shape A ___.','must be a rectangle','cannot be a rectangle','has 3 sides','must be a circle','Because every square is a rectangle, Shape A is definitely a rectangle.','Follow the rule strictly.'],
+   ['A train leaves at 1:45 PM and takes 2 hours and 35 minutes. When does it arrive?','4:20 PM','3:80 PM','4:10 PM','4:30 PM','1:45 + 2 hours = 3:45; + 35 minutes = 4:20 PM.','Add the hours first, then the minutes (60 min = 1 hr).'],
+   ['Three cars carry coal, lumber, and grain. Car 1 has no coal or grain. Car 2 has no coal. What is in Car 3?','coal','lumber','grain','empty','Car 1 must be lumber, Car 2 must be grain, so Car 3 carries coal.','Eliminate what each car cannot carry.'],
+   ['Architect is to blueprint as composer is to ___.','symphony','hammer','bridge','stage','An architect designs a blueprint; a composer creates a symphony.','Match creator to creation.'],
+   ['Which fraction is LARGEST: 3/5, 1/2, 5/8, 2/3?','2/3','3/5','1/2','5/8','Compare decimals: 2/3 = 0.667, 5/8 = 0.625, 3/5 = 0.60, 1/2 = 0.50.','Convert each to a decimal or common denominator.']
+  ]
+ },
+ 6:{
+  Reading:[
+   ['Which sentence is in ACTIVE voice?','The engineer blew the crossing whistle.','The crossing whistle was blown by the engineer.','The freight was loaded by the crane.','The switches were checked by the crew.','In active voice, the subject performs the action directly.','Look for who is doing the action at the start.'],
+   ['What does an author’s TONE refer to?','the author’s attitude toward the subject','the page count','the setting of the chapter','the main character’s age','Word choice and phrasing reveal tone (humorous, serious, urgent, calm).','Think of the "tone of voice" in the writing.'],
+   ['The Latin root "cred" means believe. What does CREDIBLE mean?','believable and trustworthy','impossible to read','very loud','made of steel','CRED (believe) + -IBLE (able to be) = able to be believed.','Think of credit and incredible.'],
+   ['"The sleek streamliner sliced effortlessly through the winter wind." What does SLEEK suggest?','smooth and streamlined','rusty and loud','boxy and heavy','broken down','SLEEK carries a positive connotation of smooth, fast design.','Picture a streamlined passenger train.'],
+   ['In an informational essay, what is a CLAIM?','the main argument or position the writer is proving','a random fun fact','a spelling error','a table of contents','A claim states the writer’s point, backed up by evidence and reasoning.','What is the writer trying to convince you of?'],
+   ['Which sentence uses a semicolon correctly?','The climb was steep; the articulated engine never slowed.','The climb was steep; and the engine never slowed.','Because the climb was steep; we braked.','We saw; three trains today.','A semicolon joins two closely related complete sentences without a conjunction.','Both sides of a semicolon must stand alone as complete sentences.'],
+   ['What is the difference between a primary source and a secondary source?','a primary source comes directly from the time/event; a secondary source analyzes it later','primary sources are always longer','secondary sources have no dates','they mean the exact same thing','A 1941 locomotive builder’s blueprint is a primary source; a modern history book about it is secondary.','Think firsthand account vs later analysis.'],
+   ['Which word is a synonym for RESILIENT?','tough and able to bounce back','easily shattered','forgetful','sleepy','Resilient people or materials recover quickly from stress or hardship.','Think of steel springs bouncing back.'],
+   ['What does the Greek root "chron" mean in CHRONOLOGICAL?','time','color','earth','water','CHRON means time; chronological order arranges events from earliest to latest.','Think of synchronize and chronic.'],
+   ['"The dispatcher’s brief note averted a delay." What does AVERTED mean?','prevented or turned away','caused','celebrated','repeated','To avert something is to prevent it from happening.','Think of averting an accident.']
+  ],
+  Science:[
+   ['Which organelle is known as the powerhouse of the cell because it releases usable energy?','mitochondria','cell wall','vacuole','ribosome','Mitochondria convert food molecules into ATP energy for the cell.','Which structure makes ATP energy?'],
+   ['Heat moving from a hot boiler wall directly into touching metal is called ___.','conduction','radiation','reflection','erosion','Conduction transfers thermal energy through direct contact.','Conduction = contact; convection = fluid flow; radiation = waves.'],
+   ['What causes most earthquakes and volcanic mountain chains on Earth?','the movement of tectonic plates','ocean tides','train vibrations','wind storms','Earth’s lithosphere is broken into shifting plates whose boundaries trigger quakes and volcanoes.','Think of continental drift and fault lines.'],
+   ['What is the difference between an ELEMENT and a COMPOUND?','an element has one kind of atom; a compound has two or more bonded together','elements are always liquids','compounds have no atoms','they are identical','Pure iron (Fe) is an element; water (H₂O) is a compound of hydrogen and oxygen.','Look at the periodic table vs chemical formulas.'],
+   ['During a SOLAR ECLIPSE, what is positioned directly between the Sun and Earth?','the Moon','Mars','Jupiter','the Asteroid Belt','The Moon casts its shadow on Earth during a solar eclipse.','Sun -> Moon -> Earth.'],
+   ['Heat rising through circulating air or boiling water in a locomotive boiler is an example of ___.','convection','conduction only','magnetism','refraction','Convection transfers heat by the bulk movement of warmer and cooler fluids.','Warm fluid rises; cooler fluid sinks.'],
+   ['Which type of cell has a rigid cell wall and chloroplasts for photosynthesis?','a plant cell','an animal cell','a red blood cell','a nerve cell','Plant cells use cell walls for structure and chloroplasts to capture sunlight.','Which organism makes its own food from sun?'],
+   ['What is the basic building block of all ordinary matter?','an atom','a cell','a tectonic plate','a planet','Atoms combine to form molecules, elements, and every material around us.','Think protons, neutrons, and electrons.']
+  ],
+  'History & Geography':[
+   ['Which two rivers formed the Fertile Crescent of ancient Mesopotamia?','the Tigris and Euphrates','the Nile and Congo','the Rhine and Danube','the Yangtze and Yellow','Mesopotamia literally means "land between the rivers" (Tigris and Euphrates).','Think of ancient Babylon and Sumer.'],
+   ['Why was the Nile River essential to ancient Egyptian civilization?','annual floods left rich silt for farming and provided water and transport','it froze solid all year','it connected Egypt to South America','it had no fish','The Nile’s predictable flooding created fertile soil in an otherwise arid desert.','Egypt was called "the gift of the Nile".'],
+   ['What form of government originated in ancient Athens, where citizens voted directly on laws?','democracy','feudalism','absolute monarchy','anarchy','Demo- (people) + cracy (rule) = rule by the people.','Think of voting citizens in Athens.'],
+   ['What was the Silk Road?','a network of overland trade routes linking China, Central Asia, and the Mediterranean','a single paved highway in Rome','a canal in Egypt','a modern railway in Canada','Merchants traded silk, spices, paper, and ideas across Eurasia for centuries.','Think ancient east-west trade.'],
+   ['Which Roman engineering feat carried fresh water over valleys into cities?','aqueducts','pyramids','ziggurats','totem poles','Aqueducts used gravity and stone arches to deliver water miles from mountain springs.','Aqua means water.'],
+   ['Which imaginary line at 0 degrees longitude runs through Greenwich, England?','the Prime Meridian','the Equator','the Tropic of Cancer','the Arctic Circle','The Prime Meridian divides Eastern and Western Hemispheres and sets Greenwich Mean Time.','Equator is 0° latitude; this is 0° longitude.'],
+   ['What determines a region’s long-term CLIMATE rather than day-to-day weather?','average temperature and precipitation over decades','what happened yesterday afternoon','a single thunderstorm','one gust of wind','Weather is short-term; climate is the long-term pattern over 30+ years.','Think "climate is what you expect, weather is what you get".'],
+   ['Why did ancient Greece develop independent city-states (poleis) like Athens and Sparta?','steep mountains and islands separated communities from one another','a law forbade bridges','there was no coastline','it was one flat desert','Rugged geography naturally divided Greece into distinct city-states.','Look at a map of Greece’s peninsulas and mountains.']
+  ],
+  Reasoning:[
+   ['What is the next number in: 1, 3, 7, 15, 31, ___?','63','47','61','62','Each jump doubles (+2, +4, +8, +16, +32), or 2n + 1: 31 x 2 + 1 = 63.','Double the last number and add 1.'],
+   ['If a train leaves Station A every 12 minutes and another leaves every 18 minutes, after leaving together at 8:00 AM, when do they next leave together?','8:36 AM','8:30 AM','8:48 AM','9:00 AM','The least common multiple (LCM) of 12 and 18 is 36 minutes.','Find the LCM of 12 and 18.'],
+   ['All electric trains on this line have pantographs. Train Z has no pantograph. What MUST be true?','Train Z is not an electric train on this line','Train Z is broken','Train Z is a steam engine only','Train Z is faster','If A implies B, then NOT B implies NOT A (contrapositive).','Could Train Z be an electric train on this line without a pantograph?'],
+   ['A standard die (1 to 6) is rolled once. What is the probability of rolling an even number?','1/2','1/6','1/3','2/3','Three outcomes (2, 4, 6) out of 6 are even: 3/6 = 1/2.','Count the even faces out of 6.'],
+   ['Map is to territory as recipe is to ___.','dish','oven','fork','grocery store','A map represents a territory; a recipe represents how to make a dish.','Match representation to the real thing.'],
+   ['Five stations sit in a line. B is right of A. C is left of A. D is between A and B. Which is FARTHEST LEFT?','C','A','B','D','Order from left to right: C, A, D, B.','Sketch the order from left to right.']
+  ]
+ },
+ 7:{
+  Reading:[
+   ['In rhetoric, an appeal to logic, facts, and data is called ___.','logos','pathos','ethos','irony','Logos = logic/evidence; ethos = credibility; pathos = emotion.','Logos shares a root with "logic".'],
+   ['In "Although the grade was steep, the freight reached the summit," what kind of clause is "Although the grade was steep"?','a dependent (subordinate) clause','an independent clause','a prepositional phrase','a compound subject','It has a subject and verb but cannot stand alone as a complete sentence because of "Although".','Can it stand alone as a sentence?'],
+   ['What is DRAMATIC IRONY in a story?','when the audience knows something important that a character does not','when a character cracks a pun','when a story ends happily','when two words rhyme','Dramatic irony builds suspense because readers see what the character cannot.','Think of watching a movie where you know what is behind the door.'],
+   ['Which sentence avoids a misplaced modifier?','Standing on the platform, Mia watched the steam engine arrive.','Watching the steam engine arrive, the platform shook under Mia.','Mia watched the steam engine arrive standing on the wooden ties in her backpack.','The steam engine arrived, waving its hat at Mia.','Place the modifying phrase right next to the noun it actually describes (Mia).','Ask who is doing the action in the opening phrase.'],
+   ['An indirect reference to a famous historical event, myth, or book (like calling a tough spot an "Achilles’ heel") is an ___.','allusion','alliteration','onomatopoeia','hyperbole','An allusion nods to a well-known story or figure without explaining it in full.','Not illusion; allusion!'],
+   ['In an argumentative essay, what is a COUNTERCLAIM?','an opposing viewpoint that the writer acknowledges and addresses','the essay’s title','a repeated sentence','a bibliography entry','Addressing a counterclaim makes an argument fairer and stronger.','Think "counter" = opposite side.'],
+   ['"The dispatcher’s terse reply left no doubt." What does TERSE mean?','brief and to the point','long and rambling','musical','confused','Terse means sparing in words, brief and direct.','Think short, crisp radio callouts.'],
+   ['What is the difference between DENOTATION and CONNOTATION?','denotation is the dictionary definition; connotation is the emotional feeling a word carries','connotation is always negative','denotation is slang','they mean the same thing','"Slim" and "scrawny" share a denotation (thin) but carry different connotations.','D = Dictionary (Denotation).'],
+   ['Which word is spelled correctly?','accommodate','acommodate','accomodate','acomodate','ACCOMMODATE has two C’s and two M’s.','Remember: double C, double M.'],
+   ['In "The bridge stood for a century, a monument to patient ironworkers," what is the phrase "a monument to patient ironworkers"?','an appositive phrase','a verb phrase','an interjection','a conjunction','An appositive renames or explains the noun right beside it ("bridge").','It renames the bridge.']
+  ],
+  Science:[
+   ['Why does a loaded freight train need a mile or more to stop (Newton’s First Law)?','inertia: an object in motion resists changes to its motion, and greater mass means greater inertia','air brakes do not work on steel','gravity disappears on flat track','wheels spin backward automatically','More mass = more inertia, requiring far more braking force and distance to change velocity.','Think of mass and momentum.'],
+   ['According to Newton’s Second Law (F = ma), if you double the net force on a constant-mass train, its acceleration ___.','doubles','cuts in half','drops to zero','stays the same','Acceleration is directly proportional to net force when mass is constant.','a = F / m.'],
+   ['During MITOSIS, one parent body cell divides into ___.','two genetically identical daughter cells','four different sex cells','one giant cell','zero cells','Mitosis produces two identical diploid cells for growth and repair.','Meiosis makes 4 gametes; mitosis makes 2 identical cells.'],
+   ['In genetics, if tall (T) is dominant over short (t), what phenotype does a heterozygous (Tt) plant show?','tall','short','medium','striped','A single dominant allele (T) masks the recessive allele (t) in complete dominance.','The capital letter wins in complete dominance.'],
+   ['What is the primary chemical product cells make during cellular respiration using glucose and oxygen?','ATP energy (plus CO₂ and water)','chlorophyll','pure iron','nitrogen gas','Cells break down glucose with oxygen to release usable ATP energy.','Respiration is the energy release partner of photosynthesis.'],
+   ['On the periodic table, elements in the same vertical COLUMN (group) usually share ___.','similar chemical properties and valence electrons','the exact same atomic mass','the exact same name','the same boiling point','Group members have the same number of outer-shell electrons, giving them similar reactivity.','Think alkali metals or noble gases.'],
+   ['What is an ecosystem’s CARRYING CAPACITY?','the largest population an environment can sustain over time with its available resources','the weight of a freight car','the speed of a river','the number of clouds in a day','Food, water, shelter, and space limit how many individuals an ecosystem can support long-term.','Think of resource limits.'],
+   ['In a chemical equation, why must the number of each kind of atom be equal on both sides?','the Law of Conservation of Mass: atoms are rearranged, not created or destroyed','to make the numbers larger','because gases have no mass','only metals need balancing','Balanced equations reflect conservation of matter.','Count atoms before and after the reaction.']
+  ],
+  'History & Geography':[
+   ['Where did the Industrial Revolution begin in the mid-1700s, fueled by coal, iron, and steam power?','Great Britain','Australia','Brazil','Iceland','Britain’s coal deposits, rivers, inventors, and trade networks launched the Industrial Revolution and the first steam locomotives.','Think of early steam engines like the Rocket (1829).'],
+   ['What does "checks and balances" mean in the US Constitution?','each branch of government can limit the powers of the other two branches','banks print paper checks','the Supreme Court writes all budgets','states cannot have governors','Veto power, congressional overrides, and judicial review keep any one branch from holding unchecked power.','Think of the three branches balancing each other.'],
+   ['What major cultural rebirth of art, science, and classical learning began in Italy in the 1300s to 1500s?','the Renaissance','the Ice Age','the Bronze Age','the Space Race','Renaissance means "rebirth" and spread from Italian cities like Florence across Europe.','Think Leonardo da Vinci and Michelangelo.'],
+   ['Which invention by Johannes Gutenberg around 1440 dramatically spread books and literacy across Europe?','the movable-type printing press','the telegraph','the steam turbine','the airplane','Gutenberg’s printing press made books far cheaper and faster to reproduce.','Before it, books were copied by hand.'],
+   ['What power lets the US Supreme Court declare a law unconstitutional?','judicial review','executive order','filibuster','tariff','Established in Marbury v. Madison (1803), judicial review lets courts strike down unconstitutional laws.','The judicial branch reviews laws against the Constitution.'],
+   ['In the Middle Ages, what social and economic system traded land (fiefs) for loyalty and military service?','feudalism','capitalism','socialism','mercantilism','Lords granted land to vassals in exchange for service, while serfs farmed the manors.','Think lords, knights, and manors.'],
+   ['Why did European explorers in the 1400s and 1500s search for sea routes around Africa or west across the Atlantic?','to reach Asian spice and silk markets directly by sea','to escape steam trains','to find Antarctica','to mine uranium','Sea routes bypassed costly overland middlemen and opened global maritime trade.','Think of the spice trade.'],
+   ['What is OPPORTUNITY COST in economics?','the value of the next-best choice you give up when making a decision','the sticker price only','a store discount','free shipping','Choosing option A means giving up the benefit of your best alternative, option B.','Think of what you trade off when you pick one option.']
+  ],
+  Reasoning:[
+   ['Two fair coins are flipped. What is the probability BOTH land heads?','1/4','1/2','1/3','3/4','Four equally likely outcomes: HH, HT, TH, TT. Only 1 of 4 is HH.','Multiply 1/2 x 1/2.'],
+   ['What comes next: 2, 6, 12, 20, 30, ___?','42','40','38','44','The jumps grow by 2 each time (+4, +6, +8, +10, +12): 30 + 12 = 42 (also n(n+1)).','Find the differences between consecutive terms.'],
+   ['If P -> Q is true ("If it rains, the rails get slick"), which statement MUST also be true?','If the rails are not slick, it did not rain','If the rails are slick, it rained','If it does not rain, the rails are not slick','It never rains','The contrapositive (not Q -> not P) is always logically equivalent to P -> Q.','A slick rail could be oil, so check the contrapositive.'],
+   ['How many different 2-car trains can you make from 4 distinct cars (order matters)?','12','8','6','16','4 choices for Car 1 x 3 remaining choices for Car 2 = 12 permutations.','Multiply 4 choices by 3 remaining choices.'],
+   ['If 3 identical engines haul 24 cars equally, how many cars can 5 of those engines haul at the same ratio?','40','30','36','45','Each engine hauls 24 / 3 = 8 cars, so 5 engines haul 5 x 8 = 40 cars.','Find the cars per engine first.'],
+   ['A number is doubled, then 7 is subtracted, giving 29. What was the original number?','18','11','22','16','Work backward: 29 + 7 = 36, then 36 / 2 = 18.','Undo the steps in reverse order.']
+  ]
+ }
+};
+
+function makeK8Q(g,subj){
+  if(subj==='Bible'){ const q=finishQ(QK.bible(2),'bible'); q.subject='Bible'; q.lvl=g; trimChoices(q); return q; }
+  if(g===8){
+    const map={Math:DAD_SUBJ.Math,Reading:['ela'],Science:['sci'],'History & Geography':['hist'],Reasoning:DAD_SUBJ.Reasoning||['logic','seq']};
+    const pool=map[subj]||DAD_SUBJ.Math; const k=pick(pool);
+    const raw=D8[k](); raw.hint=raw.hint||K8_HINTS[k]||'Work through one step at a time and check your result.';
+    const q=finishQ(raw,k); q.subject=subj; q.lvl=8; trimChoices(q); return q;
+  }
+  if(subj==='Math'){
+    const gens=K8_MATH[g]||K8_MATH[4]; const fn=pick(gens); const raw=fn();
+    raw.hint=raw.hint||K8_HINTS[raw.kind]||'Take it one step at a time and check your work.';
+    const q=finishQ(raw,raw.kind||'k8m'); q.subject='Math'; q.lvl=g; trimChoices(q); return q;
+  }
+  const bank=(K8_BANKS[g]&&K8_BANKS[g][subj])||(K8_BANKS[4]&&K8_BANKS[4][subj]);
+  const f=fresh('k8-'+g+'-'+subj,bank);
+  const raw=mc(f[0],f[1],f.slice(2,5),f[5],{hint:f[6]||'Read each choice carefully and eliminate the ones that do not fit.'});
+  const q=finishQ(raw,'k8-'+g+'-'+subj); q.subject=subj; q.lvl=g; trimChoices(q); return q;
+}
+
 function makeQ(){
-  // a question from the review list comes first when one is due (two times in three, so reviews blend in), but never on the same subject twice running
-  if(P.srs.length){ const due=P.srs.filter(e=>e.dueAt<=P.qn&&e.subject!==lastSubj).sort((a,b)=>a.dueAt-b.dueAt)[0]; if(due&&Math.random()<.65){ const rq=fromReview(due); if(rq){ lastSubj=rq.subject; return rq; } } }
-  const subj=nextSubj(); lastSubj=subj; const L=TIERED.includes(subj)?pickLvl(lvlOf(subj)):1;
+  const gr=typeof P.grade==='number'?clamp(P.grade|0,0,8):2;
+  if(gr!==2&&gr!==3){
+    const subj=nextSubj(); lastSubj=subj;
+    const q=makeK8Q(gr,subj); q.grade=gr;
+    { const n=skGet('S:'+subj).length, nd=need('S:'+subj); q.bonus=n>=4&&nd>=.6?10:n>=4&&nd>=.42?5:0; }
+    return q;
+  }
+  // Grades 2 & 3 use the full adaptive tiered bank and spaced-repetition review list
+  if(P.srs.length){ const due=P.srs.filter(e=>e.dueAt<=P.qn&&e.subject!==lastSubj&&(e.grade===undefined||e.grade===gr)).sort((a,b)=>a.dueAt-b.dueAt)[0]; if(due&&Math.random()<.65){ const rq=fromReview(due); if(rq){ rq.grade=gr; lastSubj=rq.subject; return rq; } } }
+  const subj=nextSubj(); lastSubj=subj; const L=TIERED.includes(subj)?pickLvl(lvlOf(subj)):(gr===3?3:2);
   const pool=subj==='Math'?MATH_TIERS[L]:subj==='Reading'?READ_TIERS[L]:SUBJ[subj]; let k; { const free=pool.filter(x=>!lastKinds.includes(x)); k=wPick(free.length?free:pool,x=>.4+need('K:'+x)*2); } if(!MULTI.includes(k)){ lastKinds.push(k); if(lastKinds.length>9) lastKinds.shift(); }
-  const q=finishQ(QK[k](L),k); q.subject=subj; q.lvl=L; { const n=skGet('S:'+subj).length, nd=need('S:'+subj); q.bonus=n>=4&&nd>=.6?10:n>=4&&nd>=.42?5:0; }   /* a subject he finds hard pays a challenge bonus */
+  const q=finishQ(QK[k](L),k); q.subject=subj; q.lvl=L; q.grade=gr; { const n=skGet('S:'+subj).length, nd=need('S:'+subj); q.bonus=n>=4&&nd>=.6?10:n>=4&&nd>=.42?5:0; }   /* a subject he finds hard pays a challenge bonus */
   trimChoices(q); return q; }
 /* ---------- hints for Milo: a wrong answer gets the next step toward working it out, and another try, before the answer is ever shown ---------- */
 const HINTS={
@@ -7986,7 +8392,7 @@ function runGate(){ clearGate(); $('qThink').hidden=true; const box=$('qChoices'
 const isLong=q=>!!(q.art&&q.art.indexOf('class="passage"')>=0)||q.q.length>90;
 function openQuiz(mode){ if(H.justRide&&mode!=='signal'){ startLoad(); return; }   /* Just ride: the cargo loads with no question */ if($('calm').classList.contains('report')) $('calm').classList.remove('show'); if(typeof mode==='string') qMode=mode; { const who=H.twoP?(P.turn===1?1:0):-1, w=$('qWho'); curQ=who===1?makeDadQ():makeQ(); curQ.who=who; w.hidden=who<0; if(who>=0){ w.textContent=WHO[who]+'’s turn'+(who===1?' · 8th grade':''); w.dataset.p=who; } } qLocked=false; wordSpans($('qText'),curQ.q); $('qText').classList.toggle('short',curQ.q.length<=26&&!/[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(curQ.q)); { const hb=$('qHintBtn'); hb.hidden=curQ.who===1; hb.disabled=false; hb.textContent='💡 Hint'; } $('qArt').innerHTML=curQ.art||''; const pas=document.querySelector('#qArt .passage'); if(pas) wordSpans(pas,pas.textContent); { const qa=$('qArt'); qa.classList.toggle('top',!!pas); if(pas) $('qText').before(qa); else $('qText').after(qa); }
   $('qNote').textContent=''; $('qWhy').textContent=''; $('qWhy').classList.remove('hint'); $('qNext').hidden=true; $('quiz').querySelector('.card').classList.remove('good','bad');
-  $('qLabel').textContent=(curQ.isReview?'Review · ':'')+(qMode==='signal'?'Signal check · ':'')+curQ.subject+(curQ.bonus?' · Challenge +'+curQ.bonus+' XP':qMode==='signal'?'':' · '+ST[G.target].name);
+  $('qLabel').textContent=(curQ.who===1?'8th grade · ':gradeInfo(P.grade).name+' · ')+(curQ.isReview?'Review · ':'')+(qMode==='signal'?'Signal check · ':'')+curQ.subject+(curQ.bonus?' · Challenge +'+curQ.bonus+' XP':qMode==='signal'?'':' · '+ST[G.target].name);
   const box=$('qChoices'); box.textContent=''; const maxLen=Math.max(...curQ.choices.map(c=>c.length)); box.classList.toggle('stack',maxLen>20);
   curQ.choices.forEach((c,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='choice'+(maxLen>16?' xl':maxLen>6?' long':''); b.id='choice'+i; const sm=document.createElement('small'); sm.textContent=i+1; b.append(sm,document.createTextNode(c)); b.addEventListener('click',()=>answer(i)); box.append(b); });
   document.body.classList.add('quizzing'); $('quiz').hidden=false; runGate(); }
@@ -8060,6 +8466,13 @@ function syncPad(){ const bc=$('bCoal'), bt=$('bTurbo'); if(!bc||!bt||typeof LC=
   if(typeof KID_FX!=='undefined'){ if(KID_FX.bronto&&KID_FX.bronto.g.visible!==H.arcade){ KID_FX.bronto.g.visible=H.arcade; shDirty=true; } if(!H.arcade&&KID_FX.whale){ KID_FX.whale.g.visible=false; KID_FX.whaleT=-1; } } }
 $('twoBtn').addEventListener('click',()=>{ H.twoP=!H.twoP; applyHelp(); if(G.started) saveGame(); });
 function renderHelp(){ const root=$('helpList'); root.textContent='';
+  { const box=document.createElement('div'); box.className='helpGrade';
+    const lbl=document.createElement('div'); lbl.className='label'; lbl.textContent='What grade questions do you want?';
+    const grd=document.createElement('div'); grd.className='gradeGrid'; grd.id='helpGradeBtns'; grd.setAttribute('role','group'); grd.setAttribute('aria-label','Grade level (K to 8)');
+    GRADES.forEach(item=>{ const b=document.createElement('button'); b.type='button'; b.dataset.g=String(item.g); b.textContent=item.short; const on=item.g===P.grade; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
+      b.addEventListener('click',()=>setGrade(item.g,true)); grd.append(b); });
+    const nt=document.createElement('small'); nt.id='helpGradeNote'; nt.textContent=gradeInfo(P.grade).note;
+    box.append(lbl,grd,nt); root.append(box); }
   { const b=document.createElement('button'); b.type='button'; b.className='tog'; b.id='help-lofi'; b.setAttribute('role','switch'); b.setAttribute('aria-checked',String(!H.musicOff));
     const sw=document.createElement('i'), tx=document.createElement('span'), nm=document.createElement('strong'), ds=document.createElement('em'); nm.textContent='Lo-fi music'; ds.textContent='Warm synthesized background music that adapts to the sky and ducks under horns and voice. Extra soft in Calm mode.'; tx.append(nm,ds); b.append(sw,tx);
     b.addEventListener('click',()=>{ H.musicOff=!H.musicOff; musicLabel(); musicTick(); saveGame(); renderHelp(); }); root.append(b); }
@@ -8299,9 +8712,19 @@ $('tpClose').addEventListener('click',closeTrainPick);
 $('tpToShop').addEventListener('click',()=>{ closeTrainPick(); if(Math.abs(G.v)>.05){ G.estop=8; shopWant=true; } else openShop(); });   /* still rolling: brake hard to a stand first, then the shop opens */
 $('trainPick').addEventListener('click',e=>{ if(e.target===$('trainPick')) closeTrainPick(); });
 $('skyBtn').addEventListener('click',()=>{ setSky(SKY.mode+1); $('skyBtn').blur(); });
-let freshGame=false, startLvl=2;
-$('lvlBtns').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; startLvl=clamp(+b.dataset.l||2,1,3); for(const x of $('lvlBtns').children){ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); } });
-function begin(){ trackEvent('game_start',{fresh:!!freshGame,two_player:!!H.twoP,touch:matchMedia('(pointer:coarse)').matches}); tkLoco=P.sel.loco; if(freshGame){ freshGame=false; for(const s of TIERED) P.adapt[s]={lvl:startLvl,hist:[]}; }
+let freshGame=false, startGrade=2;
+function syncGradeUI(g){ g=clamp(g|0,0,8); startGrade=g; const info=gradeInfo(g);
+  const lb=$('lvlBtns'); if(lb) for(const x of lb.children){ const on=(+x.dataset.g)===g; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); }
+  const ln=$('lvlNote'); if(ln) ln.textContent=info.note;
+  const hg=$('helpGradeBtns'); if(hg) for(const x of hg.children){ const on=(+x.dataset.g)===g; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); }
+  const hn=$('helpGradeNote'); if(hn) hn.textContent=info.note; }
+function setGrade(g,announce){ g=clamp(g|0,0,8); const changed=P.grade!==g; P.grade=g; syncGradeUI(g);
+  if(g===2||g===3){ const base=g===3?3:2; for(const s of TIERED) P.adapt[s]={lvl:base,hist:[]}; }
+  if(changed&&Array.isArray(P.srs)) P.srs=P.srs.filter(e=>e.grade===g);
+  if(G.started) saveGame();
+  if(announce&&changed) toast('Questions set to '+gradeInfo(g).name+'.'); }
+$('lvlBtns').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.dataset.g===undefined) return; setGrade(+b.dataset.g,false); });
+function begin(){ setGrade(startGrade,false); trackEvent('game_start',{fresh:!!freshGame,grade:P.grade,two_player:!!H.twoP,touch:matchMedia('(pointer:coarse)').matches}); tkLoco=P.sel.loco; if(freshGame){ freshGame=false; const base=P.grade===3?3:2; for(const s of TIERED) P.adapt[s]={lvl:base,hist:[]}; }
   $('start').hidden=true; for(const id of ['strip','bPower','bHorn','ctx','minimap']) $(id).hidden=false; initAudio(); G.started=true; updateLocoBar();
   if(!matchMedia('(pointer:coarse)').matches) toast('Hold the up arrow to go. Hold the down arrow to brake.'); }
 $('go').addEventListener('click',begin); $('go').addEventListener('click',()=>{ try{ stayAwake(); }catch(_){} });
@@ -9141,6 +9564,7 @@ function lgTick(){ const now=performance.now(), el=Math.min(2,(now-lgT)/1000), g
 setInterval(lgTick,250);
 function lgRender(){ const g=P.log, rk=rankOf(P.total); $('lgRank').textContent=RANKS[rk][1]; const rows=$('lgRows'); rows.textContent='';
   const mi=lgMiles(), km=lgKm(), add=(k,v)=>{ const d=document.createElement('div'), dt=document.createElement('dt'), dd=document.createElement('dd'); dt.textContent=k; dd.textContent=v; d.append(dt,dd); rows.append(d); };
+  add('Question grade',gradeInfo(P.grade).name);
   add('Distance driven',(mi<10?mi.toFixed(1):Math.round(mi))+(mi.toFixed(1)==='1.0'?' mile':' miles')+' ('+(km<10?km.toFixed(1):Math.round(km))+' km)');
   add('Loads delivered',G.deliveries); add('Best answer streak',Math.max(P.streak|0,g.best|0));
   add('Fleet driven',g.eng.length+' of '+LOCOS.length+' engines'); add('Blueprints inspected',g.bp.length+' of '+LOCOS.length);
@@ -9167,7 +9591,7 @@ P.log=lgFresh();
   qOutcome=function(q,ok){ if(q&&q.who!==1&&!q.out1&&q.subject&&P.log){ const v=P.log.q[q.subject]||(P.log.q[q.subject]=[0,0]); v[1]++; if(ok) v[0]++; if((P.streak|0)>(P.log.best|0)) P.log.best=P.streak|0; } return out0(q,ok); };
   renderTrainPick=function(){ pick0(); const b=document.createElement('button'); b.type='button'; b.className='tpBlue'; b.id='tpBlue'; b.textContent='📐 See the blueprint'; b.addEventListener('click',()=>bpOpen(P.sel.loco)); $('tpBody').prepend(b); };
   animDone=function(type){ if(type==='unload'&&P.log){ const si=clamp(G.target|0,0,ST.length-1); P.log.del[si]=(P.log.del[si]|0)+1; if(!P.log.sky.includes(SKY.mode)) P.log.sky.push(SKY.mode); } return anim0(type); }; }
-Object.assign(window.__game,{bpOpen,bpClose,bpShow,lgOpen,lgClose,lgTick,lgRender,lgFresh,lgClean,STAMPS,ST_STAMPS,BPS,animDone});
+Object.assign(window.__game,{bpOpen,bpClose,bpShow,lgOpen,lgClose,lgTick,lgRender,lgFresh,lgClean,STAMPS,ST_STAMPS,BPS,animDone,GRADES,setGrade,gradeInfo});
 /* ====================== end of LEARN ====================== */
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot) hot.snapshot(()=>snapshot());
@@ -9177,7 +9601,7 @@ applyHelp();
 function warmGPU(){ if(glLost) return; const off=[], cull=[]; try{ resize(); scene.traverse(o=>{ if(o.isLight) return; if(!o.visible){ off.push(o); o.visible=true; } if(o.frustumCulled){ cull.push(o); o.frustumCulled=false; } }); shDirty=true; draw(); }catch(_){}
   for(const o of off) o.visible=false; for(const o of cull) o.frustumCulled=true; shDirty=true; try{ draw(); }catch(_){} }
 function boot(data){ $('boot').hidden=true; $('go').disabled=false; const sv=(data&&data.v?data:null)||readSave(); applyLook();
-  if(sv&&applySave(sv)){ applyHelp(); $('go').textContent='Continue your run'; $('newGame').hidden=false; } else { freshGame=true; $('lvlRow').hidden=false; applyHelp(); }
+  if(sv&&applySave(sv)){ syncGradeUI(P.grade); applyHelp(); $('go').textContent='Continue your run'; $('newGame').hidden=false; } else { freshGame=true; syncGradeUI(2); applyHelp(); }
   warmGPU(); requestAnimationFrame(loop); }
 if(hot&&hot.ready) hot.ready(boot); else boot((hot&&hot.data)||{});
 })();
