@@ -172,7 +172,7 @@ try{
     await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:sid}); if(!ready) throw new Error('game did not load');
     await ev("document.getElementById('go').click(); for(let i=0;i<120;i++) __vc.frame(1000/60); true"); await ev(`(${PAGE})()`); if(!(await ev('__game.G.started'))) throw new Error('game did not start'); };
   const t00=Date.now(); await load(null);
-  const sz=await ev('__T.sizes()'); await load(null);   // measuring every engine builds all 23; the runs then start from a fresh page with only the engines they use
+  const sz=await ev('__T.sizes()'); await load(null);   // measuring every engine builds all 24; the runs then start from a fresh page with only the engines they use
   const info=await ev('__T.info()'), dia=await ev('__T.diamonds()'), L=info.L, BRa=info.BR.a, BRb=info.BR.b, MTa=info.MT.a, MTb=info.MT.b;
   const widest=sz.locos.reduce((a,b)=>b.w>a.w?b:a), longest=sz.locos.reduce((a,b)=>b.x1-b.x0>a.x1-a.x0?b:a), aiW=Math.max(...sz.ai.map(a=>a.w));
   console.log(`track: main loop ${L.toFixed(1)} m, lake branch s=${BRa.toFixed(0)}-${BRb.toFixed(0)}, mountain branch s=${MTa.toFixed(0)}-${MTb.toFixed(0)}, passing track 8.8 m inside the main`);

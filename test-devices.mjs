@@ -1,7 +1,7 @@
 // Device smoke test: serves docs/ on a local port and checks the built site in headless Chrome at
 // Chromebook, iPad (landscape and portrait) and four phone sizes in both directions. Usage: node test-devices.mjs [screenshot-dir]
 // Checks per device: 0 JS errors, no requests leaving the site, start / driving / quiz layouts stay on screen with
-// no overlapping HUD parts, touch targets are at least 44px, all 23 engines build, and the anonymous event hooks fire
+// no overlapping HUD parts, touch targets are at least 44px, all 24 engines build, and the anonymous event hooks fire
 // (in 'debug' mode, which sends nothing).
 // On touch devices it plays the way a kid would, with real touch events only (CDP Input.dispatchTouchEvent): tap Start,
 // hold Go, release to coast, tap or swipe to change cameras, use the horn with Go, reverse,
@@ -243,7 +243,7 @@ try{
 
     // engines
     const built=await ev("(()=>{const g=window.__game,bad=[];for(let i=0;i<g.LOCOS.length;i++){try{g.ensureLoco(i);if(!g.LOCOS[i].grp)bad.push(i+': no model')}catch(e){bad.push(i+': '+e.message)}}return {n:g.LOCOS.length,bad}})()");
-    check(built.n===23&&!built.bad.length,`all ${built.n} engines build`+(built.bad.length?': '+built.bad.join('; '):''));
+    check(built.n===24&&!built.bad.length,`all ${built.n} engines build`+(built.bad.length?': '+built.bad.join('; '):''));
 
     // event hooks
     const names=await ev("(window.__fsqEvents||[]).map(e=>e[0])"), evs=await ev("JSON.stringify(window.__fsqEvents||[])");

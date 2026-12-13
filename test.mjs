@@ -26,6 +26,23 @@ try{
   console.log('loco:',await ev("(()=>{const g=window.__game,m=g.LOCO_META&&g.LOCO_META[g.P.sel.loco];return m?m[1]:String(g.P.sel.loco)})()"),'| started',await ev('window.__game.G.started'));
   const names=await ev("(()=>{const g=window.__game; const out=[]; for(let i=0;i<g.LOCOS.length;i++){ try{ g.ensureLoco(i); out.push(i);}catch(e){ out.push(i+':'+e.message);} } return out.join(',')})()");
   console.log('locos built:',names);
+  const gordon=await ev(`(()=>{
+    const g=window.__game, original=g.P.sel.loco, xp=g.P.xp;
+    g.openTrainPick();
+    const tile=document.getElementById('pick-loco-23');
+    if(!tile||!tile.textContent.includes('Gordon')) return false;
+    tile.click();
+    const l=g.LOCOS[23];
+    if(g.P.sel.loco!==23||g.P.xp!==xp||!l.grp.visible||!l.tender.grp.visible) return false;
+    g.bpOpen();
+    const spec=document.getElementById('bpSpecs').textContent;
+    g.bpClose();
+    g.openTrainPick();
+    document.getElementById('pick-loco-'+original).click();
+    return g.P.sel.loco===original&&!l.grp.visible&&!l.tender.grp.visible&&spec.includes('4-6-2')&&spec.includes('12 + 6 tender');
+  })()`);
+  if(!gordon) throw new Error('Gordon train picker, tender or blueprint failed');
+  console.log('Gordon: free selection, blueprint and switching passed');
   const q=await ev("(()=>{const g=window.__game; let bad=0,txt=''; for(let i=0;i<1500;i++){ const q=g.makeQ(); const s=JSON.stringify(q); if(!q||!q.q) bad++; txt+=s; } return JSON.stringify({bad,oldBrand:/Big Boy(?! 4014)|Union Pacific|Shinkansen|N700|Cass|The General|Tom Thumb|The Rocket/.test(txt+JSON.stringify(g.LOCO_META||'')+document.body.textContent),milo:(txt.match(/Milo/g)||[]).length,titan:(txt.match(/Titan/g)||[]).length}) })()");
   console.log('questions:',q);
   const sample=await ev(`(()=>{
@@ -49,5 +66,5 @@ try{
   if(shot){ await ev("location.reload()"); await sleep(4000); await ev("document.getElementById('go').click()"); await sleep(3500);
     const r=await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(shot,Buffer.from(r.data,'base64')); console.log('shot',shot); }
   console.log('errors:',errs.length,errs.slice(0,8));
-  if(errs.length||names!==Array.from({length:23},(_,i)=>i).join(',')) process.exitCode=1;
+  if(errs.length||names!==Array.from({length:24},(_,i)=>i).join(',')) process.exitCode=1;
 } finally { chrome.kill(); }

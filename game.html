@@ -3554,6 +3554,191 @@ LOCOS.push(
   {grp:null,build:buildMonsterTruck,kind:'diesel',stack:[-2.55,6.7,1.58],half:5.5,car0:16.2,cam:22,fp:[1.2,4.55,0],tgt:[0,2.9,0],drv:null,glass:'F',flag:[6.2,3.7,1.45],vmaxBonus:7,axles:[-4.2,4.2]},
   {grp:null,build:buildPirateShip,kind:'diesel',stack:[.6,10.2,0],half:6.4,car0:18.0,cam:26,fp:[-4.2,5.7,0],tgt:[0,3.8,0],drv:null,glass:'F',flag:[8.2,3.65,1.25],vmaxBonus:4,axles:[-7.0,-5.6,-4.2,4.2,5.6,7.0]}
 );
+/* Gordon, No. 4. Coordinates run along the boiler (+x forward).
+   Sculpt the face into the front of the smokebox so it reads at an angle too. */
+function gordonFace(eng,b,k){
+  // Project soft contact shadows into the eye sockets and under the nose.
+  const shade=canvasTex(256,256,(c,w,h)=>{
+    c.fillStyle='#fff'; c.fillRect(0,0,w,h);
+    const shadow=(x,y,rx,ry,a)=>{
+      c.save(); c.translate(x,y); c.scale(rx,ry);
+      const g=c.createRadialGradient(0,0,0,0,0,1);
+      g.addColorStop(0,'rgba(48,39,54,'+a+')'); g.addColorStop(1,'rgba(48,39,54,0)');
+      c.fillStyle=g; c.fillRect(-1,-1,2,2); c.restore();
+    };
+    for(const s of [-1,1]){
+      shadow(128+s*46,98,38,33,.48);
+      shadow(128+s*15,141,10,35,.18);
+      shadow(128+s*37,181,10,10,.17);
+    }
+    shadow(128,166,21,9,.44);
+    shadow(128,206,34,8,.16);
+  });
+  const grey=std({color:0xc6c5cc,map:shade,roughness:.8,emissive:0x14141a});
+  const dark=std({color:0x17151e,roughness:.55}), smile=std({color:0x695459,roughness:.8});
+  const white=std({color:0xfffefd,roughness:.3,emissive:0x666666});
+  const X=6.11,Y=3.35,R=1.215;
+  const bump=(v,r)=>Math.exp(-(v*v)/(r*r));
+  function depth(y,z){
+    const d=Math.sqrt(Math.max(0,1-(y*y+z*z)/(R*R)));
+    const cheeks=.092*bump(Math.abs(z)-.61,.32)*bump(y+.21,.28);
+    const nose=.14*bump(z,.127)*bump(y,.43)+.19*bump(z,.178)*bump(y+.257,.125);
+    const brow=.07*bump(Math.abs(z)-.47,.32)*bump(y-.52,.13);
+    const chin=.076*bump(z,.45)*bump(y+.82,.22);
+    const lip=.055*bump(z,.32)*bump(y+.64-.62*z*z,.087);
+    return .32*d+cheeks+nose+brow+chin+lip;
+  }
+  const face=new T.SphereGeometry(1,96,72), pos=face.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const y=pos.getY(i)*R,z=pos.getZ(i)*R;
+    face.attributes.uv.setXY(i,.5+z/(2*R),.5+y/(2*R));
+    pos.setXYZ(i,pos.getX(i)>0?depth(y,z):.11*pos.getX(i),y,z);
+  }
+  face.computeVertexNormals();
+  k.geo(face,grey,X,Y,0);
+  const line=(mat,r,fn)=>{
+    const pts=[];
+    for(let i=0;i<=16;i++){
+      const [y,z]=fn(i/8-1);
+      pts.push(new T.Vector3(X+depth(y,z)+.008,Y+y,z));
+    }
+    b.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),18,r,8,false),mat);
+  };
+  line(smile,.018,u=>[-.595+.082*u*u,.35*u]);
+  const eyes=[];
+  for(const s of [-1,1]){
+    line(dark,.037,u=>[.742-.061*u*u-.064*u,s*(.46+.213*u)]);
+    const eye=new T.Group(), eb=new Builder(), e=kit(eb);
+    eye.position.set(X+.243,Y+.274,s*.438);
+    eye.rotation.y=-s*.13;
+    e.geo(new T.SphereGeometry(1,24,16).scale(.135,.222,.22),white,0,0,0);
+    e.geo(new T.SphereGeometry(1,20,16).scale(.058,.144,.109),dark,.116,-.034,-s*.019);
+    e.geo(new T.SphereGeometry(.026,10,8),white,.169,.029,-s*.019+.028);
+    eb.build(eye,false,false);
+    eng.add(eye); eyes.push(eye);
+  }
+  return (time,horn)=>{
+    const phase=time%5.8, blink=horn?1:1-.98*bump(phase-4,.065);
+    for(const eye of eyes) eye.scale.y=blink;
+  };
+}
+const gordonDrivers=[1.55,-.7,-2.95], gordonTender=[1.94,0,-1.94], gordonOffset=10.25;
+function mkGordon(){
+  const eng=new T.Group(), tender=new T.Group(), b=new Builder(), k=kit(b), tb=new Builder(), t=kit(tb);
+  const blue=std({color:0x008acb,roughness:.47,metalness:.18,envMapIntensity:.72});
+  const black=std({color:0x15141a,roughness:.44,metalness:.28});
+  const red=std({color:0xe32b26,roughness:.41,metalness:.14});
+  const lining=std({color:0xb02e32,roughness:.5}), silver=std({color:0xe6ecf2,metalness:.46,roughness:.32});
+  const cream=std({color:0xffefa6,roughness:.45});
+  paintAlt.push([blue,0x008acb]);
+  k.box(mFrame,13.4,.45,1.3,0,1.25,0);
+  k.box(black,3.2,.52,2.03,-5.16,1.5,0);
+  // Stepped running board, red valance and pale deck.
+  const deck=[[-6.79,1.62],[-4.96,1.62],[-4.31,2.14],[4.54,2.14],[5.41,1.65],[6.96,1.65]];
+  for(let i=1;i<deck.length;i++){
+    const [a,h]=deck[i-1], [c,j]=deck[i], angle=Math.atan2(j-h,c-a);
+    const len=Math.hypot(c-a,j-h)+.045;
+    k.box(red,len,.21,2.86,(a+c)/2,(h+j)/2,0,0,0,angle);
+    k.box(mStripe,len,.055,2.87,(a+c)/2,(h+j)/2+.125,0,0,0,angle);
+  }
+  k.cyl(blue,1.212,8.48,'x',-.28,3.35,0,48);
+  for(const x of [-4.01,-1.86,.32,2.46,3.9])
+    k.cyl(lining,1.222,.046,'x',x,3.35,0,48);
+  k.cyl(blue,.51,.34,'y',1.05,4.63,0,26,.455);
+  k.geo(new T.SphereGeometry(.455,24,12).scale(1,.25,1),blue,1.05,4.79,0);
+  for(const z of [-.14,.14]) k.cyl(mBrassC,.072,.3,'y',-3.7,4.62,z,12);
+  k.box(black,2.08,.99,1.91,5.03,2.63,0);
+  k.cyl(black,1.235,2.18,'x',5.04,3.35,0,48);
+  k.cyl(black,.4,.2,'y',5.44,4.59,0,24,.31);
+  k.cyl(black,.314,.35,'y',5.44,4.8,0,24);
+  k.cyl(black,.398,.115,'y',5.44,5,0,24);
+  k.cyl(mFrame,.277,.014,'y',5.44,5.06,0,24);
+  const blink=gordonFace(eng,b,k);
+  k.box(red,.24,.55,2.94,6.91,1.5,0);
+  k.box(mGun,.57,.21,.23,7.01,1.07,0);
+  k.box(black,.23,.33,.4,7.3,1.02,0);
+  const cabSides=new T.Group(), cb=new Builder(), side=kit(cb);
+  for(const s of [-1,1]){
+    k.box(black,1.46,.05,.28,6.16,1.82,s*.69);
+    k.box(black,1.02,.05,.28,4.98,2.07,s*.69,0,0,-.513);
+    k.cyl(black,.16,.32,'x',7.12,1.48,s*.94,16);
+    k.cyl(black,.246,.085,'x',7.31,1.48,s*.94,22);
+    k.cyl(mHand,.029,10.21,'x',.56,4.34,s*.85,10);
+    for(let x=-4.05;x<5.75;x+=1.58) k.cyl(mBrassC,.025,.19,'z',x,4.31,s*.79,6);
+    // Splashers over the three big driving wheels.
+    for(const x of gordonDrivers){
+      const arc=new T.CylinderGeometry(.94,.94,.25,30,1,false,-1.06,2.12);
+      arc.rotateX(-PI/2);
+      k.geo(arc,blue,x,1.79,s*1.18);
+      k.geo(new T.TorusGeometry(.88,.018,6,28,1.93).rotateZ(.605),lining,x,1.79,s*1.312);
+    }
+    k.cyl(blue,.432,1.2,'x',3.76,1.016,s*1.09,24);
+    k.box(blue,1.2,.84,.83,3.76,1.4,s*1.09);
+    for(const dx of [-.55,.55]) k.box(lining,.034,.96,.84,3.76+dx,1.36,s*1.09);
+    k.box(black,2.46,.21,.14,4.48,.55,s*.96);
+    k.box(blue,2.21,1.47,.1,-5.62,2.535,s*1.33);
+    side.box(blue,2.21,1.16,.1,-5.62,3.84,s*1.33);
+    side.box(cream,1.61,1.04,.05,-5.64,3.83,s*1.398);
+    side.box(mGlassF,1.5,.94,.055,-5.64,3.83,s*1.413);
+    side.box(cream,.07,.99,.05,-5.64,3.83,s*1.43);
+    for(const y of [1.95,3.16]) k.box(lining,1.85,.034,.028,-5.61,y,s*1.39);
+    for(const x of [-6.52,-4.7]) k.box(lining,.035,1.24,.028,x,2.55,s*1.39);
+    k.cyl(mHand,.03,1.79,'y',-6.67,2.21,s*1.414,8);
+    for(const y of [.56,.98,1.4]) k.box(mGun,.52,.06,.35,-6.32,y,s*1.18);
+    k.box(black,.075,1.32,.1,-6.06,1.03,s*1.19);
+  }
+  sweepX(b,black,black,profArch(1.46,4.36,4.46,.33,16),-6.93,-4.32);
+  k.box(blue,.19,2.59,2.66,-4.52,3.08,0);
+  k.box(blue,.115,2.52,2.64,-6.66,3.05,0);
+  b.build(eng,true,true);
+  cb.build(cabSides,true,true);
+  eng.add(cabSides);
+  eng.userData.fpHide=cabSides;
+  gaugeBoard(eng,-4.14,3.08,1.57);
+  eng.userData.glows=[];
+  eng.userData.whistle=new T.Group();
+  addBlob(eng,14.4,3.1);
+  // Sloped shoulders, inset red lining and a raised coal bunker.
+  t.box(black,6.06,.36,2.63,0,1.32,0);
+  t.box(blue,5.97,2.14,2.72,0,2.51,0);
+  t.box(black,4.82,.13,2.56,0,3.65,0);
+  const profile=[[-2.98,1.5],[-2.98,3.56],[-2.7,3.73],[-2.49,4.16],[2.49,4.16],[2.7,3.73],[2.98,3.56],[2.98,1.5]];
+  const four=canvasTex(256,320,(c,w,h)=>{
+    c.font='900 285px Arial'; c.textAlign='center'; c.textBaseline='middle'; c.lineJoin='round';
+    c.strokeStyle='#943924'; c.lineWidth=13; c.strokeText('4',w/2,h*.54);
+    c.fillStyle='#ffdc33'; c.fillText('4',w/2,h*.54);
+  });
+  for(const s of [-1,1]){
+    t.geo(finGeo(profile,.12),blue,0,0,s*1.345);
+    const stripe=profile.map(([x,y])=>new T.Vector3(x*.955,2.82+(y-2.82)*.91,s*1.413));
+    for(let i=0;i<stripe.length;i++)
+      tb.add(new T.TubeGeometry(new T.LineCurve3(stripe[i],stripe[(i+1)%stripe.length]),1,.022,6),lining);
+    decal(tender,four,1.16,1.42,0,2.81,s*1.43);
+    t.box(mGun,5.5,.44,.2,0,.98,s*1.05);
+    for(const x of gordonTender) t.box(black,.47,.6,.23,x,.78,s*1.06);
+    t.box(mSteel,.82,.23,.28,s*3.18,1.1,0);
+    t.box(black,.23,.36,.42,s*3.54,1.1,0);
+  }
+  const coal=new T.IcosahedronGeometry(.215,0);
+  for(let i=0;i<14;i++) for(let j=0;j<7;j++){
+    const x=(i-6.5)*.33, z=(j-3)*.32;
+    t.geo(coal.clone(),black,x,3.78+.51*(1-x*x/6)*(1-z*z/1.3)+.09*Math.sin(i*22+j*7),z,i+j);
+  }
+  coal.dispose();
+  tb.build(tender,true,true);
+  addBlob(tender,6.45,3.1);
+  const dw={spokes:20,mat:blue,tyre:black,crank:.33}, sw={spokes:12,mat:blue,tyre:black};
+  const drive=steamRig(eng,[[5.75,.53,sw],[4.03,.53,sw],...gordonDrivers.map(x=>[x,1.016,dw]),[-5.45,.637,sw]],
+    [{xs:gordonDrivers,R:1.016,rc:.33,z:1,cyl:3.76,main:-.7,L:2.88,ch:.6}],silver);
+  const roll=steamRig(tender,gordonTender.map(x=>[x,.53,sw]),[]);
+  eng.userData.anim=(time,s,v,horn,dt)=>{ drive(time,s,v,horn,dt); roll(time,s,v,horn,dt); blink(time,horn); };
+  eng.rotation.order=tender.rotation.order='YXZ';
+  return {eng,tender};
+}
+LOCOS.push({grp:null,build:mkGordon,kind:'steam',psi:200,glass:'F',chuff:2*PI*1.016/6,
+  axles:[-5.75,-4.03,...gordonDrivers.map(x=>-x),5.45,...gordonTender.map(x=>gordonOffset-x)],
+  half:5.6,car0:22.25,stack:[5.44,5.06,0],fp:[-5.07,3.54,1.57],tgt:[-3.38,2.85,0],
+  tenderSpec:{off:gordonOffset,half:1.94},flag:[6.63,1.81,1.32],drv:null,cam:30,vmaxBase:35,vmaxStep:2.425});
 LOCOS.forEach(l=>{ l.extra=[]; });
 let loco=steam.eng, LC=LOCOS[1];
 /* ---------- unlockable flags ---------- */
@@ -4193,8 +4378,9 @@ const SHOP=[
    ['Sunrise Streamliner 4449','A streamlined red, orange and black 4-8-4 steam engine with a Mars headlight and matching tender.',240],
    ['Yard Switcher 1503','A compact orange and silver four-axle yard switcher with a flashing roof beacon and snappy low-speed pull.',90],
    ['Mega Crusher 4x4','A lifted neon-lime monster truck on gigantic knobby rail tires with bouncy springs, chrome stacks and roof floodlights.',160],
-   ["Blackbeard's Express",'A full wooden pirate galleon on rails with a skull-and-crossbones mainsail and broadside cannons that fire smoke when you blow the horn!',180]],
-  sections:[['Big engines',[1,19,9,17,18,0,3,15,20]],['Old-time steam',[11,8,10,16]],['Fun engines',[21,22,4,5,6,7,12,13,14]],['People power',[2]]]},
+   ["Blackbeard's Express",'A full wooden pirate galleon on rails with a skull-and-crossbones mainsail and broadside cannons that fire smoke when you blow the horn!',180],
+   ['Gordon No. 4','A big blue express engine with six tall driving wheels. Look for the yellow 4 on his coal tender.',0]],
+  sections:[['Big engines',[1,19,9,17,18,0,3,15,20]],['Old-time steam',[11,8,10,16]],['Fun engines',[23,21,22,4,5,6,7,12,13,14]],['People power',[2]]]},
  {key:'body',tab:'Paint',note:'Paints every engine. The steam engine and pump car stay classic black until you buy a colour.',items:[['Oxide red','',0,0x7a2118],['Harbor blue','',40,0x1c3d63],['Forest green','',40,0x24492f],['Slate grey','',40,0x4a5158],['Signal yellow','',60,0xc4991b],['Midnight black','',60,0x18191b],['Blue tiger camo','Bright blue with dark tiger stripes',120,0x2f7de0,0x0a1836],['Red tiger camo','Red with black tiger stripes',120,0xcf2f1f,0x160806],['Solid gold','Gleaming championship gold paint',140,0xe6b422],['Galaxy camo','Deep cosmic purple with electric cyan nebula stripes',140,0x432082,0x1ee3f5]]},
  {key:'stripe',tab:'Stripe',note:'The stripe along the side of every engine.',items:[['Cream','',0,0xd6ccb0],['White','',20,0xe9e9e5],['Yellow','',20,0xd2a820],['Silver','',20,0x9aa0a4]]},
  {key:'flag',tab:'Flag',note:'Flags fly from the front of your locomotive and wave as you drive.',items:[['No flag','',0],['American flag','Two Stars and Stripes on gold-topped poles',80]]},
@@ -4208,7 +4394,7 @@ const SHOP=[
 ];
 const P={xp:0,own:{},sel:{}};
 const H={readFirst:true,autoRead:false,fewer:false,bigText:false,calm:false,breaks:true,nudge:true,repairs:false,twoP:false,thanks:false,focusGoal:true,tapContinue:true,three:false,keepStreak:true,autoLong:false,pauseClock:false,coolMac:false,arcade:false,musicOff:true,musicLoud:false,justRide:false};
-function resetP(){ P.xp=0; P.total=0; P.streak=0; P.meter=0; P.turn=0; P.grade=2; P.fixed=[]; P.adapt={}; P.srs=[]; P.qn=0;   /* adapt: level per subject; srs: review queue; qn: how many questions he has answered */ SHOP.forEach(c=>{ P.own[c.key]=[0]; P.sel[c.key]=0; }); P.own.loco=[0,1]; P.sel.loco=1; }   // every game starts on the Titan steam engine, already owned
+function resetP(){ P.xp=0; P.total=0; P.streak=0; P.meter=0; P.turn=0; P.grade=2; P.fixed=[]; P.adapt={}; P.srs=[]; P.qn=0;   /* adapt: level per subject; srs: review queue; qn: how many questions he has answered */ SHOP.forEach(c=>{ P.own[c.key]=[0]; P.sel[c.key]=0; }); P.own.loco=[0,1,23]; P.sel.loco=1; }   // every game starts on the Titan steam engine, already owned
 resetP();
 function loadP(o){ resetP(); if(!o||typeof o!=='object') return; const bbNew=!o.bb, bbPaid=bbNew&&o.own&&Array.isArray(o.own.loco)&&o.own.loco.includes(1); P.xp=Math.max(0,o.xp|0); P.total=Math.max(P.xp,o.total|0); P.streak=Math.max(0,o.streak|0); P.meter=clamp(o.meter|0,0,4); P.turn=o.turn===1?1:0; if(Array.isArray(o.fixed)) P.fixed=[...new Set(o.fixed.filter(k=>typeof k==='string'))].slice(0,12); P.adapt=cleanAdapt(o.adapt); P.srs=cleanSrs(o.srs); P.qn=Math.max(0,o.qn|0);   /* a save from before these existed simply starts at level 1 with an empty review list */ if(o.help&&typeof o.help==='object') for(const k in H) if(typeof o.help[k]==='boolean') H[k]=o.help[k]; if(!o.help||typeof o.help.arcade!=='boolean') H.arcade=true;   /* a game saved before the real-railroad change keeps its turbo, dinosaur and volcano until someone turns them off */ if(!o.rp) H.repairs=false; /* breakdowns are off unless turned back on in Helpers */
   if(o.ownB||o.ownS){ o={own:{body:o.ownB,stripe:o.ownS,eng:[0,1,2].slice(0,(o.eng|0)+1)},sel:{body:o.body,stripe:o.stripe,eng:o.eng}}; }
@@ -4358,7 +4544,8 @@ const LOCO_META=[
   ['🔥','Sunrise 4449','linear-gradient(90deg,#c9281e,#f5821f,#f5c82e)'],
   ['🟠','Switcher 1503','#e06b1b'],
   ['🛻','Mega Crusher 4x4','#42df28'],
-  ['🏴‍☠️',"Blackbeard's Ship",'#6e3e1e']
+  ['🏴‍☠️',"Blackbeard's Ship",'#6e3e1e'],
+  ['🚂','Gordon No. 4','#008acb']
 ];
 function updateLocoBar(){
   const m=LOCO_META[P.sel.loco]||['🚂',cat('loco').items[P.sel.loco][0],'#888'];
@@ -4677,7 +4864,7 @@ const buzz=()=>{ tone(150,0,.3,'square',.08); };
 const softMiss=()=>{ tone(240,0,.14,'triangle',.09); tone(196,.08,.18,'triangle',.08); };   // a soft double note for a wrong tap, in place of the buzzer
 function hornPreview(){ previewT=.9; }
 // axle positions behind the locomotive's centre, used to time each wheel over a rail joint
-const DEF_HORN=[0,3,0,10,7,11,12,9,13,14,8,5,4,15,16,0,17,18,19,20,1,1,22];
+const DEF_HORN=[0,3,0,10,7,11,12,9,13,14,8,5,4,15,16,0,17,18,19,20,1,1,22,8];
 function playFunHorn(hi){
   if(!AC||!A||A.parked) return;
   if(hi===21){ const notes=[[262,0,.11],[262,.12,.11],[262,.24,.11],[349,.37,.22],[440,.61,.16],[262,.80,.11],[262,.92,.11],[262,1.04,.11],[349,1.17,.22],[440,1.41,.28]]; for(const n of notes) tone(n[0],n[1],n[2],'sawtooth',.14); }
@@ -9378,7 +9565,7 @@ function updateHUD(){ const sp=Math.abs(G.v), mph=Math.round(sp*2.23694); if(mph
 /* Cab gauges. The dial faces (rings, ticks, numbers, labels) never change, so they are painted once onto a spare canvas and stamped on each time; only the needles and the two readouts are drawn afresh.
    Nothing is redrawn or sent to the graphics card when the readings have not changed. */
 function drawGauges(){ const g=LC.grp&&LC.grp.userData.gauge; if(!g) return; const isS=LC.kind==='steam', c=g.ctx;
-  const D=[[92,'MPH',Math.abs(G.v)*2.23694,LC.kind==='electric'?110:80],[256,'BRAKE PSI',90-G.brake*64,100],isS?[420,'BOILER PSI',Math.round((.55+.45*(G.psi===undefined?.8:G.psi))*300),350]:[420,'LOAD %',G.power*100*Math.max(.25,1-Math.abs(G.v)/40),100]];
+  const D=[[92,'MPH',Math.abs(G.v)*2.23694,LC.kind==='electric'?110:80],[256,'BRAKE PSI',90-G.brake*64,100],isS?[420,'BOILER PSI',Math.round((.55+.45*(G.psi===undefined?.8:G.psi))*(LC.psi||200)),350]:[420,'LOAD %',G.power*100*Math.max(.25,1-Math.abs(G.v)/40),100]];
   const t1=isS?Math.round(G.power*100)+'%':'N'+Math.round(G.power*8), t2=G.dir>0?'FWD':'REV', key=D[0][2]+'|'+D[1][2]+'|'+D[2][2]+'|'+t1+'|'+t2; if(key===g.key) return; g.key=key;
   if(!g.face){ const fc=document.createElement('canvas'); fc.width=512; fc.height=192; const f=fc.getContext('2d'); f.fillStyle='#0c0d0e'; f.fillRect(0,0,512,192); f.lineCap='round';
     for(const d of D){ const x=d[0], max=d[3]; f.fillStyle='#1a1c1e'; f.beginPath(); f.arc(x,92,80,0,7); f.fill(); f.strokeStyle='#9aa0a6'; f.lineWidth=3; f.stroke(); f.fillStyle='#e9e6dc'; f.textAlign='center'; f.font='bold 15px Arial';
@@ -9975,7 +10162,8 @@ const BPS=[
  {k:'steam',g:'2l4d2t3T',R:1.016,era:'1940s streamlined passenger steam'},
  {k:'hood',g:'2k2k',code:'B-B',era:'Rail yard switching'},
  {k:'truck',g:'1w1w',era:'Make-believe rail monster truck'},
- {k:'ship',g:'3k3k',era:'Make-believe rail pirate ship'}];
+ {k:'ship',g:'3k3k',era:'Make-believe rail pirate ship'},
+ {k:'steam',g:'2l3d1t3T',R:1.016,era:'Make-believe passenger express'}];
 const BP_KIND={hood:'Diesel-electric',cabunit:'Diesel-electric',plow:'Diesel rotary plow',steam:'Steam engine',sunbeam:'Steam engine',kettle:'Steam engine',shay:'Geared steam',electric:'Electric train',pump:'People power'};
 const BP_HOW={
  steam:'A fire in the firebox heats the water in the boiler until it turns to steam. The steam pushes pistons back and forth inside the cylinders. Rods join the pistons to the driving wheels and turn them.',
